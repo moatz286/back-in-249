@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "36984846566",
+    "project_id": "back-in-249",
+    "storage_bucket": "back-in-249.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:36984846566:android:6d5b4deaab26f46150a327",
+        "android_client_info": {
+          "package_name": "com.example.back_in_249"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNLcTzd5rU1hJlB80HW2posIIcLVFyTxg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
