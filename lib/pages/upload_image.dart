@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:geocoding/geocoding.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -18,20 +17,21 @@ class _UploadImageState extends State<UploadImage> {
   String? _uploadedImageUrl;
   final TextEditingController _captionController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
+  
 
   String _selectedLocation = ''; // Store the selected location
 
-  Future<List<String>> yourLocationSearchMethod(String pattern) async {
-    try {
-      List<Location> locations = await locationFromAddress(pattern);
-      List<String> locationNames =
-          locations.map((location) => location).cast<String>().toList();
-      return locationNames;
-    } catch (e) {
-      print('Error fetching locations: $e');
-      return [];
-    }
-  }
+  // Future<List<String>> yourLocationSearchMethod(String pattern) async {
+  //   try {
+  //     List<Location> locations = await locationFromAddress(pattern);
+  //     List<String> locationNames =
+  //         locations.map((location) => location).cast<String>().toList();
+  //     return locationNames;
+  //   } catch (e) {
+  //     print('Error fetching locations: $e');
+  //     return [];
+  //   }
+  // }
 
   Future<void> pickImage(ImageSource source) async {
     final pickedFile = await ImagePicker().pickImage(source: source);
@@ -117,16 +117,16 @@ class _UploadImageState extends State<UploadImage> {
             ),
             TypeAheadField(
               suggestionsCallback: (pattern) async {
-                return yourLocationSearchMethod(pattern);
+                return ;
               },
               itemBuilder: (context, suggestion) {
-                return ListTile(
-                  title: Text(suggestion),
+                return const ListTile(
+                  title: Text('suggestion'),
                 );
               },
               onSelected: (suggestion) {
                 setState(() {
-                  _selectedLocation = suggestion;
+                  _selectedLocation = 'suggestion';
                 });
               },
             ),

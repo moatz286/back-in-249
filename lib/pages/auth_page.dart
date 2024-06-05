@@ -16,8 +16,8 @@ class _AuthPageState extends State<AuthPage> {
   @override
   void initState() {
     super.initState();
-    checkCurrentUser();
-  }
+    // checkCurrentUser();
+      }
 
   // Check current user and navigate to feed page if logged in
   void checkCurrentUser() {

@@ -35,27 +35,27 @@ class _AuthFormState extends State<AuthForm> {
   // Authenticate user function
   Future<void> authenticateUser(BuildContext context) async {
     try {
-      User user;
+      UserCredential user;
       if (_isSignUpMode) {
         user = await AuthUser()
-            .signUpUser(_emailController.text, _passwordController.text);
+            .signUpUser(_emailController.text.trim(), _passwordController.text.trim());
       } else {
         user = await AuthUser()
-            .signInUser(_emailController.text, _passwordController.text);
+            .signInUser(_emailController.text.trim(), _passwordController.text.trim());
       }
-      if (user != null) {
-        // Handle successful authentication (e.g., navigate to the feed page)
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const Feed()),
-        );
-      } else {
-        showErrorMessage(context, 'Authentication failed. Please try again.');
+      if (!context.mounted) return;
+      if(user.credential != null) {
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const Feed()),
+      );
       }
-    } on FirebaseAuthException catch (e) {
+      // Handle successful authentication (e.g., navigate to the feed page)
+        } on FirebaseAuthException catch (e) {
       showErrorMessage(context, getErrorMessage(e.code));
     } catch (error) {
-      showErrorMessage(context, 'An error occurred. Please try again.');
+      showErrorMessage(context, '$_errorMessage, An error occurred. Please try again.');
     }
   }
 
@@ -186,11 +186,11 @@ class _AuthFormState extends State<AuthForm> {
           buildConfirmPasswordField(),
           const SizedBox(height: 20),
           ElevatedButton(
-            onPressed: () => authenticateUser(context),
+            onPressed: () =>  _emailController.text == '' && _passwordController.text == '' ? null : authenticateUser(context),
             child:
                 _isSignUpMode ? const Text('Sign Up') : const Text('Sign In'),
           ),
-          TextButton(
+           TextButton(
             onPressed: toggleVisibility,
             child: _isSignUpMode
                 ? const Text('Already have an account? Sign In')

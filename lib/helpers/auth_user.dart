@@ -2,10 +2,12 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 class AuthUser {
   final FirebaseAuth _auth = FirebaseAuth.instance;
+  late UserCredential userCredential;
+
 
   Future signUpUser(String email, String password) async {
     // Implementation for user sign up
-    UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
+     userCredential = await _auth.createUserWithEmailAndPassword(
       email: email,
       password: password,
     );
@@ -14,7 +16,7 @@ class AuthUser {
 
   Future signInUser(String email, String password) async {
     // Implementation for user sign in
-    UserCredential userCredential = await _auth.signInWithEmailAndPassword(
+     userCredential = await _auth.signInWithEmailAndPassword(
             email: email,
             password: password,
           );
