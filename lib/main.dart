@@ -1,8 +1,11 @@
+import 'package:back_in_249/pages/feed.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'pages/auth_page.dart';
+import 'pages/home.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -11,7 +14,7 @@ void main() async {
   );
     await FirebaseAppCheck.instance.activate(
     // webRecaptchaSiteKey: 'recaptcha-v3-site-key',
-    androidProvider: AndroidProvider.debug
+    androidProvider: AndroidProvider.playIntegrity
   );
   runApp(const MyApp());
 }
@@ -26,8 +29,33 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.teal,
       ),
-      home: const AuthPage(),
+      home: StreamBuilder<User?>(
+
+       stream: FirebaseAuth.instance.authStateChanges(),
+
+       builder: (context, snapshot) {
+
+         if (snapshot.connectionState == ConnectionState.active) {
+
+           User? user = snapshot.data;
+
+           if (user == null) {
+
+             return const AuthPage();
+
+           }
+           
+           return const Home();
+
+         }
+
+         return const Scaffold(body: Center(child: CircularProgressIndicator()));
+
+       },
+
+     ),
       debugShowCheckedModeBanner: false,
     );
   }
 }
+

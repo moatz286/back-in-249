@@ -5,14 +5,14 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 
-class UploadImage extends StatefulWidget {
-  const UploadImage({super.key});
+class Post extends StatefulWidget {
+  const Post({super.key});
 
   @override
-  State<UploadImage> createState() => _UploadImageState();
+  State<Post> createState() => _PostState();
 }
 
-class _UploadImageState extends State<UploadImage> {
+class _PostState extends State<Post> {
   File? _imageFile;
   String? _uploadedImageUrl;
   final TextEditingController _captionController = TextEditingController();
