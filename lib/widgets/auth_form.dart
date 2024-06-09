@@ -1,10 +1,9 @@
-import 'package:back_in_249/helpers/auth_user.dart';
-import 'package:back_in_249/models/user.dart';
-import 'package:back_in_249/widgets/loading_page.dart';
+import 'package:back_in_249/pages/home.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:uuid/uuid.dart';
-
+import '../helpers/auth_user.dart';
+import '../models/user.dart';
 import '../pages/feed.dart';
 
 class AuthForm extends StatefulWidget {
@@ -36,17 +35,7 @@ class _AuthFormState extends State<AuthForm> {
       _isSignUpMode = !_isSignUpMode;
     });
   }
-  _inProsses() {
-    if (_loading) {
-      if(!mounted)  return;
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => const Feed()),
-      );
-    } else {
-      Navigator.of(context).pop();
-    }
-  }
+  
 
   // Authenticate user function
   Future<void> authenticateUser(BuildContext context) async {
@@ -61,9 +50,6 @@ class _AuthFormState extends State<AuthForm> {
       if (_isSignUpMode) {
         user.signUp();
       } else {
-        setState(() {
-          _loading = true;
-        });
         user = await AuthUser().signInUser(
             _emailController.text.trim(), _passwordController.text.trim());
       }
@@ -74,7 +60,7 @@ class _AuthFormState extends State<AuthForm> {
       });
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const Feed()),
+        MaterialPageRoute(builder: (context) => const Home()),
       );
 
       // Handle successful authentication (e.g., navigate to the feed page)
@@ -111,33 +97,6 @@ class _AuthFormState extends State<AuthForm> {
     );
   }
 
-  // void authenticateUser() async {
-  //   if (_formKey.currentState!.validate()) {
-  //     if (_isSignUpMode) {
-  //       try {
-  //         UserCredential userCredential = await _auth.createUserWithEmailAndPassword(
-  //           email: _emailController.text,
-  //           password: _passwordController.text,
-  //         );
-  //         // Handle successful sign up
-  //       } catch (e) {
-  //         // Handle sign up error
-  //         print(e);
-  //       }
-  //     } else {
-  //       try {
-  //         UserCredential userCredential = await _auth.signInWithEmailAndPassword(
-  //           email: _emailController.text,
-  //           password: _passwordController.text,
-  //         );
-  //         // Handle successful login
-  //       } catch (e) {
-  //         // Handle login error
-  //         print(e);
-  //       }
-  //     }
-  //   }
-  // }
   Widget buildEmailField() {
     return TextFormField(
       controller: _emailController,
@@ -201,37 +160,39 @@ class _AuthFormState extends State<AuthForm> {
 
   @override
   Widget build(BuildContext context) {
-    return _loading
-        ? _inProsses()
-        : Form(
-            key: _formKey,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                buildEmailField(),
-                const SizedBox(height: 10),
-                buildPasswordField(),
-                const SizedBox(height: 10),
-                buildConfirmPasswordField(),
-                const SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: () => _emailController.text == '' &&
-                          _passwordController.text == ''
-                      ? null
-                      : authenticateUser(context),
-                  child: _isSignUpMode
-                      ? const Text('Sign Up')
-                      : const Text('Sign In'),
-                ),
-                TextButton(
-                  onPressed: toggleVisibility,
-                  child: _isSignUpMode
-                      ? const Text('Already have an account? Sign In')
-                      : const Text('Create an account'),
-                ),
-              ],
+    return 
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  buildEmailField(),
+                  const SizedBox(height: 10),
+                  buildPasswordField(),
+                  const SizedBox(height: 10),
+                  buildConfirmPasswordField(),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: () => _emailController.text == '' &&
+                            _passwordController.text == ''
+                        ? null
+                        : authenticateUser(context),
+                    child: _isSignUpMode
+                        ? _AuthFormState()._loading ? const CircularProgressIndicator() : const Text('Sign Up')
+                        : _AuthFormState()._loading ? const CircularProgressIndicator() : const Text('Sign In'),
+                  ),
+                  TextButton(
+                    onPressed: toggleVisibility,
+                    child: _isSignUpMode
+                        ? const Text('Already have an account? Sign In')
+                        : const Text('Create an account'),
+                  ),
+                ],
+              ),
             ),
-          );
+        );
   }
 
 }

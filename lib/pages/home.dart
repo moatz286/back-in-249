@@ -1,6 +1,5 @@
-import 'package:back_in_249/pages/feed.dart';
 import 'package:flutter/material.dart';
-
+import 'feed.dart';
 import './post.dart';
 import 'profile.dart';
 import 'search_page.dart';
@@ -14,13 +13,11 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   int _currentIndex = 0;
-
   final List<Widget> _children = [
     const Feed(),
     const PostPage(),
     const SearchPage(),
     const ProfilePage()
-
   ];
 
   void onTabTapped(int index) {
@@ -28,32 +25,43 @@ class _HomeState extends State<Home> {
       _currentIndex = index;
     });
   }
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _children[_currentIndex],
+      body: SafeArea(
+        child: _children[_currentIndex],
+      ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         onTap: onTabTapped,
+        iconSize: 25,
+        showSelectedLabels: false,
+        showUnselectedLabels: false,
         type: BottomNavigationBarType.fixed,
         items: [
           BottomNavigationBarItem(
-            icon: Icon(Icons.home, color: Theme.of(context).primaryColor),
-            label: 'Home',
+            icon:
+                Icon(Icons.home_filled, color: Theme.of(context).primaryColor),
+                label: '',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.add, color: Theme.of(context).primaryColor),
-            label: 'Post',
+            icon: Icon(Icons.add_box_outlined,
+                color: Theme.of(context).primaryColor),
+          label: '',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.search, color: Theme.of(context).primaryColor),
-            label: 'Search',
+            label: '',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person, color: Theme.of(context).primaryColor),
-            label: 'Profile',
+            icon: Icon(Icons.person_2_rounded,
+                color: Theme.of(context).primaryColor),
+            label: '',
           ),
         ],
-      ),);
+      ),
+    );
   }
 }

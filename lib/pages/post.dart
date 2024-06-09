@@ -62,6 +62,7 @@ class _PostState extends State<PostPage> {
 
     setState(() {
       _uploadedImageUrl = downloadUrl;
+      _loading = false;
     });
     Post post = Post(
       id: uuid.v4(),
@@ -72,9 +73,8 @@ class _PostState extends State<PostPage> {
     );
 
     post.createPost();
-    setState(() {
-      _loading = false;
-    });
+    // setState(() {
+    // });
     if (!mounted) return;
     Navigator.pushReplacement(
       context,
@@ -86,7 +86,10 @@ class _PostState extends State<PostPage> {
     if (_imageFile != null) {
       return Padding(
         padding: const EdgeInsets.all(8.0),
-        child: Image.file(_imageFile!),
+        child: SizedBox(
+          width: double.infinity - 8,
+          height: 200,
+          child: Image.file(_imageFile!)),
       );
     } else {
       return const SizedBox();

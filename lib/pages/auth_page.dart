@@ -12,7 +12,7 @@ class AuthPage extends StatefulWidget {
 
 class _AuthPageState extends State<AuthPage> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
-
+  
   
 
   // Check current user and navigate to feed page if logged in
@@ -38,32 +38,28 @@ class _AuthPageState extends State<AuthPage> {
       //   centerTitle: true,
       // ),
       body: SafeArea(
-        child: Column(
-          children: [
-            SingleChildScrollView(
-                child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  ShaderMask(
-                    blendMode: BlendMode.srcIn,
-                    shaderCallback: (Rect bounds) {
-                      return const LinearGradient(
-                        colors: [Colors.red, Colors.black, Colors.green],
-                      ).createShader(bounds);
-                    },
-                    child: const Text(
-                      '249',
-                      style: TextStyle(fontSize: 42, fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                  const AuthForm()
-                ],
+        child: SingleChildScrollView(
+            child: Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              ShaderMask(
+                blendMode: BlendMode.srcIn,
+                shaderCallback: (Rect bounds) {
+                  return const LinearGradient(
+                    colors: [Colors.red, Colors.black, Colors.green],
+                  ).createShader(bounds);
+                },
+                child: const Text(
+                  '249',
+                  style: TextStyle(fontSize: 42, fontWeight: FontWeight.w700),
+                ),
               ),
-            )),
-          ],
-        ),
+              const AuthForm()
+            ],
+          ),
+        )),
       ),
     );
   }

@@ -11,8 +11,8 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-    await FirebaseAppCheck.instance.activate(
-      // webProvider: ReCaptchaV3Provider('siteKey'),
+  await FirebaseAppCheck.instance.activate(
+    // webProvider: ReCaptchaV3Provider('siteKey'),
     androidProvider: AndroidProvider.playIntegrity,
     // appleProvider: AppleProvider.deviceCheck
   );
@@ -30,32 +30,28 @@ class MyApp extends StatelessWidget {
         primarySwatch: Colors.teal,
       ),
       home: StreamBuilder<User?>(
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.active) {
+            User? user = snapshot.data;
 
-       stream: FirebaseAuth.instance.authStateChanges(),
+            if (user == null) {
+              return const AuthPage();
+            }
 
-       builder: (context, snapshot) {
+            return const Home();
+          }
 
-         if (snapshot.connectionState == ConnectionState.active) {
-
-           User? user = snapshot.data;
-
-           if (user == null) {
-
-             return const AuthPage();
-
-           }
-
-           return const Home();
-
-         }
-
-         return const Scaffold(body: Center(child: CircularProgressIndicator()));
-
-       },
-
-     ),
+          return const Scaffold(
+            body: SafeArea(
+              child: Center(
+                child: CircularProgressIndicator(),
+              ),
+            ),
+          );
+        },
+      ),
       debugShowCheckedModeBanner: false,
     );
   }
 }
-
