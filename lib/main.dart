@@ -1,4 +1,3 @@
-import 'package:back_in_249/pages/feed.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -13,8 +12,9 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
     await FirebaseAppCheck.instance.activate(
-    // webRecaptchaSiteKey: 'recaptcha-v3-site-key',
-    androidProvider: AndroidProvider.playIntegrity
+      // webProvider: ReCaptchaV3Provider('siteKey'),
+    androidProvider: AndroidProvider.playIntegrity,
+    // appleProvider: AppleProvider.deviceCheck
   );
   runApp(const MyApp());
 }
@@ -44,7 +44,7 @@ class MyApp extends StatelessWidget {
              return const AuthPage();
 
            }
-           
+
            return const Home();
 
          }

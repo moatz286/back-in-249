@@ -1,6 +1,9 @@
 import 'package:back_in_249/helpers/auth_user.dart';
+import 'package:back_in_249/models/user.dart';
+import 'package:back_in_249/widgets/loading_page.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:uuid/uuid.dart';
 
 import '../pages/feed.dart';
 
@@ -26,36 +29,60 @@ class _AuthFormState extends State<AuthForm> {
   bool _isSignUpMode = false;
   String _errorMessage = '';
 
+  late bool _loading = false;
+
   void toggleVisibility() {
     setState(() {
       _isSignUpMode = !_isSignUpMode;
     });
   }
+  _inProsses() {
+    if (_loading) {
+      if(!mounted)  return;
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const Feed()),
+      );
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
 
   // Authenticate user function
   Future<void> authenticateUser(BuildContext context) async {
+    setState(() {
+      _loading = true;
+    });
     try {
-      UserCredential user;
+      UserModel user = UserModel(
+          id: const Uuid().v4(),
+          email: _emailController.text.trim(),
+          password: _passwordController.text.trim());
       if (_isSignUpMode) {
-        user = await AuthUser()
-            .signUpUser(_emailController.text.trim(), _passwordController.text.trim());
+        user.signUp();
       } else {
-        user = await AuthUser()
-            .signInUser(_emailController.text.trim(), _passwordController.text.trim());
+        setState(() {
+          _loading = true;
+        });
+        user = await AuthUser().signInUser(
+            _emailController.text.trim(), _passwordController.text.trim());
       }
       if (!context.mounted) return;
-      if(user.credential != null) {
 
+      setState(() {
+        _loading = false;
+      });
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => const Feed()),
       );
-      }
+
       // Handle successful authentication (e.g., navigate to the feed page)
-        } on FirebaseAuthException catch (e) {
+    } on FirebaseAuthException catch (e) {
       showErrorMessage(context, getErrorMessage(e.code));
     } catch (error) {
-      showErrorMessage(context, '$_errorMessage, An error occurred. Please try again.');
+      showErrorMessage(
+          context, '$_errorMessage, An error occurred. Please try again.');
     }
   }
 
@@ -174,30 +201,37 @@ class _AuthFormState extends State<AuthForm> {
 
   @override
   Widget build(BuildContext context) {
-    return Form(
-      key: _formKey,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          buildEmailField(),
-          const SizedBox(height: 10),
-          buildPasswordField(),
-          const SizedBox(height: 10),
-          buildConfirmPasswordField(),
-          const SizedBox(height: 20),
-          ElevatedButton(
-            onPressed: () =>  _emailController.text == '' && _passwordController.text == '' ? null : authenticateUser(context),
-            child:
-                _isSignUpMode ? const Text('Sign Up') : const Text('Sign In'),
-          ),
-           TextButton(
-            onPressed: toggleVisibility,
-            child: _isSignUpMode
-                ? const Text('Already have an account? Sign In')
-                : const Text('Create an account'),
-          ),
-        ],
-      ),
-    );
+    return _loading
+        ? _inProsses()
+        : Form(
+            key: _formKey,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                buildEmailField(),
+                const SizedBox(height: 10),
+                buildPasswordField(),
+                const SizedBox(height: 10),
+                buildConfirmPasswordField(),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () => _emailController.text == '' &&
+                          _passwordController.text == ''
+                      ? null
+                      : authenticateUser(context),
+                  child: _isSignUpMode
+                      ? const Text('Sign Up')
+                      : const Text('Sign In'),
+                ),
+                TextButton(
+                  onPressed: toggleVisibility,
+                  child: _isSignUpMode
+                      ? const Text('Already have an account? Sign In')
+                      : const Text('Create an account'),
+                ),
+              ],
+            ),
+          );
   }
+
 }

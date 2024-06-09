@@ -1,37 +1,38 @@
 import 'dart:io';
+import 'package:back_in_249/pages/home.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter_typeahead/flutter_typeahead.dart';
+import 'package:uuid/uuid.dart';
+import '../models/post.dart';
+import '../widgets/loading_page.dart';
 
-class Post extends StatefulWidget {
-  const Post({super.key});
+class PostPage extends StatefulWidget {
+  const PostPage({super.key});
 
   @override
-  State<Post> createState() => _PostState();
+  State<PostPage> createState() => _PostState();
 }
 
-class _PostState extends State<Post> {
+class _PostState extends State<PostPage> {
+  @override
+  void initState() {
+    super.initState();
+    pickImage(ImageSource.gallery);
+  }
+
   File? _imageFile;
   String? _uploadedImageUrl;
   final TextEditingController _captionController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
-  
 
-  String _selectedLocation = ''; // Store the selected location
+  var uuid = const Uuid();
 
-  // Future<List<String>> yourLocationSearchMethod(String pattern) async {
-  //   try {
-  //     List<Location> locations = await locationFromAddress(pattern);
-  //     List<String> locationNames =
-  //         locations.map((location) => location).cast<String>().toList();
-  //     return locationNames;
-  //   } catch (e) {
-  //     print('Error fetching locations: $e');
-  //     return [];
-  //   }
-  // }
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  late bool _loading = false;
 
   Future<void> pickImage(ImageSource source) async {
     final pickedFile = await ImagePicker().pickImage(source: source);
@@ -40,12 +41,13 @@ class _PostState extends State<Post> {
       setState(() {
         _imageFile = File(pickedFile.path);
       });
-      // String imageUrl = await uploadImageToFirebase(imageFile);
-      // DataService.addPost();
     }
   }
 
   Future<void> uploadImageToFirebase() async {
+    setState(() {
+      _loading = true;
+    });
     if (_imageFile == null) {
       return;
     }
@@ -61,6 +63,23 @@ class _PostState extends State<Post> {
     setState(() {
       _uploadedImageUrl = downloadUrl;
     });
+    Post post = Post(
+      id: uuid.v4(),
+      userId: _auth.currentUser!.uid,
+      image: downloadUrl,
+      caption: _captionController.text,
+      location: _locationController.text,
+    );
+
+    post.createPost();
+    setState(() {
+      _loading = false;
+    });
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => const Home()),
+    );
   }
 
   Widget displaySelectedImage() {
@@ -90,47 +109,45 @@ class _PostState extends State<Post> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Image Uploader'),
+        actions: [
+          ElevatedButton(
+              onPressed: uploadImageToFirebase, child: const Text('نشر'))
+        ],
+        leading: IconButton(
+          onPressed: () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.arrow_back),
+        ),
       ),
-      body: SingleChildScrollView(
+      body: SafeArea(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            displaySelectedImage(),
-            ElevatedButton(
-              onPressed: () => pickImage(ImageSource.gallery),
-              child: const Text('Pick Image'),
+            SingleChildScrollView(
+              child: _loading
+                  ? const LoadingPage()
+                  : Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        displaySelectedImage(),
+                        TextField(
+                          controller: _locationController,
+                          decoration: const InputDecoration(
+                            labelText: 'ادخل الموقع الجغرافي',
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(25),
+                              ),
+                            ),
+                          ),
+                        ),
+                        TextField(
+                          controller: _captionController,
+                          decoration: const InputDecoration(
+                              labelText: 'أكتب تعليقاً...'),
+                        ),
+                        displayUploadedImage(),
+                      ],
+                    ),
             ),
-            _imageFile == null
-                ? const SizedBox()
-                : ElevatedButton(
-                    onPressed: uploadImageToFirebase,
-                    child: const Text('Upload Image'),
-                  ),
-            TextField(
-              controller: _captionController,
-              decoration: const InputDecoration(labelText: 'Caption'),
-            ),
-            TextField(
-              controller: _locationController,
-              decoration: const InputDecoration(labelText: 'Location'),
-            ),
-            TypeAheadField(
-              suggestionsCallback: (pattern) async {
-                return ;
-              },
-              itemBuilder: (context, suggestion) {
-                return const ListTile(
-                  title: Text('suggestion'),
-                );
-              },
-              onSelected: (suggestion) {
-                setState(() {
-                  _selectedLocation = 'suggestion';
-                });
-              },
-            ),
-            displayUploadedImage(),
           ],
         ),
       ),

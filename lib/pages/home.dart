@@ -1,6 +1,9 @@
+import 'package:back_in_249/pages/feed.dart';
 import 'package:flutter/material.dart';
 
-import '../models/post.dart';
+import './post.dart';
+import 'profile.dart';
+import 'search_page.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -13,9 +16,11 @@ class _HomeState extends State<Home> {
   int _currentIndex = 0;
 
   final List<Widget> _children = [
-    Home(),
-    Post(),
-    
+    const Feed(),
+    const PostPage(),
+    const SearchPage(),
+    const ProfilePage()
+
   ];
 
   void onTabTapped(int index) {
@@ -37,16 +42,16 @@ class _HomeState extends State<Home> {
             label: 'Home',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.settings, color: Theme.of(context).primaryColor),
-            label: 'Settings',
+            icon: Icon(Icons.add, color: Theme.of(context).primaryColor),
+            label: 'Post',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.favorite, color: Theme.of(context).primaryColor),
-            label: 'Favorite',
+            icon: Icon(Icons.search, color: Theme.of(context).primaryColor),
+            label: 'Search',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.help, color: Theme.of(context).primaryColor),
-            label: 'Help',
+            icon: Icon(Icons.person, color: Theme.of(context).primaryColor),
+            label: 'Profile',
           ),
         ],
       ),);
