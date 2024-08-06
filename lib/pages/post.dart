@@ -4,10 +4,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:uuid/uuid.dart';
 import '../models/post.dart';
-import '../widgets/loading_page.dart';
 
 class PostPage extends StatefulWidget {
   const PostPage({super.key});
@@ -20,11 +18,11 @@ class _PostState extends State<PostPage> {
   @override
   void initState() {
     super.initState();
-    pickImage(ImageSource.gallery);
+    _pickImage();
   }
 
-  File? _imageFile;
-  String? _uploadedImageUrl;
+  final ImagePicker _picker = ImagePicker();
+  List<XFile> _selectedImages = [];
   final TextEditingController _captionController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
 
@@ -34,47 +32,66 @@ class _PostState extends State<PostPage> {
 
   late bool _loading = false;
 
-  Future<void> pickImage(ImageSource source) async {
-    final pickedFile = await ImagePicker().pickImage(source: source);
+  Future<void> _pickImage() async {
+    final List<XFile> pickedFiles = await _picker.pickMultiImage();
 
-    if (pickedFile != null) {
-      setState(() {
-        _imageFile = File(pickedFile.path);
-      });
-    }
+    setState(() {
+      _selectedImages = pickedFiles;
+    });
+  }
+
+  void _removeImage(int index) {
+    setState(() {
+      _selectedImages.removeAt(index);
+    });
   }
 
   Future<void> uploadImageToFirebase() async {
     setState(() {
       _loading = true;
     });
-    if (_imageFile == null) {
-      return;
+    List<String> downloadUrls = [];
+    if (_selectedImages.isEmpty) return;
+    for (XFile image in _selectedImages) {
+      File file = File(image.path);
+      try {
+        // Create a unique filename
+        String fileName =
+            '${DateTime.now().millisecondsSinceEpoch}.${image.name.split('.').last}';
+        // Upload the file to Firebase Storage
+        FirebaseStorage storage = FirebaseStorage.instance;
+        TaskSnapshot uploadTask =
+            await storage.ref('images/posts/$fileName').putFile(file);
+
+        // Get the download URL
+        String downloadUrl = await uploadTask.ref.getDownloadURL();
+        downloadUrls.add(downloadUrl);
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("$e"),
+            ),
+          );
+        }
+      }
     }
 
-    Reference storageRef = FirebaseStorage.instance
-        .ref()
-        .child('images/${DateTime.now().millisecondsSinceEpoch}.jpg');
-
-    await storageRef.putFile(_imageFile!);
-
-    String downloadUrl = await storageRef.getDownloadURL();
-
-    setState(() {
-      _uploadedImageUrl = downloadUrl;
-      _loading = false;
-    });
-    Post post = Post(
+    setState(() {});
+    PostModel post = PostModel(
       id: uuid.v4(),
       userId: _auth.currentUser!.uid,
-      image: downloadUrl,
+      image: downloadUrls,
       caption: _captionController.text,
       location: _locationController.text,
+      likes: [],
+      timestamp: DateTime.timestamp(),
     );
 
-    post.createPost();
-    // setState(() {
-    // });
+    await post.createPost();
+    setState(() {
+      _loading = false;
+    });
     if (!mounted) return;
     Navigator.pushReplacement(
       context,
@@ -82,76 +99,80 @@ class _PostState extends State<PostPage> {
     );
   }
 
-  Widget displaySelectedImage() {
-    if (_imageFile != null) {
-      return Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: SizedBox(
-          width: double.infinity - 8,
-          height: 200,
-          child: Image.file(_imageFile!)),
-      );
-    } else {
-      return const SizedBox();
-    }
-  }
-
-  Widget displayUploadedImage() {
-    if (_uploadedImageUrl != null) {
-      return CachedNetworkImage(
-        imageUrl: _uploadedImageUrl!,
-        placeholder: (context, url) => const CircularProgressIndicator(),
-        errorWidget: (context, url, error) => const Icon(Icons.error),
-      );
-    } else {
-      return const SizedBox();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         actions: [
-          ElevatedButton(
-              onPressed: uploadImageToFirebase, child: const Text('نشر'))
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: ElevatedButton(
+                onPressed: uploadImageToFirebase, child: _loading ? const Center(child: CircularProgressIndicator()): const Text('نشر')),
+          )
         ],
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.arrow_back),
-        ),
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            SingleChildScrollView(
-              child: _loading
-                  ? const LoadingPage()
-                  : Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        displaySelectedImage(),
-                        TextField(
-                          controller: _locationController,
-                          decoration: const InputDecoration(
-                            labelText: 'ادخل الموقع الجغرافي',
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(25),
-                              ),
-                            ),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                GestureDetector(
+                  onTap: _selectedImages.isEmpty ? _pickImage : null,
+                  child: SizedBox(
+                    height: 400,
+                    child: _selectedImages.isEmpty
+                        ? const Center(child: Text('Tap to select images'))
+                        : ListView(
+                            scrollDirection: Axis.horizontal,
+                            children: _selectedImages.map((image) {
+                              int index = _selectedImages.indexOf(image);
+                              return Stack(
+                                alignment: Alignment.topRight,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(10.0),
+                                    child: Image.file(
+                                      File(image.path),
+                                      width: 300,
+                                      height: 350,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.close,
+                                        color: Colors.red),
+                                    onPressed: () => _removeImage(index),
+                                  ),
+                                ],
+                              );
+                            }).toList(),
                           ),
-                        ),
-                        TextField(
-                          controller: _captionController,
-                          decoration: const InputDecoration(
-                              labelText: 'أكتب تعليقاً...'),
-                        ),
-                        displayUploadedImage(),
-                      ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: TextField(
+                    controller: _locationController,
+                    decoration: const InputDecoration(
+                      labelText: 'Location',
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(60))),
                     ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _captionController,
+                  decoration: const InputDecoration(
+                    labelText: 'Caption',
+                    border: OutlineInputBorder(borderSide: BorderSide.none),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

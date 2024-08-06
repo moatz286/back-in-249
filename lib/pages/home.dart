@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'feed.dart';
 import './post.dart';
@@ -12,13 +13,15 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
   int _currentIndex = 0;
-  final List<Widget> _children = [
-    const Feed(),
-    const PostPage(),
-    const SearchPage(),
-    const ProfilePage()
-  ];
+  User? currentUser;
+  @override
+  void initState() {
+    super.initState();
+    currentUser = _auth.currentUser;
+  }
 
   void onTabTapped(int index) {
     setState(() {
@@ -26,12 +29,19 @@ class _HomeState extends State<Home> {
     });
   }
 
-
   @override
   Widget build(BuildContext context) {
+    List<Widget> children = [
+       Feed(currentUserId: currentUser!.uid,),
+      const PostPage(),
+      const SearchPage(),
+      ProfilePage(
+        userId: currentUser!.uid,
+      )
+    ];
     return Scaffold(
       body: SafeArea(
-        child: _children[_currentIndex],
+        child: children[_currentIndex],
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
@@ -44,12 +54,12 @@ class _HomeState extends State<Home> {
           BottomNavigationBarItem(
             icon:
                 Icon(Icons.home_filled, color: Theme.of(context).primaryColor),
-                label: '',
+            label: '',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.add_box_outlined,
                 color: Theme.of(context).primaryColor),
-          label: '',
+            label: '',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.search, color: Theme.of(context).primaryColor),

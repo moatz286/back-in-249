@@ -1,85 +1,111 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
-class Post {
-  final String _id;
-  final String _userId;
-  final String _image;
-  final String _caption;
-  final String _location;
-  final List<String> _likes;
+class PostModel {
+  final String id;
+  final String userId;
+  final List<String> image;
+  final String caption;
+  final String location;
+  final List<String> likes;
+  final DateTime timestamp;
 
-  Post({
-    required String id,
-    required String userId,
-    required String image,
-    required String caption,
-    required String location,
-    List<String> likes = const [],
-  })  : _id = id,
-        _userId = userId,
-        _image = image,
-        _caption = caption,
-        _location = location,
-        _likes = likes;
-
-  factory Post.fromJson(Map<String, dynamic> json) {
-    return Post(
+  PostModel({
+    required this.id,
+    required this.userId,
+    required this.image,
+    required this.location,
+    required this.likes,
+    required this.timestamp,
+    required this.caption,
+  });
+  factory PostModel.fromFirestore(Map<String, dynamic> data) {
+    return PostModel(
+      userId: data['userId'],
+      timestamp: (data['timestamp'] as Timestamp).toDate(),
+      id: data['id'],
+      image: data['image'],
+      location: data['location'],
+      likes: data['likes'],
+      caption: data['caption'],
+    );
+  }
+  factory PostModel.fromJson(Map<String, dynamic> json) {
+    return PostModel(
       id: json['id'],
       userId: json['userId'],
-      image: json['image'],
+      image: List<String>.from(json['image']),
       caption: json['caption'],
       location: json['location'],
       likes: List<String>.from(json['likes']),
+      timestamp: (json['timestamp'] as Timestamp).toDate(),
     );
   }
 
   Future<void> createPost() async {
     await FirebaseFirestore.instance.collection('posts').add({
-      'id': _id,
-      'userId': _userId,
-      'image': _image,
-      'caption': _caption,
-      'location': _location,
+      'id': id,
+      'userId': userId,
+      'image': image,
+      'caption': caption,
+      'location': location,
       'likes': [],
+      'timestamp': timestamp,
+    });
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(FirebaseAuth.instance.currentUser!.uid)
+        .update({
+      'posts': FieldValue.arrayUnion([id]),
     });
   }
 
   Future<void> updatePost() async {
-    await FirebaseFirestore.instance.collection('posts').doc(_id).update({
-      'image': _image,
-      'caption': _caption,
-      'location': _location,
+    await FirebaseFirestore.instance.collection('posts').doc(id).update({
+      'image': image,
+      'caption': caption,
+      'location': location,
     });
   }
 
   Future<void> deletePost() async {
-    await FirebaseFirestore.instance.collection('posts').doc(_id).delete();
+    await FirebaseFirestore.instance.collection('posts').doc(id).delete();
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(FirebaseAuth.instance.currentUser!.uid)
+        .update({
+      'posts': FieldValue.arrayRemove([id]),
+    });
   }
 
   Future<void> likePost() async {
-    await FirebaseFirestore.instance.collection('posts').doc(_id).update({
-      'likes': FieldValue.arrayUnion([_userId]),
+    await FirebaseFirestore.instance.collection('posts').doc(id).update({
+      'likes': FieldValue.arrayUnion([userId]),
     });
   }
 
   Future<void> unlikePost() async {
-    await FirebaseFirestore.instance.collection('posts').doc(_id).update({
-      'likes': FieldValue.arrayRemove([_userId]),
+    await FirebaseFirestore.instance.collection('posts').doc(id).update({
+      'likes': FieldValue.arrayRemove([userId]),
     });
   }
 
   Stream<QuerySnapshot> get postStream {
-    return FirebaseFirestore.instance.collection('posts').where('userId', isEqualTo: _userId).snapshots();
+    return FirebaseFirestore.instance
+        .collection('posts')
+        .where('userId', isEqualTo: userId)
+        .snapshots();
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'id': _id,
-      'userId': _userId,
-      'image': _image,
-      'caption': _caption,
-      'location': _location,
-      'likes': _likes,
+      'id': id,
+      'userId': userId,
+      'image': image,
+      'caption': caption,
+      'location': location,
+      'likes': likes,
+      'timestamp': timestamp,
     };
   }
 }

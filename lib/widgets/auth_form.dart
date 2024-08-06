@@ -1,10 +1,15 @@
+import 'dart:math';
+
 import 'package:back_in_249/pages/home.dart';
+import 'package:back_in_249/widgets/name_field.dart';
+import 'package:connectivity/connectivity.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:uuid/uuid.dart';
 import '../helpers/auth_user.dart';
 import '../models/user.dart';
-import '../pages/feed.dart';
+import 'confirm_password_field.dart';
+import 'email_field.dart';
+import 'password_field.dart';
 
 class AuthForm extends StatefulWidget {
   const AuthForm({super.key});
@@ -16,59 +21,99 @@ class AuthForm extends StatefulWidget {
 class _AuthFormState extends State<AuthForm> {
   // Implementation of input field functions and form validation
 
-  // Toggle visibility function
-
   // Authenticate user function
-  //  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
       TextEditingController();
+  final _inputFieldFocusNode1 = FocusNode();
+  final _inputFieldFocusNode2 = FocusNode();
+  final _inputFieldFocusNode3 = FocusNode();
+  final _inputFieldFocusNode4 = FocusNode();
   final _formKey = GlobalKey<FormState>();
+  final _chars =
+      'AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz1234567890';
+  final Random _rnd = Random();
   bool _isSignUpMode = false;
   String _errorMessage = '';
 
   late bool _loading = false;
+
+  String getRandomString(int length) => String.fromCharCodes(Iterable.generate(
+      length, (_) => _chars.codeUnitAt(_rnd.nextInt(_chars.length))));
+  // Toggle visibility function
 
   void toggleVisibility() {
     setState(() {
       _isSignUpMode = !_isSignUpMode;
     });
   }
-  
 
   // Authenticate user function
   Future<void> authenticateUser(BuildContext context) async {
     setState(() {
       _loading = true;
     });
-    try {
-      UserModel user = UserModel(
-          id: const Uuid().v4(),
-          email: _emailController.text.trim(),
-          password: _passwordController.text.trim());
-      if (_isSignUpMode) {
-        user.signUp();
-      } else {
-        user = await AuthUser().signInUser(
-            _emailController.text.trim(), _passwordController.text.trim());
+    var connectivityResult = await (Connectivity().checkConnectivity());
+    if (connectivityResult == ConnectivityResult.none) {
+      if (context.mounted) {
+        showErrorMessage(context, 'No Internet Connection');
+        setState(() {
+          _loading = false;
+        });
       }
-      if (!context.mounted) return;
+    } else {
+      _inputFieldFocusNode1.unfocus();
+      _inputFieldFocusNode2.unfocus();
+      _inputFieldFocusNode3.unfocus();
+      _inputFieldFocusNode4.unfocus();
+      try {
+        UserModel user = UserModel(
+            id: '',
+            name: _nameController.text.trim(),
+            handler: getRandomString(15),
+            profilePicUrl:
+                'https://firebasestorage.googleapis.com/v0/b/back-in-249.appspot.com/o/user-placeholder.png?alt=media&token=48619f3b-a335-4866-a156-7a0edcf6d8bc',
+            email: _emailController.text.trim(),
+            password: _passwordController.text.trim());
+        if (_isSignUpMode) {
+          setState(() {
+            _loading = true;
+          });
+          await user.signUp();
+          setState(() {
+            _loading = false;
+          });
+        } else {
+          user = await AuthUser().signInUser(
+              _emailController.text.trim(), _passwordController.text.trim());
+          if (context.mounted && _auth.currentUser != null) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => const Home()),
+            );
+          }
+        }
 
-      setState(() {
-        _loading = false;
-      });
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const Home()),
-      );
-
-      // Handle successful authentication (e.g., navigate to the feed page)
-    } on FirebaseAuthException catch (e) {
-      showErrorMessage(context, getErrorMessage(e.code));
-    } catch (error) {
-      showErrorMessage(
-          context, '$_errorMessage, An error occurred. Please try again.');
+        // Handle successful authentication (e.g., navigate to the feed page)
+      } on FirebaseAuthException catch (e) {
+        if (context.mounted) {
+          showErrorMessage(context, getErrorMessage('$e: ${e.code}'));
+              
+        }
+      } catch (error) {
+        if (context.mounted) {
+          showErrorMessage(context,
+              '$error. $_errorMessage, An error occurred. Please try again.');
+        }
+      }
+      if (context.mounted) {
+        setState(() {
+          _loading = false;
+        });
+      }
     }
   }
 
@@ -87,9 +132,11 @@ class _AuthFormState extends State<AuthForm> {
   }
 
   void showErrorMessage(BuildContext context, String message) {
-    setState(() {
-      _errorMessage = message;
-    });
+    if (mounted) {
+      setState(() {
+        _errorMessage = message;
+      });
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
@@ -97,102 +144,68 @@ class _AuthFormState extends State<AuthForm> {
     );
   }
 
-  Widget buildEmailField() {
-    return TextFormField(
-      controller: _emailController,
-      decoration: InputDecoration(
-        labelText: 'Email',
-        prefixIcon: const Icon(Icons.email),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20.0),
-        ),
-      ),
-      validator: (value) {
-        if (value!.isEmpty) {
-          return 'Please enter your email';
-        }
-        return null;
-      },
-    );
-  }
-
-  Widget buildPasswordField() {
-    return TextFormField(
-      controller: _passwordController,
-      obscureText: true,
-      decoration: InputDecoration(
-        labelText: 'Password',
-        prefixIcon: const Icon(Icons.lock),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(20.0),
-        ),
-      ),
-      validator: (value) {
-        if (value!.isEmpty) {
-          return 'Please enter your password';
-        }
-        return null;
-      },
-    );
-  }
-
-  Widget buildConfirmPasswordField() {
-    return _isSignUpMode
-        ? TextFormField(
-            controller: _confirmPasswordController,
-            obscureText: true,
-            decoration: InputDecoration(
-              labelText: 'Confirm Password',
-              prefixIcon: const Icon(Icons.lock),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20.0),
-              ),
-            ),
-            validator: (value) {
-              if (value != _passwordController.text) {
-                return 'Passwords do not match';
-              }
-              return null;
-            },
-          )
-        : const SizedBox();
-  }
-
   @override
   Widget build(BuildContext context) {
-    return 
-        Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  buildEmailField(),
-                  const SizedBox(height: 10),
-                  buildPasswordField(),
-                  const SizedBox(height: 10),
-                  buildConfirmPasswordField(),
-                  const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: () => _emailController.text == '' &&
-                            _passwordController.text == ''
-                        ? null
-                        : authenticateUser(context),
-                    child: _isSignUpMode
-                        ? _AuthFormState()._loading ? const CircularProgressIndicator() : const Text('Sign Up')
-                        : _AuthFormState()._loading ? const CircularProgressIndicator() : const Text('Sign In'),
-                  ),
-                  TextButton(
-                    onPressed: toggleVisibility,
-                    child: _isSignUpMode
-                        ? const Text('Already have an account? Sign In')
-                        : const Text('Create an account'),
-                  ),
-                ],
-              ),
-            ),
-        );
+    return Form(
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      key: _formKey,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          NameField(
+            isSignUpMode: _isSignUpMode,
+            nameController: _nameController,
+            inputFieldFocusNode1: _inputFieldFocusNode1,
+          ),
+          const SizedBox(height: 10),
+          EmailField(
+            emailController: _emailController,
+            inputFieldFocusNode2: _inputFieldFocusNode2,
+          ),
+          const SizedBox(height: 10),
+          PasswordField(
+            inputFieldFocusNode3: _inputFieldFocusNode3,
+            passwordController: _passwordController,
+          ),
+          const SizedBox(height: 10),
+          ConfirmPasswordField(
+            inputFieldFocusNode4: _inputFieldFocusNode4,
+            isSignUpMode: _isSignUpMode,
+            confirmPasswordController: _confirmPasswordController,
+            passwordController: _passwordController,
+          ),
+          const SizedBox(height: 20),
+          ElevatedButton(
+            onPressed: () {
+              if (_emailController.text == '' ||
+                  _passwordController.text == '') {
+                showErrorMessage(context, 'Please fill all the feilds');
+              } else {
+                authenticateUser(context);
+              }
+            },
+            child: _isSignUpMode
+                ? _loading
+                    ? const Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: CircularProgressIndicator(),
+                      )
+                    : const Text('انشاء')
+                : _loading
+                    ? const Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: CircularProgressIndicator(),
+                      )
+                    : const Text('دخول'),
+          ),
+          TextButton(
+            onPressed: toggleVisibility,
+            child: _isSignUpMode
+                ? const Text('هل تملك حساب بالفعل؟ تسجيل الدخول')
+                : const Text('انشاء حساب'),
+          ),
+        ],
+      ),
+    );
   }
-
 }
