@@ -43,9 +43,10 @@ class _AuthPageState extends State<AuthPage> {
                     },
                     child: const Text(
                       '249',
-                      style: TextStyle(fontSize: 42, fontWeight: FontWeight.w700),
+                      style: TextStyle(fontSize: 48, fontWeight: FontWeight.w800),
                     ),
                   ),
+                  // const Spacer(),
                   const AuthForm(),
                 ],
               ),

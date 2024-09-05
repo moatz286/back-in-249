@@ -1,7 +1,10 @@
+import 'package:back_in_249/helpers/post_provider.dart';
+import 'package:back_in_249/helpers/user_provider.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:provider/provider.dart';
 import 'firebase_options.dart';
 import 'pages/auth_page.dart';
 import 'pages/home.dart';
@@ -24,34 +27,46 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Back in 249',
-      theme: ThemeData(
-        primarySwatch: Colors.teal,
-      ),
-      home: StreamBuilder<User?>(
-        stream: FirebaseAuth.instance.authStateChanges(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.active) {
-            User? user = snapshot.data;
-
-            if (user == null) {
-              return const AuthPage();
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => UserProvider(),
+        ),
+        ChangeNotifierProvider(create: (_) => PostProvider(),),
+      ],
+      child: MaterialApp(
+        title: 'Back in 249',
+        theme: ThemeData(
+          primarySwatch: Colors.teal,
+        ),
+        home: StreamBuilder<User?>(
+          stream: FirebaseAuth.instance.authStateChanges(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.active) {
+              User? user = snapshot.data;
+      
+              if (user == null) {
+                return const AuthPage();
+              }
+      
+              return const Home();
             }
-
-            return const Home();
-          }
-
-          return const Scaffold(
-            body: SafeArea(
-              child: Center(
-                child: CircularProgressIndicator(),
+      
+            return const Scaffold(
+              body: SafeArea(
+                child: Center(
+                  child: CircularProgressIndicator(),
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
+        debugShowCheckedModeBanner: false,
+  //       routes: {
+  //   '/search': (context) => const SearchPage(),
+  //   '/profile': (context) => ProfilePage(user:  ModalRoute.of(context) as UserModel,),
+  // },
+
       ),
-      debugShowCheckedModeBanner: false,
     );
   }
 }

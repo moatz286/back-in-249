@@ -9,6 +9,7 @@ class ImagePreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
     return Scaffold(
       appBar: AppBar(title: const Text("Post"),
       centerTitle: true,),
@@ -20,14 +21,16 @@ class ImagePreview extends StatelessWidget {
               const Text('data'),
               SizedBox(
                   width: double.infinity,
-                  height: 500,
+                  height: height / 1.40,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8.0),
                     child: Center(
                       child: imageSrc.length == 1 ? Column(
                         children: [
-                          Image(
-                            image: CachedNetworkImageProvider(imageSrc[0]),
+                          Expanded(
+                            child: Image(
+                              image: CachedNetworkImageProvider(imageSrc[0]),
+                            ),
                           ),
                           
                         ],

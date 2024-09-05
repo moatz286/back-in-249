@@ -54,6 +54,7 @@ class DefaultFirebaseOptions {
     appId: '1:36984846566:android:6d5b4deaab26f46150a327',
     messagingSenderId: '36984846566',
     projectId: 'back-in-249',
+    databaseURL: 'https://back-in-249-default-rtdb.firebaseio.com',
     storageBucket: 'back-in-249.appspot.com',
   );
 
@@ -62,6 +63,7 @@ class DefaultFirebaseOptions {
     appId: '1:36984846566:ios:5e2608d2a5e2198650a327',
     messagingSenderId: '36984846566',
     projectId: 'back-in-249',
+    databaseURL: 'https://back-in-249-default-rtdb.firebaseio.com',
     storageBucket: 'back-in-249.appspot.com',
     iosBundleId: 'com.example.backIn249',
   );

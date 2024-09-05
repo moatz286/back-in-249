@@ -11,16 +11,16 @@ class FeedService {
   Future<List<PostModel>> getFollowedPosts(String currentUserId) async {
     // Fetch the current user to get the list of followed users
     DocumentSnapshot currentUserDoc = await firestore.collection('users').doc(currentUserId).get();
-    UserModel currentUser = UserModel.fromFirestore(currentUserDoc.data() as Map<String, dynamic>);
+    UserModel currentUser =  UserModel.fromFirestore(currentUserDoc as Map<String, dynamic>);
 
     // Fetch posts from followed users
     QuerySnapshot postsSnapshot = await firestore.collection('posts')
-        .where('userId', whereIn: currentUser.followers)
+        .where('userId', whereIn: currentUser.following)
         .orderBy('timestamp', descending: true)
         .get();
 
     List<PostModel> posts = postsSnapshot.docs
-        .map((doc) => PostModel.fromFirestore(doc.data() as Map<String, dynamic>))
+        .map((doc) => PostModel.fromFirestore(doc.data() as DocumentSnapshot<Object?>))
         .toList();
 
     return posts;

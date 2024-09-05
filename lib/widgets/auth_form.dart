@@ -1,12 +1,12 @@
 import 'dart:math';
 
+import 'package:back_in_249/helpers/user_provider.dart';
 import 'package:back_in_249/pages/home.dart';
 import 'package:back_in_249/widgets/name_field.dart';
 import 'package:connectivity/connectivity.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../helpers/auth_user.dart';
-import '../models/user.dart';
+import 'package:provider/provider.dart';
 import 'confirm_password_field.dart';
 import 'email_field.dart';
 import 'password_field.dart';
@@ -20,9 +20,16 @@ class AuthForm extends StatefulWidget {
 
 class _AuthFormState extends State<AuthForm> {
   // Implementation of input field functions and form validation
+  @override
+  void dispose() {
+    super.dispose();
+    _emailController.dispose();
+    _nameController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
+  }
 
   // Authenticate user function
-  final FirebaseAuth _auth = FirebaseAuth.instance;
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -53,6 +60,7 @@ class _AuthFormState extends State<AuthForm> {
 
   // Authenticate user function
   Future<void> authenticateUser(BuildContext context) async {
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
     setState(() {
       _loading = true;
     });
@@ -70,26 +78,37 @@ class _AuthFormState extends State<AuthForm> {
       _inputFieldFocusNode3.unfocus();
       _inputFieldFocusNode4.unfocus();
       try {
-        UserModel user = UserModel(
-            id: '',
-            name: _nameController.text.trim(),
-            handler: getRandomString(15),
-            profilePicUrl:
-                'https://firebasestorage.googleapis.com/v0/b/back-in-249.appspot.com/o/user-placeholder.png?alt=media&token=48619f3b-a335-4866-a156-7a0edcf6d8bc',
-            email: _emailController.text.trim(),
-            password: _passwordController.text.trim());
+        // UserModel user = UserModel();
+
         if (_isSignUpMode) {
           setState(() {
             _loading = true;
           });
-          await user.signUp();
+          if (context.mounted) {
+            await userProvider.signUp(
+                _emailController.text.trim(),
+                _passwordController.text.trim(),
+                _nameController.text.trim(),
+                getRandomString(15));
+            _emailController.clear();
+            _passwordController.clear();
+          }
           setState(() {
             _loading = false;
           });
         } else {
-          user = await AuthUser().signInUser(
-              _emailController.text.trim(), _passwordController.text.trim());
-          if (context.mounted && _auth.currentUser != null) {
+          if (context.mounted) {
+            // final userProvider =
+            //     Provider.of<UserProvider>(context, listen: false);
+
+            await userProvider.signIn(
+                _emailController.text.trim(), _passwordController.text.trim());
+          }
+          if (context.mounted && UserProvider().userModel != null) {
+            _emailController.clear();
+            _nameController.clear();
+            _passwordController.clear();
+            _confirmPasswordController.clear();
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(builder: (context) => const Home()),
@@ -101,7 +120,6 @@ class _AuthFormState extends State<AuthForm> {
       } on FirebaseAuthException catch (e) {
         if (context.mounted) {
           showErrorMessage(context, getErrorMessage('$e: ${e.code}'));
-              
         }
       } catch (error) {
         if (context.mounted) {
@@ -137,6 +155,7 @@ class _AuthFormState extends State<AuthForm> {
         _errorMessage = message;
       });
     }
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),

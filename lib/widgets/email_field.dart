@@ -15,6 +15,7 @@ class EmailField extends StatelessWidget {
     return TextFormField(
       controller: emailController,
       focusNode: inputFieldFocusNode2,
+      keyboardType: TextInputType.emailAddress,
       decoration: InputDecoration(
         labelText: 'البريد الألكتروني',
         suffixIcon: const Icon(Icons.email, color: Colors.teal),

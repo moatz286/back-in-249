@@ -20,7 +20,12 @@ class _PostState extends State<PostPage> {
     super.initState();
     _pickImage();
   }
-
+@override
+  void dispose() {
+    super.dispose();
+    _captionController.dispose();
+    _locationController.dispose();
+  }
   final ImagePicker _picker = ImagePicker();
   List<XFile> _selectedImages = [];
   final TextEditingController _captionController = TextEditingController();
@@ -77,7 +82,7 @@ class _PostState extends State<PostPage> {
       }
     }
 
-    setState(() {});
+    // setState(() {});
     PostModel post = PostModel(
       id: uuid.v4(),
       userId: _auth.currentUser!.uid,
@@ -155,6 +160,7 @@ class _PostState extends State<PostPage> {
                   padding: const EdgeInsets.all(8.0),
                   child: TextField(
                     controller: _locationController,
+                    onSubmitted: (value) => FocusNode().nextFocus,
                     decoration: const InputDecoration(
                       labelText: 'Location',
                       border: OutlineInputBorder(
