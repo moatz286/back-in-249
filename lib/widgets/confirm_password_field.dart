@@ -9,7 +9,15 @@ class ConfirmPasswordField extends StatelessWidget {
   final TextEditingController passwordController;
 
   const ConfirmPasswordField({super.key, required this.inputFieldFocusNode4, required this.isSignUpMode, required this.confirmPasswordController, required this.passwordController});
-
+String? _validateConfirmPassword(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please confirm your password';
+    }
+    if (value != passwordController.text) {
+      return 'Passwords do not match';
+    }
+    return null;
+  }
   @override
   Widget build(BuildContext context) {
     return isSignUpMode
@@ -27,13 +35,7 @@ class ConfirmPasswordField extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20.0),
               ),
             ),
-            validator: (value) {
-              if (value != passwordController.text) {
-                // showErrorMessage(context, 'كلمات السر غير متطابقة');
-                return 'كلمات السر غير متطابقة';
-              }
-              return null;
-            },
+            validator: _validateConfirmPassword,
           )
         : const SizedBox();
   }

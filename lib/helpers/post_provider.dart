@@ -17,6 +17,7 @@ class PostProvider with ChangeNotifier {
   PostProvider() {
     fetchPosts();
     fetchPostsForFollowing();
+    
   }
 
   void fetchPosts() async {
@@ -45,36 +46,72 @@ class PostProvider with ChangeNotifier {
 
         // Fetch posts from users being followed
         if (following.isNotEmpty) {
-          QuerySnapshot<Map<String, dynamic>> postsSnapshot;
-          postsSnapshot = await _firestore
+          following.add(firebaseUser.uid);
+          // QuerySnapshot<Map<String, dynamic>> postsSnapshot;
+          _firestore
               .collection('posts')
               .where('userId', whereIn: following)
               // Order by timestamp if needed
               .orderBy('timestamp', descending: true)
-              .get();
-          _postsFromFollowers = postsSnapshot.docs.map((
-            doc,
-          ) {
-            var post = doc.data();
-            // print(post);
-            return PostModel(
-              id: doc.id,
-              userId: doc.data()['userId'],
-              // content: doc.data()['content'],
-              timestamp: (post['timestamp'] as Timestamp).toDate(),
-              image: List<String>.from(post['image']),
-              location: post['location'],
-              likes: List<String>.from(post['likes']),
-              caption: post['caption'],
-            );
-          }).toList();
+              .snapshots()
+              .listen((snapshot) {
+            _postsFromFollowers = snapshot.docs.map((
+              doc,
+            ) {
+              var post = doc.data();
+              // print(post);
+              return PostModel(
+                id: doc.id,
+                userId: doc.data()['userId'],
+                // content: doc.data()['content'],
+                timestamp: (post['timestamp'] as Timestamp).toDate(),
+                image: List<String>.from(post['image']),
+                location: post['location'],
+                likes: List<String>.from(post['likes']),
+                caption: post['caption'],
+              );
+            }).toList();
+          });
         }
 
         notifyListeners();
       }
     }
+
+    }
+    Future<void> toggleReaction(
+        String postId, String userId, String emoji) async {
+      DocumentReference postRef =
+          FirebaseFirestore.instance.collection('posts').doc(postId);
+
+      // Fetch the current likes
+      DocumentSnapshot postSnapshot = await postRef.get();
+      final data = postSnapshot.data() as Map<String, dynamic>?;
+      final likes = data!['likes'] ?? {};
+
+      // Check if the user already reacted with this emoji
+      if (likes.containsKey(emoji) &&
+          likes[emoji]['userIds'].contains(userId)) {
+        // User already reacted, remove their reaction
+        await postRef.update({
+          'likes.$emoji.userIds': FieldValue.arrayRemove([userId]),
+        });
+        print("Reaction removed!");
+      } else {
+        // User did not react yet, add their reaction
+        await postRef.set({
+          'likes': {
+            emoji: {
+              'userIds': FieldValue.arrayUnion([userId])
+            }
+          },
+          // To ensure likes keeps existing likes intact
+        }, SetOptions(merge: true));
+        print("Reaction added!");
+      }
+      notifyListeners();
   }
 
   Stream<List<PostModel>> get postsStream =>
-      Stream.periodic(const Duration(seconds: 1), (_) => posts);
+      Stream.periodic(const Duration(seconds: 1), (_) => postsFromFollowers);
 }

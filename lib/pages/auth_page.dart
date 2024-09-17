@@ -26,9 +26,15 @@ class _AuthPageState extends State<AuthPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: SizedBox(
+        child: Container(
           width: double.infinity,
-          height: 600,
+          height: MediaQuery.of(context).size.height,
+          decoration: const BoxDecoration(
+            // image: DecorationImage(
+            //   image: AssetImage('assets/bg-1.png'),
+            //   fit: BoxFit.fitHeight
+            // ),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(18.0),
             child: SingleChildScrollView(
@@ -43,7 +49,8 @@ class _AuthPageState extends State<AuthPage> {
                     },
                     child: const Text(
                       '249',
-                      style: TextStyle(fontSize: 48, fontWeight: FontWeight.w800),
+                      style:
+                          TextStyle(fontSize: 48, fontWeight: FontWeight.w800),
                     ),
                   ),
                   // const Spacer(),

@@ -45,11 +45,15 @@ class UserProvider with ChangeNotifier {
     // setState(() {
     _userPosts = postsSnapshot.docs.map((doc) {
       return {
+        
+        'userId':doc['userId'],
         'image': doc['image'], // Assume imageUrl is the field name in Firestore
         'location':
             doc['location'], // Assume location is the field name in Firestore
         'caption':
             doc['caption'], // Assume comment is the field name in Firestore
+            'likes':doc['likes'],
+            'timestamp':doc['timestamp']
       };
     }).toList();
     notifyListeners();

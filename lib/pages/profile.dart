@@ -1,4 +1,5 @@
 import 'package:back_in_249/pages/image_preview.dart';
+import 'package:back_in_249/widgets/loading.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -25,48 +26,36 @@ class _ProfileState extends State<ProfilePage> {
       fontSize: 14,
       fontWeight: FontWeight.w500,
       color: Colors.deepPurpleAccent);
-
   bool isFollowing = false;
-  _ProfileState();
 
+  _ProfileState();
   Future<void> fetchUserDetails() async {
+    final currentUser = _auth.currentUser?.uid;
     DocumentSnapshot userDoc =
         await _firestore.collection('users').doc(widget.userId).get();
-    // setState(() {
-    userDetails = userDoc.data() as Map<String, dynamic>?;
-    // });
-  }
 
+    userDetails = userDoc.data() as Map<String, dynamic>?;
+
+    if (currentUser != widget.userId) {
+      isFollowing = userDetails?['followers']!.contains(currentUser);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final userProvider = Provider.of<UserProvider>(context);
-    WidgetsBinding.instance.addPostFrameCallback((_) async{
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       await fetchUserDetails();
-      // await userProvider.fetchUserDetails(_auth.currentUser!.uid);
       userProvider.fetchUserPosts(widget.userId);
-      // print(userDetails);
       if (userDetails != null) {
-        // setState(() {
-        // userDetails = userProvider.userModel?.toMap();
         userPosts = userProvider.userPosts;
-        // print(userDetails);
-        // isFollowing = userDetails?['following']!.contains();
-        // print(isFollowing);
-        // });
       }
     });
     final currentUserId = _auth.currentUser?.uid;
-    // var isFollowing1 =
-    //     userProvider.userModel!.following.contains(widget.userId);
-    var name = userDetails?['name'];
-    // List<dynamic> posts = userDetails?['posts'];
-    var height = MediaQuery.of(context).size.height;
-      // isFollowing = userDetails?['following'] != null &&
-      //     (userDetails?['following'] as List).contains(widget.userId);
+    final name = userDetails?['name'];
+    final height = MediaQuery.of(context).size.height;
     return Scaffold(
       appBar: AppBar(
-        // title: Text(_name),
         actions: [
           IconButton(
             onPressed: () => showModalBottomSheet(
@@ -81,7 +70,9 @@ class _ProfileState extends State<ProfilePage> {
                               children: <Widget>[
                                 InkWell(
                                   onTap: () async => {
-                                   await userProvider.signOut(),
+                                    await userProvider.signOut().then(
+                                        (onValue) =>
+                                            Navigator.of(context).pop()),
                                     // if (context.mounted)
                                     //   {
                                     //     Navigator.of(context).pushReplacement(
@@ -116,7 +107,7 @@ class _ProfileState extends State<ProfilePage> {
       ),
       body: userDetails == null
           ? const Center(
-              child: CircularProgressIndicator(),
+              child: LoadingIndicator(),
             )
           : ListView(
               children: [
@@ -163,11 +154,12 @@ class _ProfileState extends State<ProfilePage> {
                             ),
                             const SizedBox(width: 15),
                             TextButton(
-                              onPressed: () => MaterialPageRoute(
-                                builder: (context) => FollowPreview(
-                                    title: '',
-                                    followers:
-                                        userProvider.userModel!.followers),
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => FollowPreview(
+                                      title: 'Followers',
+                                      followers: userDetails?['followers']),
+                                ),
                               ),
                               child: Text(
                                 "${userDetails?['followers'].length} followers",
@@ -176,7 +168,16 @@ class _ProfileState extends State<ProfilePage> {
                             ),
                             const SizedBox(width: 15),
                             TextButton(
-                              onPressed: () {},
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (ctx) => FollowPreview(
+                                      title: 'Followers',
+                                      followers: userDetails?['following'],
+                                    ),
+                                  ),
+                                );
+                              },
                               child: Text(
                                 "${userDetails?['following'].length} following",
                                 style: kTextStyle,
@@ -190,23 +191,23 @@ class _ProfileState extends State<ProfilePage> {
                           widget.userId != currentUserId)
                         ElevatedButton(
                           onPressed: () {
-                            userProvider
-                                .toggleFollow(
+                            userProvider.toggleFollow(
                                     currentUserId, widget.userId, isFollowing)
-                                .then((_) {
-                              setState(() {
-                                //   // Update isFollowing state
-                                // fetchUserDetails();
-                                isFollowing = !isFollowing; // Toggle the state
-                              });
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(isFollowing
-                                      ? "Followed $name"
-                                      : "Unfollowed $name"),
-                                ),
-                              );
-                            });
+                                //     .then((_) {
+                                //   setState(() {
+                                //     //   // Update isFollowing state
+                                //     // fetchUserDetails();
+                                //     isFollowing = !isFollowing; // Toggle the state
+                                //   });
+                                //   ScaffoldMessenger.of(context).showSnackBar(
+                                //     SnackBar(
+                                //       content: Text(isFollowing
+                                //           ? "Followed $name"
+                                //           : "Unfollowed $name"),
+                                //     ),
+                                //   );
+                                // })
+                                ;
                           },
                           child: Text(isFollowing ? 'Unfollow' : 'Follow'),
                         ),
@@ -216,44 +217,54 @@ class _ProfileState extends State<ProfilePage> {
                 const Divider(),
                 // posts.isEmpty ? const Center(child: Text('No Posts')) :
                 SizedBox(
-                  height: height,
+                  height: height / 2,
                   child: GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: userPosts.length,
                     itemBuilder: (context, index) {
                       // var postData = userPosts ;
-
+                      // userProvider.getPostFromUserId(widget.userId);
                       var postData = userPosts[index];
-                      List<String> postImages =
-                          List<String>.from(postData["image"]);
+
+                      // List<String> postImages =
+                      //     List<String>.from(postData["image"]);
+                      // print(PostModel.toPostModel(postData));
                       return InkWell(
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (context) => ImagePreview(
-                              imageSrc: postImages,
-                              postCaption: postData['caption'],
-                              postLocation: postData['location'],
+                              // data: postData,
+                               postUid:postData['userId'],
+                              images: List<String>.from(postData['image']),
+                              caption: postData['caption'],
+                              location: postData['location'],
+                              likes: List<String>.from(postData['likes'],
+                              ), date: postData['timestamp'],
                             ),
                           ),
                         ),
-                        child: postData.isEmpty ? Container(color: Colors.grey,): CachedNetworkImage(
-                          imageUrl: postData["image"][0],
-                          progressIndicatorBuilder:
-                              (context, url, downloadProgress) => Center(
-                            child: Container(
-                              // color:  Colors.grey.withOpacity(downloadProgress!.progress)
-                                  
+                        child: SizedBox(
+                          height: height / 2,
+                          child: CachedNetworkImage(
+                            imageUrl: postData["image"][0],
+                            placeholder: (context, url) => Container(
+                              height: height / 2,
+                              color: Theme.of(context).primaryColor,
                             ),
+                            fit: BoxFit.fitHeight,
+                            errorWidget: (context, url, error) =>
+                                const Icon(Icons.error),
                           ),
-                          errorWidget: (context, url, error) =>
-                              const Icon(Icons.error),
                         ),
                       );
                     },
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 3, crossAxisSpacing: 3, mainAxisSpacing: 3,),
+                      crossAxisCount: 3,
+                      crossAxisSpacing: 3,
+                      mainAxisSpacing: 3,
+                    ),
                   ),
                 ),
               ],

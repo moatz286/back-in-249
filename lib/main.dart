@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:back_in_249/helpers/post_provider.dart';
 import 'package:back_in_249/helpers/user_provider.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:provider/provider.dart';
 import 'firebase_options.dart';
 import 'pages/auth_page.dart';
@@ -11,6 +14,7 @@ import 'pages/home.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  unawaited(MobileAds.instance.initialize());
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );

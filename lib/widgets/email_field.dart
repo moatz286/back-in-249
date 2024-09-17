@@ -10,6 +10,18 @@ class EmailField extends StatelessWidget {
       required this.emailController,
       required this.inputFieldFocusNode2});
 
+
+  String? _validateEmail(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please enter your email';
+    }
+    // Basic email validation
+    if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+      return 'Please enter a valid email address';
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     return TextFormField(
@@ -23,13 +35,7 @@ class EmailField extends StatelessWidget {
           borderRadius: BorderRadius.circular(20.0),
         ),
       ),
-      validator: (value) {
-        if (value!.isEmpty && !value.contains('@')) {
-          // showErrorMessage(context, 'الرجاء ادخال بريد الكتروني صالح');
-          return 'الرجاء ادخال بريد الكتروني صالح';
-        }
-        return null;
-      },
+      validator: _validateEmail,
     );
   }
 }

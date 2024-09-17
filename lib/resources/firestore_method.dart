@@ -31,9 +31,9 @@ class FireStoreMethods {
           caption: '');
 
       //storing to firebasefirestore
-      firebaseFirestore.collection('posts').doc(postId).set(
-            post.toJson(),
-          );
+      // firebaseFirestore.collection('posts').doc(postId).set(
+      //       post.toJson(),
+      //     );
       res = 'success';
     } catch (err) {
       res = err.toString();

@@ -13,6 +13,13 @@ class NameField extends StatelessWidget {
       required this.nameController,
       required this.inputFieldFocusNode1});
 
+  String? _validateName(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Please enter your name';
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     return isSignUpMode
@@ -32,13 +39,7 @@ class NameField extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20.0),
               ),
             ),
-            validator: (value) {
-              if (value!.isEmpty) {
-                // showErrorMessage(context, 'الرجاء ادخال الأ/سم');
-                return 'الرجاء ادخال الأسم';
-              }
-              return null;
-            },
+            validator: _validateName,
           )
         : const SizedBox();
   }

@@ -144,16 +144,35 @@ class PostModel {
       caption: data['caption'],
     );
   }
-   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'userId': userId,
-      'image': image,
-      'caption': caption,
-      'location': location,
-      'likes': likes,
-      'timestamp': timestamp,
-    };
+  factory PostModel.fromMap(Map<String, dynamic> map){
+    return PostModel(
+      id: map['postId'],
+      userId: map['userId'],
+      image: map['image'],
+      location: map['location'],
+      caption: map['caption'],  timestamp: map['timestamp'], likes: map['likes'],
+    );
+  }
+  // factory PostModel
+
+  factory PostModel.toPostModel(Map<String, dynamic> data) {
+    
+    return PostModel(
+        id: data['id'],
+        userId: data['userId'],
+        timestamp: data['timestamp'],
+        image: data['image'],
+        location: data['location'],
+        likes: data['likes'],
+        caption: data['caption']);
+    //   'id': id,
+    //   'userId': userId,
+    //   'image': image,
+    //   'caption': caption,
+    //   'location': location,
+    //   'likes': likes,
+    //   'timestamp': timestamp,
+    // };
   }
 
   Future<void> createPost() async {

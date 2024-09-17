@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:back_in_249/helpers/user_provider.dart';
 import 'package:back_in_249/pages/home.dart';
+import 'package:back_in_249/widgets/loading.dart';
 import 'package:back_in_249/widgets/name_field.dart';
 import 'package:connectivity/connectivity.dart';
 import 'package:flutter/material.dart';
@@ -143,6 +144,8 @@ class _AuthFormState extends State<AuthForm> {
         return 'User not found. Please check your credentials.';
       case 'wrong-password':
         return 'Wrong password. Please try again.';
+      case'The given password is invalid.':
+        return 'Password should be at least 6 characters';
       // Add more cases for other error codes as needed
       default:
         return 'An error occurred. Please try again.';
@@ -163,68 +166,85 @@ class _AuthFormState extends State<AuthForm> {
     );
   }
 
+  void showLoadingPage() {
+    showDialog(
+      context: context,
+      builder: (builder) => const Center(
+        child: LoadingIndicator(),
+      ),
+      
+    );
+    
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Form(
-      autovalidateMode: AutovalidateMode.onUserInteraction,
-      key: _formKey,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          NameField(
-            isSignUpMode: _isSignUpMode,
-            nameController: _nameController,
-            inputFieldFocusNode1: _inputFieldFocusNode1,
-          ),
-          const SizedBox(height: 10),
-          EmailField(
-            emailController: _emailController,
-            inputFieldFocusNode2: _inputFieldFocusNode2,
-          ),
-          const SizedBox(height: 10),
-          PasswordField(
-            inputFieldFocusNode3: _inputFieldFocusNode3,
-            passwordController: _passwordController,
-          ),
-          const SizedBox(height: 10),
-          ConfirmPasswordField(
-            inputFieldFocusNode4: _inputFieldFocusNode4,
-            isSignUpMode: _isSignUpMode,
-            confirmPasswordController: _confirmPasswordController,
-            passwordController: _passwordController,
-          ),
-          const SizedBox(height: 20),
-          ElevatedButton(
-            onPressed: () {
-              if (_emailController.text == '' ||
-                  _passwordController.text == '') {
-                showErrorMessage(context, 'Please fill all the feilds');
-              } else {
+    return Stack(
+      children: [
+        Form(
+          // autovalidateMode: AutovalidateMode.onUserInteraction,
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              NameField(
+                isSignUpMode: _isSignUpMode,
+                nameController: _nameController,
+                inputFieldFocusNode1: _inputFieldFocusNode1,
+              ),
+              const SizedBox(height: 10),
+              EmailField(
+                emailController: _emailController,
+                inputFieldFocusNode2: _inputFieldFocusNode2,
+              ),
+              const SizedBox(height: 10),
+              PasswordField(
+                inputFieldFocusNode3: _inputFieldFocusNode3,
+                passwordController: _passwordController,
+              ),
+              const SizedBox(height: 10),
+              ConfirmPasswordField(
+                inputFieldFocusNode4: _inputFieldFocusNode4,
+                isSignUpMode: _isSignUpMode,
+                confirmPasswordController: _confirmPasswordController,
+                passwordController: _passwordController,
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: () {
+                  if (_formKey.currentState!.validate()) {
+                // If the form is valid, proceed with the authentication logic
                 authenticateUser(context);
+              } else {
+                showErrorMessage(context, 'Please fix the errors in red before submitting.');
               }
-            },
-            child: _isSignUpMode
-                ? _loading
-                    ? const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: CircularProgressIndicator(),
-                      )
-                    : const Text('انشاء')
-                : _loading
-                    ? const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: CircularProgressIndicator(),
-                      )
-                    : const Text('دخول'),
+                },
+                child: _isSignUpMode
+                    ? _loading
+                        ? const Padding(
+                            padding: EdgeInsets.all(8.0),
+                            child: CircularProgressIndicator(),
+                          )
+                        : const Text('انشاء')
+                    : _loading
+                        ? const Padding(
+                            padding: EdgeInsets.all(8.0),
+                            child: CircularProgressIndicator(),
+                          )
+                        : const Text('دخول'),
+              ),
+              TextButton(
+                onPressed: toggleVisibility,
+                child: _isSignUpMode
+                    ? const Text('هل تملك حساب بالفعل؟ تسجيل الدخول')
+                    : const Text('انشاء حساب'),
+              ),
+            ],
           ),
-          TextButton(
-            onPressed: toggleVisibility,
-            child: _isSignUpMode
-                ? const Text('هل تملك حساب بالفعل؟ تسجيل الدخول')
-                : const Text('انشاء حساب'),
-          ),
-        ],
-      ),
+        ),
+        // _loading ? const LoadingIndicator() : const SizedBox()
+      ],
     );
   }
 }
