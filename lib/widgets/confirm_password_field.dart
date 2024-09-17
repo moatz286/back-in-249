@@ -2,14 +2,19 @@ import 'package:flutter/material.dart';
 
 class ConfirmPasswordField extends StatelessWidget {
   final FocusNode inputFieldFocusNode4;
-  
   final bool isSignUpMode;
-  
   final TextEditingController confirmPasswordController;
   final TextEditingController passwordController;
 
-  const ConfirmPasswordField({super.key, required this.inputFieldFocusNode4, required this.isSignUpMode, required this.confirmPasswordController, required this.passwordController});
-String? _validateConfirmPassword(String? value) {
+  const ConfirmPasswordField({
+    super.key,
+    required this.inputFieldFocusNode4,
+    required this.isSignUpMode,
+    required this.confirmPasswordController,
+    required this.passwordController,
+  });
+  
+  String? _validateConfirmPassword(String? value) {
     if (value == null || value.isEmpty) {
       return 'Please confirm your password';
     }
@@ -18,6 +23,7 @@ String? _validateConfirmPassword(String? value) {
     }
     return null;
   }
+
   @override
   Widget build(BuildContext context) {
     return isSignUpMode

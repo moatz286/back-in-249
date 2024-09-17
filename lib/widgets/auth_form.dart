@@ -1,13 +1,13 @@
-import 'dart:math';
-
-import 'package:back_in_249/helpers/user_provider.dart';
-import 'package:back_in_249/pages/home.dart';
-import 'package:back_in_249/widgets/loading.dart';
-import 'package:back_in_249/widgets/name_field.dart';
-import 'package:connectivity/connectivity.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:math';
+import 'package:connectivity/connectivity.dart';
 import 'package:provider/provider.dart';
+
+import '../helpers/user_provider.dart';
+import '../pages/home.dart';
+import 'loading.dart';
+import 'name_field.dart';
 import 'confirm_password_field.dart';
 import 'email_field.dart';
 import 'password_field.dart';
@@ -49,10 +49,16 @@ class _AuthFormState extends State<AuthForm> {
 
   late bool _loading = false;
 
-  String getRandomString(int length) => String.fromCharCodes(Iterable.generate(
-      length, (_) => _chars.codeUnitAt(_rnd.nextInt(_chars.length))));
-  // Toggle visibility function
+  String getRandomString(int length) => String.fromCharCodes(
+        Iterable.generate(
+          length,
+          (_) => _chars.codeUnitAt(
+            _rnd.nextInt(_chars.length),
+          ),
+        ),
+      );
 
+  // Toggle visibility function
   void toggleVisibility() {
     setState(() {
       _isSignUpMode = !_isSignUpMode;
@@ -79,8 +85,6 @@ class _AuthFormState extends State<AuthForm> {
       _inputFieldFocusNode3.unfocus();
       _inputFieldFocusNode4.unfocus();
       try {
-        // UserModel user = UserModel();
-
         if (_isSignUpMode) {
           setState(() {
             _loading = true;
@@ -91,19 +95,18 @@ class _AuthFormState extends State<AuthForm> {
                 _passwordController.text.trim(),
                 _nameController.text.trim(),
                 getRandomString(15));
-            _emailController.clear();
-            _passwordController.clear();
+            _emailController.text;
+            _passwordController.text;
           }
           setState(() {
             _loading = false;
           });
         } else {
           if (context.mounted) {
-            // final userProvider =
-            //     Provider.of<UserProvider>(context, listen: false);
-
             await userProvider.signIn(
-                _emailController.text.trim(), _passwordController.text.trim());
+              _emailController.text.trim(),
+              _passwordController.text.trim(),
+            );
           }
           if (context.mounted && UserProvider().userModel != null) {
             _emailController.clear();
@@ -112,7 +115,9 @@ class _AuthFormState extends State<AuthForm> {
             _confirmPasswordController.clear();
             Navigator.pushReplacement(
               context,
-              MaterialPageRoute(builder: (context) => const Home()),
+              MaterialPageRoute(
+                builder: (context) => const Home(),
+              ),
             );
           }
         }
@@ -120,12 +125,19 @@ class _AuthFormState extends State<AuthForm> {
         // Handle successful authentication (e.g., navigate to the feed page)
       } on FirebaseAuthException catch (e) {
         if (context.mounted) {
-          showErrorMessage(context, getErrorMessage('$e: ${e.code}'));
+          showErrorMessage(
+            context,
+            getErrorMessage(
+              '$e: ${e.code}',
+            ),
+          );
         }
       } catch (error) {
         if (context.mounted) {
-          showErrorMessage(context,
-              '$error. $_errorMessage, An error occurred. Please try again.');
+          showErrorMessage(
+            context,
+            '$error. $_errorMessage, An error occurred. Please try again.',
+          );
         }
       }
       if (context.mounted) {
@@ -144,7 +156,7 @@ class _AuthFormState extends State<AuthForm> {
         return 'User not found. Please check your credentials.';
       case 'wrong-password':
         return 'Wrong password. Please try again.';
-      case'The given password is invalid.':
+      case 'The given password is invalid.':
         return 'Password should be at least 6 characters';
       // Add more cases for other error codes as needed
       default:
@@ -172,9 +184,7 @@ class _AuthFormState extends State<AuthForm> {
       builder: (builder) => const Center(
         child: LoadingIndicator(),
       ),
-      
     );
-    
   }
 
   @override
@@ -182,7 +192,6 @@ class _AuthFormState extends State<AuthForm> {
     return Stack(
       children: [
         Form(
-          // autovalidateMode: AutovalidateMode.onUserInteraction,
           key: _formKey,
           autovalidateMode: AutovalidateMode.onUserInteraction,
           child: Column(
@@ -214,11 +223,12 @@ class _AuthFormState extends State<AuthForm> {
               ElevatedButton(
                 onPressed: () {
                   if (_formKey.currentState!.validate()) {
-                // If the form is valid, proceed with the authentication logic
-                authenticateUser(context);
-              } else {
-                showErrorMessage(context, 'Please fix the errors in red before submitting.');
-              }
+                    // If the form is valid, proceed with the authentication logic
+                    authenticateUser(context);
+                  } else {
+                    showErrorMessage(context,
+                        'Please fix the errors in red before submitting.');
+                  }
                 },
                 child: _isSignUpMode
                     ? _loading
@@ -243,7 +253,6 @@ class _AuthFormState extends State<AuthForm> {
             ],
           ),
         ),
-        // _loading ? const LoadingIndicator() : const SizedBox()
       ],
     );
   }

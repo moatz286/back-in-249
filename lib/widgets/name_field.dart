@@ -25,7 +25,6 @@ class NameField extends StatelessWidget {
     return isSignUpMode
         ? TextFormField(
             controller: nameController,
-            // textAlign: TextAlign.end,
             focusNode: inputFieldFocusNode1,
             decoration: InputDecoration(
               label: const Text(
@@ -33,8 +32,10 @@ class NameField extends StatelessWidget {
                 textAlign: TextAlign.right,
                 textDirection: TextDirection.rtl,
               ),
-              // suffix: const Text('الاسم',textAlign: TextAlign.right),
-              suffixIcon: const Icon(Icons.person, color: Colors.teal),
+              suffixIcon: const Icon(
+                Icons.person,
+                color: Colors.teal,
+              ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(20.0),
               ),

@@ -1,11 +1,11 @@
-import 'package:back_in_249/pages/image_preview.dart';
-import 'package:back_in_249/widgets/loading.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 
+import '../pages/image_preview.dart';
+import '../widgets/loading.dart';
 import '../helpers/user_provider.dart';
 import 'follow_preview.dart';
 
@@ -33,12 +33,17 @@ class _ProfileState extends State<ProfilePage> {
     final currentUser = _auth.currentUser?.uid;
     DocumentSnapshot userDoc =
         await _firestore.collection('users').doc(widget.userId).get();
-
     userDetails = userDoc.data() as Map<String, dynamic>?;
-
     if (currentUser != widget.userId) {
       isFollowing = userDetails?['followers']!.contains(currentUser);
     }
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    userDetails?.clear();
+    userPosts.clear();
   }
 
   @override
@@ -73,14 +78,6 @@ class _ProfileState extends State<ProfilePage> {
                                     await userProvider.signOut().then(
                                         (onValue) =>
                                             Navigator.of(context).pop()),
-                                    // if (context.mounted)
-                                    //   {
-                                    //     Navigator.of(context).pushReplacement(
-                                    //       MaterialPageRoute(
-                                    //         builder: (ctx) => const AuthPage(),
-                                    //       ),
-                                    //     ),
-                                    //   },
                                   },
                                   child: const ListTile(
                                     leading: IconButton(
@@ -192,22 +189,7 @@ class _ProfileState extends State<ProfilePage> {
                         ElevatedButton(
                           onPressed: () {
                             userProvider.toggleFollow(
-                                    currentUserId, widget.userId, isFollowing)
-                                //     .then((_) {
-                                //   setState(() {
-                                //     //   // Update isFollowing state
-                                //     // fetchUserDetails();
-                                //     isFollowing = !isFollowing; // Toggle the state
-                                //   });
-                                //   ScaffoldMessenger.of(context).showSnackBar(
-                                //     SnackBar(
-                                //       content: Text(isFollowing
-                                //           ? "Followed $name"
-                                //           : "Unfollowed $name"),
-                                //     ),
-                                //   );
-                                // })
-                                ;
+                                currentUserId, widget.userId, isFollowing);
                           },
                           child: Text(isFollowing ? 'Unfollow' : 'Follow'),
                         ),
@@ -215,7 +197,6 @@ class _ProfileState extends State<ProfilePage> {
                   ),
                 ),
                 const Divider(),
-                // posts.isEmpty ? const Center(child: Text('No Posts')) :
                 SizedBox(
                   height: height / 2,
                   child: GridView.builder(
@@ -223,24 +204,15 @@ class _ProfileState extends State<ProfilePage> {
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: userPosts.length,
                     itemBuilder: (context, index) {
-                      // var postData = userPosts ;
-                      // userProvider.getPostFromUserId(widget.userId);
                       var postData = userPosts[index];
+                      final id = postData['id'];
 
-                      // List<String> postImages =
-                      //     List<String>.from(postData["image"]);
-                      // print(PostModel.toPostModel(postData));
                       return InkWell(
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (context) => ImagePreview(
-                              // data: postData,
-                               postUid:postData['userId'],
-                              images: List<String>.from(postData['image']),
-                              caption: postData['caption'],
-                              location: postData['location'],
-                              likes: List<String>.from(postData['likes'],
-                              ), date: postData['timestamp'],
+                              postId: id,
+                              id: widget.userId,
                             ),
                           ),
                         ),
@@ -249,7 +221,12 @@ class _ProfileState extends State<ProfilePage> {
                           child: CachedNetworkImage(
                             imageUrl: postData["image"][0],
                             placeholder: (context, url) => Container(
-                              height: height / 2,
+                              height: CachedNetworkImage(
+                                imageUrl: postData['image'][0],
+                              ).height,
+                              width: CachedNetworkImage(
+                                imageUrl: postData['image'][0],
+                              ).width,
                               color: Theme.of(context).primaryColor,
                             ),
                             fit: BoxFit.fitHeight,
@@ -272,116 +249,3 @@ class _ProfileState extends State<ProfilePage> {
     );
   }
 }
-
-
-
-// FutureBuilder<DocumentSnapshot>(
-//             future: _firestore
-//                 .collection('users')
-//                 .doc(_auth.currentUser!.uid)
-//                 .get(),
-//             builder: (context, snapshot) {
-//               if (snapshot.connectionState == ConnectionState.waiting) {
-//                 return const Center(child: CircularProgressIndicator());
-//               }
-//               if (snapshot.hasData) {
-//                 var userData = snapshot.data!.data() as Map<String, dynamic>;
-//                 // String name = userData!.name as String;
-//                 // print(userData['name']);
-//                 var followers = userData['followers'].length;
-//                 var following = userData['following'].length;
-//                 var posts = userData['posts'].length;
-//                 var name = userData['name'];
-//                 return ListView(
-//                   children: [
-//                     // Profile picture and followers/following
-//                     Column(
-//                       children: [
-//                         Padding(
-//                           padding: const EdgeInsets.symmetric(horizontal: 8),
-//                           child: Row(
-//                             mainAxisAlignment: MainAxisAlignment.spaceAround,
-//                             children: [
-//                               Column(
-//                                 mainAxisAlignment:
-//                                     MainAxisAlignment.spaceAround,
-//                                 children: [
-//                                   CircleAvatar(
-//                                     radius: 50,
-//                                     backgroundImage: NetworkImage(
-//                                       userData['profilePicUrl'],
-//                                     ),
-//                                   ),
-//                                   Padding(
-//                                     padding: const EdgeInsets.all(8.0),
-//                                     child: Text(
-//                                       '$name',
-//                                       style: const TextStyle(
-//                                           fontSize: 18,
-//                                           fontWeight: FontWeight.w500),
-//                                     ),
-//                                   )
-//                                 ],
-//                               ),
-//                               const SizedBox(width: 15),
-//                               Text(
-//                                 '$followers followers',
-//                                 style: kTextStyle,
-//                               ),
-//                               const SizedBox(width: 15),
-//                               Text(
-//                                 '$following following',
-//                                 style: kTextStyle,
-//                               ),
-//                               const SizedBox(width: 15),
-//                               Text(
-//                                 '$posts posts',
-//                                 style: kTextStyle,
-//                               ),
-//                             ],
-//                           ),
-//                         ),
-//                         const SizedBox(height: 20),
-//                         // Posts
-//                         StreamBuilder(
-//                             stream: _firestore
-//                                 .collection('posts')
-//                                 .where('userId',
-//                                     isEqualTo: _auth.currentUser!.uid)
-//                                 .snapshots(),
-//                             builder: (context, snapshot) {
-//                               if (snapshot.hasData) {
-//                                 return SizedBox(
-//                                   width: double.infinity,
-//                                   height: 300,
-//                                   child: GridView.builder(
-//                                     itemCount: snapshot.data!.docs.length,
-//                                     itemBuilder: (context, index) {
-//                                       return const Column(
-//                                         children: [s],
-//                                       );
-//                                     },
-//                                     gridDelegate:
-//                                         const SliverGridDelegateWithFixedCrossAxisCount(
-//                                             crossAxisCount: 3),
-//                                   ),
-//                                 );
-//                               } else {
-//                                 return const Center(
-//                                     child: CircularProgressIndicator());
-//                               }
-//                             }),
-//                       ],
-//                     ),
-//                   ],
-//                 );
-//               }
-//               return Center(
-//                   child: TextButton(
-//                 onPressed: () {},
-//                 child: const Text(
-//                   'Retry',
-//                   style: TextStyle(fontSize: 18),
-//                 ),
-//               ));
-//             })

@@ -2,8 +2,20 @@ import 'package:expandable_text/expandable_text.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-Container detailsSection(BuildContext context, List<String> likes,
+Container detailsSection(BuildContext context, Map emojis,
     DateTime date, String name, String caption) {
+      // Set to collect unique user IDs across all emojis
+        Set<String> uniqueUserIds = {};
+
+        emojis.forEach((key, value) {
+          final userIds = value['userIds'] as List<dynamic>?;
+          if (userIds != null) {
+            uniqueUserIds.addAll(userIds.cast<String>()); // Add userIds to the set
+          }
+        });
+
+        // Calculate the total number of unique user IDs
+        final totalReactions = uniqueUserIds.length;
   return Container(
     width: double.infinity,
     padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -18,7 +30,7 @@ Container detailsSection(BuildContext context, List<String> likes,
                     fontWeight: FontWeight.bold,
                   ),
               child: Text(
-                '${likes.length} likes',
+                '$totalReactions likes',
               ),
             ),
 

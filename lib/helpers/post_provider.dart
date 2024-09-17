@@ -1,6 +1,7 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../models/post.dart';
 
 class PostProvider with ChangeNotifier {
@@ -9,6 +10,7 @@ class PostProvider with ChangeNotifier {
 
   List<PostModel> _posts = [];
   List<PostModel> _postsFromFollowers = [];
+
   List<PostModel> get posts => _posts;
   List<PostModel> get postsFromFollowers => _postsFromFollowers;
   bool _isLoading = true;
@@ -17,7 +19,6 @@ class PostProvider with ChangeNotifier {
   PostProvider() {
     fetchPosts();
     fetchPostsForFollowing();
-    
   }
 
   void fetchPosts() async {
@@ -43,11 +44,9 @@ class PostProvider with ChangeNotifier {
 
       if (userDoc.exists) {
         List<dynamic> following = userDoc.data()!['following'] ?? [];
+        following.add(firebaseUser.uid);
 
-        // Fetch posts from users being followed
         if (following.isNotEmpty) {
-          following.add(firebaseUser.uid);
-          // QuerySnapshot<Map<String, dynamic>> postsSnapshot;
           _firestore
               .collection('posts')
               .where('userId', whereIn: following)
@@ -55,19 +54,15 @@ class PostProvider with ChangeNotifier {
               .orderBy('timestamp', descending: true)
               .snapshots()
               .listen((snapshot) {
-            _postsFromFollowers = snapshot.docs.map((
-              doc,
-            ) {
+            _postsFromFollowers = snapshot.docs.map((doc) {
               var post = doc.data();
-              // print(post);
               return PostModel(
                 id: doc.id,
                 userId: doc.data()['userId'],
-                // content: doc.data()['content'],
                 timestamp: (post['timestamp'] as Timestamp).toDate(),
                 image: List<String>.from(post['image']),
                 location: post['location'],
-                likes: List<String>.from(post['likes']),
+                emojis: post['emojis'] ?? {},
                 caption: post['caption'],
               );
             }).toList();
@@ -77,39 +72,82 @@ class PostProvider with ChangeNotifier {
         notifyListeners();
       }
     }
+  }
 
-    }
-    Future<void> toggleReaction(
-        String postId, String userId, String emoji) async {
-      DocumentReference postRef =
-          FirebaseFirestore.instance.collection('posts').doc(postId);
+  Future<void> toggleReaction(
+      String postId, String userId, String emoji) async {
+    DocumentReference postRef =
+        FirebaseFirestore.instance.collection('posts').doc(postId);
+    DocumentReference userRef =
+        FirebaseFirestore.instance.collection('users').doc(userId);
 
-      // Fetch the current likes
-      DocumentSnapshot postSnapshot = await postRef.get();
-      final data = postSnapshot.data() as Map<String, dynamic>?;
-      final likes = data!['likes'] ?? {};
+    // Fetch the current emojis
+    DocumentSnapshot postSnapshot = await postRef.get();
+    final data = postSnapshot.data() as Map<String, dynamic>?;
+    final emojis = data?['emojis'] ?? {};
 
-      // Check if the user already reacted with this emoji
-      if (likes.containsKey(emoji) &&
-          likes[emoji]['userIds'].contains(userId)) {
-        // User already reacted, remove their reaction
+    // Check if the user has an existing reaction
+    String? currentEmoji; // To keep track of the current emoji reacted by user
+    emojis.forEach((key, value) {
+      if (value['userIds'].contains(userId)) {
+        currentEmoji = key; // Found the emoji this user reacted with
+      }
+    });
+
+    if (currentEmoji != null) {
+      if (currentEmoji == emoji) {
+        // If the user clicked the same emoji, remove their reaction
         await postRef.update({
-          'likes.$emoji.userIds': FieldValue.arrayRemove([userId]),
+          'emojis.$currentEmoji.userIds': FieldValue.arrayRemove([userId]),
         });
-        print("Reaction removed!");
+
+        // Update user likes if it was a heart reaction
+        if (currentEmoji == "❤️") {
+          await userRef.update({
+            'likes': FieldValue.arrayRemove([postId]),
+          });
+        }
       } else {
-        // User did not react yet, add their reaction
+        // User already reacted with a different emoji, remove that reaction
+        await postRef.update({
+          'emojis.$currentEmoji.userIds': FieldValue.arrayRemove([userId]),
+        });
+
+        // Add the new reaction
         await postRef.set({
-          'likes': {
+          'emojis': {
             emoji: {
               'userIds': FieldValue.arrayUnion([userId])
             }
           },
-          // To ensure likes keeps existing likes intact
         }, SetOptions(merge: true));
-        print("Reaction added!");
+
+        // Update user likes if the new emoji is a heart
+        if (emoji == "❤️") {
+          await userRef.update({
+            'likes': FieldValue.arrayUnion([postId]),
+          });
+        }
       }
-      notifyListeners();
+    } else {
+      // User did not react yet, add their reaction
+      await postRef.set({
+        'emojis': {
+          emoji: {
+            'userIds': FieldValue.arrayUnion([userId])
+          }
+        },
+      }, SetOptions(merge: true));
+
+      // Update user likes if the new emoji is a heart
+      if (emoji == "❤️") {
+        await userRef.update({
+          'likes': FieldValue.arrayUnion([postId]),
+        });
+      }
+    }
+
+    notifyListeners(); // Notify listeners about the update
   }
 
   Stream<List<PostModel>> get postsStream =>

@@ -1,10 +1,13 @@
 import 'dart:io';
-import 'package:back_in_249/pages/home.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:uuid/uuid.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+
+import '../helpers/post_provider.dart';
+import '../pages/home.dart';
 import '../models/post.dart';
 
 class PostPage extends StatefulWidget {
@@ -20,29 +23,39 @@ class _PostState extends State<PostPage> {
     super.initState();
     _pickImage();
   }
-@override
+
+  @override
   void dispose() {
     super.dispose();
     _captionController.dispose();
     _locationController.dispose();
   }
-  final ImagePicker _picker = ImagePicker();
-  List<XFile> _selectedImages = [];
-  final TextEditingController _captionController = TextEditingController();
-  final TextEditingController _locationController = TextEditingController();
-
-  var uuid = const Uuid();
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
-
+  final ImagePicker _picker = ImagePicker();
+  final uuid = const Uuid();
+  final TextEditingController _captionController = TextEditingController();
+  final TextEditingController _locationController = TextEditingController();
+  final List<XFile> _selectedImages = [];
   late bool _loading = false;
 
   Future<void> _pickImage() async {
-    final List<XFile> pickedFiles = await _picker.pickMultiImage();
-
-    setState(() {
-      _selectedImages = pickedFiles;
-    });
+    if (_selectedImages.length >= 10) {
+      final List<XFile> newPickedFiles = await _picker.pickMultiImage();
+      setState(() {
+        if (newPickedFiles.isNotEmpty) {
+          _selectedImages.sublist(0, 10).clear();
+          _selectedImages.addAll(newPickedFiles);
+        }
+      });
+    } else {
+      final List<XFile> pickedFiles = await _picker.pickMultiImage();
+      setState(() {
+        if (pickedFiles.isNotEmpty) {
+          _selectedImages.addAll(pickedFiles);
+        }
+      });
+    }
   }
 
   void _removeImage(int index) {
@@ -55,18 +68,32 @@ class _PostState extends State<PostPage> {
     setState(() {
       _loading = true;
     });
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => const Home()),
+    );
     List<String> downloadUrls = [];
     if (_selectedImages.isEmpty) return;
     for (XFile image in _selectedImages) {
       File file = File(image.path);
+
       try {
+        var result = await FlutterImageCompress.compressWithFile(
+          file.absolute.path,
+          // minWidth: 500, // you can change this width
+          // minHeight: 500, // you can change this height
+          quality: 85, // adjust the quality for compression
+        );
+
         // Create a unique filename
         String fileName =
             '${DateTime.now().millisecondsSinceEpoch}.${image.name.split('.').last}';
+
         // Upload the file to Firebase Storage
         FirebaseStorage storage = FirebaseStorage.instance;
         TaskSnapshot uploadTask =
-            await storage.ref('images/posts/$fileName').putFile(file);
+            await storage.ref('images/posts/$fileName').putData(result!);
 
         // Get the download URL
         String downloadUrl = await uploadTask.ref.getDownloadURL();
@@ -82,26 +109,25 @@ class _PostState extends State<PostPage> {
       }
     }
 
-    // setState(() {});
+    final currentUserId = _auth.currentUser!.uid;
     PostModel post = PostModel(
       id: uuid.v4(),
-      userId: _auth.currentUser!.uid,
+      userId: currentUserId,
       image: downloadUrls,
       caption: _captionController.text,
       location: _locationController.text,
-      likes: [],
+      emojis: {},
       timestamp: DateTime.timestamp(),
     );
 
-    await post.createPost();
+    await post.createPost().then((_) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Post Added')));
+    });
     setState(() {
       _loading = false;
     });
-    if (!mounted) return;
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => const Home()),
-    );
+    PostProvider().fetchPostsForFollowing();
   }
 
   @override
@@ -112,7 +138,10 @@ class _PostState extends State<PostPage> {
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: ElevatedButton(
-                onPressed: uploadImageToFirebase, child: _loading ? const Center(child: CircularProgressIndicator()): const Text('نشر')),
+                onPressed: uploadImageToFirebase,
+                child: _loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : const Text('نشر')),
           )
         ],
       ),
@@ -127,7 +156,11 @@ class _PostState extends State<PostPage> {
                   child: SizedBox(
                     height: 400,
                     child: _selectedImages.isEmpty
-                        ? const Center(child: Text('Tap to select images'))
+                        ? const Center(
+                            child: Text(
+                              'Tap to select images',
+                            ),
+                          )
                         : ListView(
                             scrollDirection: Axis.horizontal,
                             children: _selectedImages.map((image) {
@@ -155,7 +188,7 @@ class _PostState extends State<PostPage> {
                           ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: TextField(
@@ -164,16 +197,21 @@ class _PostState extends State<PostPage> {
                     decoration: const InputDecoration(
                       labelText: 'Location',
                       border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(60))),
+                        borderRadius: BorderRadius.all(
+                          Radius.circular(60),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 TextField(
                   controller: _captionController,
                   decoration: const InputDecoration(
                     labelText: 'Caption',
-                    border: OutlineInputBorder(borderSide: BorderSide.none),
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                    ),
                   ),
                 ),
               ],

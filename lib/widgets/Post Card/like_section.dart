@@ -13,11 +13,7 @@ Row likeSection(UserProvider userProvider, BuildContext context, List<String> li
               smallLike: true,
               child: IconButton(
                   onPressed: () async {
-                    // await FireStoreMethods().likePost(widget.snap['postId'],
-                    //    user.uid, widget.snap['likes']);
-                    // setState(() {
-                    //   isAnimating = true;
-                    // });
+                    
                     emojiPicker(context);
                   },
                   icon: likes

@@ -1,8 +1,9 @@
-import 'package:back_in_249/helpers/post_provider.dart';
-import 'package:back_in_249/models/user.dart';
+import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+
+import '../helpers/post_provider.dart';
+import '../models/user.dart';
 
 class UserProvider with ChangeNotifier {
   UserModel? _userModel;
@@ -14,15 +15,14 @@ class UserProvider with ChangeNotifier {
   List<UserModel> _searchResults = [];
 
   List<UserModel> get searchResults => _searchResults;
-  
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-// UserProvider(){
-//   fetchUserDetails(_auth.currentUser!.uid);
-//   fetchUserPosts(_auth.currentUser!.uid);
-// }
+  UserProvider() {
+    fetchUserDetails(_auth.currentUser!.uid);
+    fetchUserPosts(_auth.currentUser!.uid);
+  }
   Future<void> fetchUserDetails(String uid) async {
     if (uid.isEmpty) {
       DocumentSnapshot<Map<String, dynamic>> userDoc =
@@ -31,7 +31,7 @@ class UserProvider with ChangeNotifier {
       if (userDoc.exists) {
         _userModel = UserModel.fromFirestore(userDoc.data()!);
         fetchUserPosts(uid);
-        
+
         notifyListeners();
       }
     }
@@ -42,23 +42,18 @@ class UserProvider with ChangeNotifier {
         .collection('posts')
         .where('userId', isEqualTo: id)
         .get();
-    // setState(() {
     _userPosts = postsSnapshot.docs.map((doc) {
       return {
-        
-        'userId':doc['userId'],
-        'image': doc['image'], // Assume imageUrl is the field name in Firestore
-        'location':
-            doc['location'], // Assume location is the field name in Firestore
-        'caption':
-            doc['caption'], // Assume comment is the field name in Firestore
-            'likes':doc['likes'],
-            'timestamp':doc['timestamp']
+        'id': doc.id,
+        'userId': doc['userId'],
+        'image': doc['image'],
+        'location': doc['location'],
+        'caption': doc['caption'],
+        'likes': doc['likes'],
+        'timestamp': doc['timestamp'],
       };
     }).toList();
     notifyListeners();
-    // return userPosts;
-    // });
   }
 
   Future<void> searchUsers(String query) async {
@@ -69,18 +64,20 @@ class UserProvider with ChangeNotifier {
         .get();
 
     _searchResults = usersSnapshot.docs.map((doc) {
-      return UserModel.fromFirestore(doc.data());
+      return UserModel.fromFirestore(
+        doc.data(),
+      );
     }).toList();
 
     notifyListeners();
   }
 
   Future<void> signIn(String email, String password) async {
-    var credential = await _auth.signInWithEmailAndPassword(email: email, password: password);
+    var credential = await _auth.signInWithEmailAndPassword(
+        email: email, password: password);
     await fetchUserDetails(credential.user!.uid);
     await fetchUserPosts(credential.user!.uid);
-    // _userModel = userModel;
-    notifyListeners(); // Fetch user details after signing in
+    notifyListeners();
   }
 
   Future<void> signOut() async {

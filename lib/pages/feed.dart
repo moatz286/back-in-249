@@ -16,16 +16,20 @@ class Feed extends StatefulWidget {
 class _FeedState extends State<Feed> {
   List posts = [];
 
+  bool noPosts = false;
+  @override
+  void initState() {
+    super.initState();
+    PostProvider().fetchPostsForFollowing();
+  }
+
   @override
   Widget build(BuildContext context) {
     final postProvider = Provider.of<PostProvider>(context);
-    // final userProvider = Provider.of<UserProvider>(context);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // postProvider.fetchPosts();
       postProvider.fetchPostsForFollowing();
-      // UserProvider.
       posts = postProvider.postsFromFollowers;
-      // posts += userProvider.userPosts;
+      noPosts = posts.isEmpty;
     });
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
@@ -35,24 +39,41 @@ class _FeedState extends State<Feed> {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: Stack(
-          children: [
-
-         ListView.builder(
-          itemCount: postProvider.postsFromFollowers.length,
-          addAutomaticKeepAlives: true,
-          shrinkWrap: true,
-          itemBuilder: (context, index) {
-            final post = postProvider.postsFromFollowers[index];
-            // print(post.caption);
-            return PostCard(  myHeight: height, myWidth: width, feedPost: post,);
-          },
-        ),
-        posts.isEmpty ? const Center(child: LoadingIndicator()) : const SizedBox()
-          ],
-        )
-      ),
+          child: Stack(
+        children: [
+          ListView.builder(
+            itemCount: postProvider.postsFromFollowers.length,
+            addAutomaticKeepAlives: true,
+            shrinkWrap: true,
+            itemBuilder: (context, index) {
+              final post = postProvider.postsFromFollowers[index];
+              return PostCard(
+                myHeight: height,
+                myWidth: width,
+                feedPost: post,
+              );
+            },
+          ),
+          noPosts
+              ? Center(
+                  child: TextButton(
+                    onPressed: () => {
+                      postProvider.fetchPostsForFollowing
+                    },
+                    child: const Text(
+                      'No Posts Add Post or Star Follow Some Zools',
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                )
+              : posts.isEmpty
+                  ? const Center(
+                      child: LoadingIndicator(),
+                    )
+                  : const SizedBox()
+        ],
+      )),
     );
   }
-
-  }
+}
