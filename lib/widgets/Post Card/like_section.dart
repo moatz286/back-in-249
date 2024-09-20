@@ -1,33 +1,33 @@
 import 'package:flutter/material.dart';
-
 import '../../helpers/user_provider.dart';
 import '../like_animtion.dart';
 
 Row likeSection(UserProvider userProvider, BuildContext context, List<String> likes, Function emojiPicker) {
-    return Row(
-          children: [
-            //like
-            LikeAnimation(
-              isAnimating:
-                  likes.contains(userProvider.userModel?.id),
-              smallLike: true,
-              child: IconButton(
-                  onPressed: () async {
-                    
-                    emojiPicker(context);
-                  },
-                  icon: likes
-                          .contains(userProvider.userModel?.id)
-                      ? const Icon(
-                          Icons.favorite,
-                          color: Colors.red,
-                          size: 32,
-                        )
-                      : const Icon(
-                          Icons.favorite_border_sharp,
-                          size: 32,
-                        )),
-            ),
-          ],
-        );
-  }
+  final Color iconColor = likes.contains(userProvider.userModel?.id) 
+      ? Colors.red // Fill color if liked
+      : Theme.of(context).iconTheme.color ?? Colors.grey; // Default color based on theme
+
+  bool animate = false;
+  return Row(
+    children: [
+      // Like Animation
+      LikeAnimation(
+        isAnimating: animate,
+        smallLike: true,
+        child: IconButton(
+          onPressed: () async {
+            animate = true;
+            emojiPicker(context);
+          },
+          icon: Icon(
+            likes.contains(userProvider.userModel?.id)
+                ? Icons.favorite // Filled heart icon if liked
+                : Icons.favorite_border_sharp, // Outline heart icon if not liked
+            size: 32,
+            color: iconColor, // Use theme color for the icon
+          ),
+        ),
+      ),
+    ],
+  );
+}

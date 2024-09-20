@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -29,6 +30,7 @@ class _PostState extends State<PostPage> {
     super.dispose();
     _captionController.dispose();
     _locationController.dispose();
+    _loading = false;
   }
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -69,9 +71,9 @@ class _PostState extends State<PostPage> {
       _loading = true;
     });
     if (!mounted) return;
-    Navigator.pushReplacement(
+    Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const Home()),
+      MaterialPageRoute(builder: (context) => const Home(),),
     );
     List<String> downloadUrls = [];
     if (_selectedImages.isEmpty) return;
@@ -119,15 +121,15 @@ class _PostState extends State<PostPage> {
       emojis: {},
       timestamp: DateTime.timestamp(),
     );
-
     await post.createPost().then((_) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Post Added')));
     });
-    setState(() {
-      _loading = false;
-    });
     PostProvider().fetchPostsForFollowing();
+    // setState(() {
+    //   _loading = false;
+    // });
   }
 
   @override
@@ -154,39 +156,49 @@ class _PostState extends State<PostPage> {
                 GestureDetector(
                   onTap: _selectedImages.isEmpty ? _pickImage : null,
                   child: SizedBox(
-                    height: 400,
-                    child: _selectedImages.isEmpty
-                        ? const Center(
-                            child: Text(
-                              'Tap to select images',
-                            ),
-                          )
-                        : ListView(
-                            scrollDirection: Axis.horizontal,
-                            children: _selectedImages.map((image) {
-                              int index = _selectedImages.indexOf(image);
-                              return Stack(
-                                alignment: Alignment.topRight,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.all(10.0),
-                                    child: Image.file(
-                                      File(image.path),
-                                      width: 300,
-                                      height: 350,
-                                      fit: BoxFit.cover,
+                      height: 400,
+                      width: double.infinity,
+                      child: _selectedImages.isEmpty
+                          ? const Center(
+                              child: Text(
+                                'Tap to select images',
+                              ),
+                            )
+                          : CarouselSlider(
+                              items: _selectedImages.map((image) {
+                                int index = _selectedImages.indexOf(image);
+                                final width = MediaQuery.of(context).size.width;
+                                return Stack(
+                                  alignment: Alignment.topRight,
+                                  children: [
+                                    ClipRRect(
+                                      child: SizedBox(
+                                        width: width,
+                                        child: Image.file(
+                                          File(image.path),
+                                          width: width,
+                                          // height: 350,
+                                          fit: BoxFit.fitHeight,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.close,
-                                        color: Colors.red),
-                                    onPressed: () => _removeImage(index),
-                                  ),
-                                ],
-                              );
-                            }).toList(),
-                          ),
-                  ),
+                                    IconButton(
+                                      icon: const Icon(Icons.close,
+                                          color: Colors.red),
+                                      onPressed: () => _removeImage(index),
+                                    ),
+                                  ],
+                                );
+                              }).toList(),
+                              options: CarouselOptions(
+                                height: MediaQuery.sizeOf(context).height / 2,
+                                autoPlay: false,
+                                enableInfiniteScroll: false,
+                                enlargeCenterPage: true,
+                                padEnds: false,
+                                viewportFraction: 1,
+                              ),
+                            )),
                 ),
                 const SizedBox(height: 14),
                 Padding(

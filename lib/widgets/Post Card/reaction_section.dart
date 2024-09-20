@@ -11,13 +11,17 @@ SizedBox reactionSection(
   String userId,
 ) {
   final postProvider = Provider.of<PostProvider>(context);
+  
+  // Define theme styles
+  final textColor = Theme.of(context).textTheme.bodyMedium?.color ?? Colors.black; // Text color based on theme
+  final buttonColor = Theme.of(context).iconTheme.color ?? Colors.black; // Icon button color
+
+  final emojisStyle = TextStyle(color: buttonColor, fontSize: 25);
   return SizedBox(
-    height: 100,
+    height: 60,
     child: Column(
       children: [
-        const SizedBox(
-          height: 20,
-        ),
+        // const SizedBox(height: 20),
 
         // Emoji reaction display
         Expanded(
@@ -26,8 +30,9 @@ SizedBox reactionSection(
               return ListTile(
                 title: Text(
                   "${entry.key}: ${entry.value}", // Username: Emoji
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
+                    color: textColor, // Use theme text color
                   ),
                 ),
               );
@@ -40,49 +45,39 @@ SizedBox reactionSection(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             IconButton(
-              icon: const Text(
+              icon: Text(
                 "❤️",
-              ), // Heart emoji
+                style: emojisStyle, // Use theme button color
+              ), 
               onPressed: () async {
-                await postProvider.toggleReaction(
-                  postId,
-                  userId,
-                  "❤️",
-                );
+                await postProvider.toggleReaction(postId, userId, "❤️");
               },
             ),
             IconButton(
-              icon: const Text("👍"), // Thumbs up emoji
+              icon: Text(
+                "👍",
+                style: emojisStyle, // Use theme button color
+              ),
               onPressed: () async {
-                await postProvider.toggleReaction(
-                  postId,
-                  userId,
-                  "👍",
-                );
+                await postProvider.toggleReaction(postId, userId, "👍");
               },
             ),
             IconButton(
-              icon: const Text(
+              icon: Text(
                 "😂",
-              ), // Laughing emoji
+                style: emojisStyle, // Use theme button color
+              ), 
               onPressed: () async {
-                await postProvider.toggleReaction(
-                  postId,
-                  userId,
-                  "😂",
-                );
+                await postProvider.toggleReaction(postId, userId, "😂");
               },
             ),
             IconButton(
-              icon: const Text(
+              icon: Text(
                 "😢",
-              ), // Sad emoji
+                style: emojisStyle, // Use theme button color
+              ),
               onPressed: () async {
-                await postProvider.toggleReaction(
-                  postId,
-                  userId,
-                  "😢",
-                );
+                await postProvider.toggleReaction(postId, userId, "😢");
               },
             ),
             // Add more emojis as needed

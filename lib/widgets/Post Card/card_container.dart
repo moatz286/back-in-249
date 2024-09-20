@@ -9,7 +9,6 @@ import '../../helpers/post_provider.dart';
 import '../../helpers/user_provider.dart';
 import '../../models/post.dart';
 import '../like_animtion.dart';
-import 'post_card.dart';
 import 'card_header.dart';
 import 'card_image.dart';
 import 'reaction_section.dart';
@@ -23,6 +22,7 @@ class CardContainer extends StatefulWidget {
   final double width;
   final double height;
   final String name;
+
   const CardContainer({
     super.key,
     required this.context,
@@ -39,6 +39,8 @@ class CardContainer extends StatefulWidget {
 }
 
 class _CardContainerState extends State<CardContainer> {
+  bool isAnimating = false;
+
   @override
   void dispose() {
     super.dispose();
@@ -49,29 +51,37 @@ class _CardContainerState extends State<CardContainer> {
     final postProvider = Provider.of<PostProvider>(context);
     final emojisProvider = Provider.of<EmojisProvider>(context);
     
-//     // Fetch post reactions on initialization
+    // Fetch post reactions on initialization
     WidgetsBinding.instance.addPostFrameCallback((_) {
       emojisProvider.fetchPostReactions(widget.post.id);
+      
     });
 
+    // Use the theme to determine colors
+    final backgroundColor = Theme.of(context).cardColor; // Background color for card
+
+
     return Container(
-      color: Colors.white,
+      color: backgroundColor, // Use themed background color
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 1),
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.only(bottom: 4.0),
+            padding: const EdgeInsets.only(bottom: 4,),
             child: cardHeader(widget.firestore, widget.post.userId),
           ),
           GestureDetector(
             onDoubleTap: () async {
+              setState(() {
+                isAnimating = true;
+              });
               postProvider.toggleReaction(
                   widget.post.id, FirebaseAuth.instance.currentUser!.uid, '❤️');
             },
             child: ZoomOverlay(
-              modalBarrierColor: Colors.black12, // optional
-              minScale: 0.5, // optional
-              maxScale: 3.0, // optional
+              modalBarrierColor: Colors.black12, // Optional
+              minScale: 0.5, // Optional
+              maxScale: 3.0, // Optional
               twoTouchOnly: true,
               animationDuration: const Duration(milliseconds: 300),
               animationCurve: Curves.fastOutSlowIn,
@@ -80,16 +90,13 @@ class _CardContainerState extends State<CardContainer> {
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    cardImage(context, widget.width, widget.height,
-                        widget.post.image),
+                    cardImage(context, widget.width, widget.height, widget.post.image),
                     AnimatedOpacity(
                       duration: const Duration(milliseconds: 200),
                       opacity: isAnimating ? 1 : 0,
                       child: LikeAnimation(
                         isAnimating: isAnimating,
-                        duration: const Duration(
-                          milliseconds: 400,
-                        ),
+                        duration: const Duration(milliseconds: 400),
                         onEnd: () {
                           setState(() {
                             isAnimating = false;
@@ -97,25 +104,25 @@ class _CardContainerState extends State<CardContainer> {
                         },
                         child: const Icon(
                           Icons.favorite,
-                          color: Color.fromRGBO(255, 255, 255, 1),
+                          color: Colors.red, // Use colored heart icon
                           size: 130,
                         ),
                       ),
-                    )
+                    ),
                   ],
                 ),
               ),
             ),
           ),
 
-          //like comment save section
+          // Like, comment, save section
           reactionSection(
             context,
             emojisProvider,
             widget.post.id,
             widget.post.userId,
           ),
-          //number of likes , description and number of comments
+          // Number of likes, description, and number of comments
           detailsSection(
             context,
             widget.post.emojis,

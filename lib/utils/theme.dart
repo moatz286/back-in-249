@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
+// Define light theme
 final ThemeData lightTheme = ThemeData(
-  primaryColor: const Color(0xFF31C48D),
+  primaryColor: const Color.fromARGB(255, 84, 204, 160),
   scaffoldBackgroundColor: Colors.white,
   appBarTheme: const AppBarTheme(
     backgroundColor: Color(0xFF31C48D),
@@ -11,24 +12,35 @@ final ThemeData lightTheme = ThemeData(
   textTheme: const TextTheme(
     bodyLarge: TextStyle(color: Color(0xFF398378)),
     headlineLarge: TextStyle(color: Color(0xFF31C48D)),
+    // Add more styles if needed
   ),
   cardColor: const Color(0xFFC9EFC7),
-  dividerColor: const Color(0xFFADBFB8), colorScheme: ColorScheme.fromSwatch().copyWith(secondary: const Color(0xFF31C48D)),
+  dividerColor: const Color(0xFFADBFB8),
+  colorScheme:
+      ColorScheme.fromSwatch().copyWith(secondary: const Color(0xFF31C48D)),
 );
 
 // Define dark theme
 final ThemeData darkTheme = ThemeData(
   primaryColor: const Color(0xFF398378),
-  scaffoldBackgroundColor: const Color(0xFF121212),
+  scaffoldBackgroundColor: const Color(0xFF121212).withOpacity(0.8),
   appBarTheme: const AppBarTheme(
     backgroundColor: Color(0xFF398378),
     iconTheme: IconThemeData(color: Colors.white),
     titleTextStyle: TextStyle(color: Colors.white, fontSize: 20),
   ),
+  inputDecorationTheme: const InputDecorationTheme(
+    border: OutlineInputBorder(
+      borderSide: BorderSide(color: Color(0xFF398378)),
+    ),
+  ),
+  // elevatedButtonTheme: const ElevatedButtonThemeData(style: ButtonStyle(backgroundColor: WidgetStatePropertyAll())),
   textTheme: const TextTheme(
     bodyLarge: TextStyle(color: Colors.white),
     headlineLarge: TextStyle(color: Color(0xFFC9EFC7)),
   ),
   cardColor: const Color(0xFF31C48D),
-  dividerColor: const Color(0xFFADBFB8), colorScheme: ColorScheme.fromSwatch().copyWith(secondary: const Color(0xFF31C48D)),
+  dividerColor: const Color(0xFFADBFB8),
+  colorScheme:
+      ColorScheme.fromSwatch().copyWith(secondary: const Color(0xFF31C48D)),
 );

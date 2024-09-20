@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+// Define a LoadingIndicator widget
 class LoadingIndicator extends StatefulWidget {
   const LoadingIndicator({super.key});
 
@@ -36,32 +37,52 @@ class LoadingIndicatorState extends State<LoadingIndicator>
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final Color backgroundColor = theme.cardColor; // Card color from the theme
+    final Color loadingColor =
+        theme.primaryColor; // Primary color from the theme
+
     return Container(
-      color: Colors.black.withOpacity(0.1), // Semi-transparent background
+      decoration: BoxDecoration(
+        color: backgroundColor
+            .withOpacity(0.10), // Uses card color for the loading background
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(20),
       child: Center(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedBuilder(
-              animation: _animation,
-              builder: (context, child) {
-                return ShaderMask(
-                  blendMode: BlendMode.srcIn,
-                  shaderCallback: (Rect bounds) {
-                    return const LinearGradient(
-                      colors: [Colors.red, Colors.black, Colors.green],
-                    ).createShader(bounds);
-                  },
-                  child: Text(
-                    '249',
-                    style: TextStyle(
-                        fontSize: _animation.value * 60,
-                        fontWeight: FontWeight.w800),
-                  ),
-                );
+        child: AnimatedBuilder(
+          animation: _animation,
+          builder: (context, child) {
+            return ShaderMask(
+              blendMode: BlendMode.srcIn,
+              shaderCallback: (Rect bounds) {
+                // Gradient that follows your theme color schemes; you can adjust as needed
+                return LinearGradient(
+                  colors: [
+                    loadingColor, // Primary color for the first gradient
+                    Colors.black, // Neutral color for the middle
+                    Colors.red // Custom color for emphasis
+                  ],
+                ).createShader(bounds);
               },
-            ),
-          ],
+              child: Text(
+                '249',
+                style: TextStyle(
+                  fontSize: _animation.value * 60,
+                  fontWeight: FontWeight.w800,
+                  color: theme
+                      .textTheme.bodyLarge!.color, // Text color from the theme
+                ),
+              ),
+            );
+          },
         ),
       ),
     );

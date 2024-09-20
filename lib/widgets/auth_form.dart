@@ -1,3 +1,4 @@
+import 'package:back_in_249/widgets/Post%20Card/post_card.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:math';
@@ -67,7 +68,7 @@ class _AuthFormState extends State<AuthForm> {
 
   // Authenticate user function
   Future<void> authenticateUser(BuildContext context) async {
-    final userProvider = Provider.of<UserProvider>(context, listen: false);
+       final userProvider = Provider.of<UserProvider>(context, listen: false);
     setState(() {
       _loading = true;
     });
@@ -108,7 +109,7 @@ class _AuthFormState extends State<AuthForm> {
               _passwordController.text.trim(),
             );
           }
-          if (context.mounted && UserProvider().userModel != null) {
+          else if (context.mounted && UserProvider().userModel != null) {
             _emailController.clear();
             _nameController.clear();
             _passwordController.clear();
@@ -120,6 +121,7 @@ class _AuthFormState extends State<AuthForm> {
               ),
             );
           }
+        
         }
 
         // Handle successful authentication (e.g., navigate to the feed page)
@@ -158,6 +160,8 @@ class _AuthFormState extends State<AuthForm> {
         return 'Wrong password. Please try again.';
       case 'The given password is invalid.':
         return 'Password should be at least 6 characters';
+      case 'The supplied auth credential is incorrect, malformed or has expired':
+        return 'Wrong E-mail or password.';
       // Add more cases for other error codes as needed
       default:
         return 'An error occurred. Please try again.';
@@ -189,6 +193,8 @@ class _AuthFormState extends State<AuthForm> {
 
   @override
   Widget build(BuildContext context) {
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
+    final TextStyle kMyTextStyle = TextStyle(color: Theme.of(context).primaryColor,fontSize: 16,fontWeight: FontWeight.w600);
     return Stack(
       children: [
         Form(
@@ -201,16 +207,20 @@ class _AuthFormState extends State<AuthForm> {
                 isSignUpMode: _isSignUpMode,
                 nameController: _nameController,
                 inputFieldFocusNode1: _inputFieldFocusNode1,
+                theme: Theme.of(context),
               ),
               const SizedBox(height: 10),
               EmailField(
                 emailController: _emailController,
                 inputFieldFocusNode2: _inputFieldFocusNode2,
+                theme: Theme.of(context),
               ),
               const SizedBox(height: 10),
               PasswordField(
                 inputFieldFocusNode3: _inputFieldFocusNode3,
                 passwordController: _passwordController,
+                theme: Theme.of(context),
+
               ),
               const SizedBox(height: 10),
               ConfirmPasswordField(
@@ -218,9 +228,11 @@ class _AuthFormState extends State<AuthForm> {
                 isSignUpMode: _isSignUpMode,
                 confirmPasswordController: _confirmPasswordController,
                 passwordController: _passwordController,
+                theme: Theme.of(context),
               ),
               const SizedBox(height: 20),
               ElevatedButton(
+                // style: ButtonStyle(backgroundColor: Theme.of(context)..),
                 onPressed: () {
                   if (_formKey.currentState!.validate()) {
                     // If the form is valid, proceed with the authentication logic
@@ -236,20 +248,43 @@ class _AuthFormState extends State<AuthForm> {
                             padding: EdgeInsets.all(8.0),
                             child: CircularProgressIndicator(),
                           )
-                        : const Text('انشاء')
+                        : Text('انشاء',style: kMyTextStyle)
                     : _loading
                         ? const Padding(
                             padding: EdgeInsets.all(8.0),
                             child: CircularProgressIndicator(),
                           )
-                        : const Text('دخول'),
+                        :  Text('دخول',style: kMyTextStyle,),
               ),
               TextButton(
                 onPressed: toggleVisibility,
+                // style: Theme.of(context).s,
                 child: _isSignUpMode
-                    ? const Text('هل تملك حساب بالفعل؟ تسجيل الدخول')
-                    : const Text('انشاء حساب'),
+                    ?  Text('هل تملك حساب بالفعل؟ تسجيل الدخول',style: kMyTextStyle,)
+                    :  Text('انشاء حساب',style: kMyTextStyle,),
               ),
+              ElevatedButton.icon(
+              onPressed: () async {
+                // User? user = await _;
+                // if (user != null) {
+                //   print("User signed in: ${user.displayName}");
+                // }
+                setState(() {
+                  isAnimating = true;
+                });
+                await userProvider.signInWithGoogle(getRandomString(15));
+                // authenticateUser(context);
+                              setState(() {
+                  isAnimating = false;
+                });
+              },
+              icon: const Icon(Icons.g_mobiledata_outlined), // Icon for the button
+              label: const Text("Sign In with Google"), // Text for the button
+              style: ElevatedButton.styleFrom(
+                foregroundColor: Colors.white, backgroundColor: Colors.redAccent, // Text color
+                // Add other styles as necessary
+              ),
+            ),
             ],
           ),
         ),

@@ -38,37 +38,41 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        children: [
-          PageView(
-            controller: _pageController,
-            children: const [
-              SlideItem(
-                title: "Welcome to Back in 249",
-                description:
-                    "This is the first page of the onboarding experience.",
-                image: "assets/khartoum.jpg", // Replace with your image path
-              ),
-              SlideItem(
-                title: "Discover Our Features",
-                description:
-                    "Learn about our amazing features in this section.",
-                image: "assets/image2.png", // Replace with your image path
-              ),
-              SlideItem(
-                title: "Get Started Now",
-                description: "Sign up to begin using the app immediately.",
-                image: "assets/image7.png", // Replace with your image path
-              ),
-            ],
-          ),
-          Positioned(
+      body: SafeArea(
+        child: Stack(
+          children: [
+            PageView(
+              controller: _pageController,
+              children: const [
+                SlideItem(
+                  title: "Back in +249",
+                  description:
+                      "Bring back our awesome memories in Sudan!",
+                  image: "assets/image5.png", // Replace with your image path
+                ),
+                SlideItem(
+                  title: "Connect with your friends",
+                  description:
+                      "Follow your friends to share your beautiful moments & memories.",
+                  image: "assets/image3.png", // Replace with your image path
+                ),
+                SlideItem(
+                  title: "Get Started Now",
+                  description: "Sign up to take a trip down in the memories lane.",
+                  image: "assets/image7.png", // Replace with your image path
+                ),
+              ],
+            ),
+            Positioned(
               bottom: 12,
               left: MediaQuery.of(context).size.width / 2.5,
-              child: _buildDotIndicator()),
-        ],
+              child: _buildDotIndicator(context),
+            ),
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton(
+        backgroundColor: Theme.of(context).primaryColor,
         onPressed: () {
           _markWelcomePageSeen();
           Navigator.pushReplacement(
@@ -88,7 +92,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     await prefs.setBool('seenWelcomePage', true);
   }
 
-  Widget _buildDotIndicator() {
+  Widget _buildDotIndicator(BuildContext context) {
     int dotCount = 3; // Number of pages
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -100,7 +104,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           decoration: BoxDecoration(
             color: _currentPage == index
                 ? Theme.of(context).primaryColor
-                : Colors.grey,
+                : Colors.grey[300],
             shape: BoxShape.circle,
           ),
         );

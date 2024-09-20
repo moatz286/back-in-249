@@ -8,13 +8,15 @@ class MyBannerAdWidget extends StatefulWidget {
   final AdSize adSize;
 
   /// The AdMob ad unit to show.
-  ///
-  final String adUnitId = Platform.isAndroid
-      // Use this ad unit on Android...
-      ? 'ca-app-pub-2404850250749919~1188482919'
-      // ... or this one on iOS.
-      : 'ca-app-pub-2404850250749919/5482951143';
-
+  // ///
+  // final String adUnitId = Platform.isAndroid
+  //     // Use this ad unit on Android...
+  //     ? 'ca-app-pub-2404850250749919~1188482919'
+  //     // ... or this one on iOS.
+  //     : 'ca-app-pub-2404850250749919/5482951143';
+final adUnitId = Platform.isAndroid
+    ? 'ca-app-pub-3940256099942544/6300978111'
+    : 'ca-app-pub-3940256099942544/2934735716';
   MyBannerAdWidget({
     super.key,
     this.adSize = AdSize.banner,

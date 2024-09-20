@@ -103,12 +103,13 @@ class _HomeSceenState extends State<Home> {
         items: [
           BottomNavigationBarItem(
             icon: _page == 0
-                ? const Icon(
+                ?  Icon(
                     Icons.home,
-                    // color: blackColor,
+                    color: Theme.of(context).primaryColor,
                   )
-                : const Icon(
+                :  Icon(
                     Icons.house,
+                    color: Theme.of(context).cardColor,
                     // color: secondaryColor,
                   ),
             label: '',
@@ -116,12 +117,14 @@ class _HomeSceenState extends State<Home> {
           ),
           BottomNavigationBarItem(
             icon: _page == 1
-                ? const Icon(
+                ?  Icon(
                     Icons.search,
+                    color: Theme.of(context).primaryColor
                     // color: blackColor,
                   )
-                : const Icon(
+                : Icon(
                     Icons.search,
+                    color: Theme.of(context).cardColor,
                     // color: secondaryColor,
                   ),
             label: '',
@@ -129,12 +132,14 @@ class _HomeSceenState extends State<Home> {
           ),
           BottomNavigationBarItem(
             icon: _page == 2
-                ? const Icon(
+                ?  Icon(
                     Icons.add_circle,
+                    color: Theme.of(context).primaryColor
                     // color: blackColor,
                   )
-                : const Icon(
+                :  Icon(
                     Icons.add_circle,
+                   color:  Theme.of(context).cardColor
                     // color: secondaryColor,
                   ),
             label: '',
@@ -143,7 +148,7 @@ class _HomeSceenState extends State<Home> {
           BottomNavigationBarItem(
             icon: Icon(
               Icons.favorite,
-              color: _page == 3 ? blackColor : secondaryColor,
+              color: _page == 3 ? Theme.of(context).primaryColor : Theme.of(context).cardColor,
             ),
             label: '',
             // backgroundColor: primaryColor,
@@ -151,10 +156,10 @@ class _HomeSceenState extends State<Home> {
           BottomNavigationBarItem(
             icon: Icon(
               Icons.person,
-              color: _page == 4 ? blackColor : secondaryColor,
+              color: _page == 4 ?  Theme.of(context).primaryColor :  Theme.of(context).cardColor,
             ),
             label: '',
-            // backgroundColor: primaryColor,
+            // backgroundColor: Theme.of(context).primaryColor,
           )
         ],
         onTap: navigationPageSelected,

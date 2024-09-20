@@ -17,10 +17,10 @@ class SlideItem extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20.0),
       decoration: BoxDecoration(
-        color: Colors.white,
+        // color: Theme.of(context).,
         image: DecorationImage(
           image: AssetImage(image), // Make sure the image exists in your assets
-          fit: BoxFit.fill,
+          fit: BoxFit.fitHeight,
         ),
       ),
       child: Column(
@@ -28,16 +28,14 @@ class SlideItem extends StatelessWidget {
         children: <Widget>[
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 24.0,
-              fontWeight: FontWeight.bold,
-            ),
+            style: Theme.of(context).textTheme.headlineLarge
           ),
           const SizedBox(height: 20.0),
           Text(
             description,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 16.0),
+            
+            style: Theme.of(context).textTheme.titleMedium!.copyWith(color: Colors.black87,backgroundColor: Colors.teal.shade50),
           ),
         ],
       ),

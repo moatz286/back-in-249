@@ -17,49 +17,53 @@ class _AuthPageState extends State<AuthPage> {
     return Scaffold(
       body: SafeArea(
         child: StreamBuilder<User?>(
-            stream: FirebaseAuth.instance.authStateChanges(),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.active) {
-                User? user = snapshot.data;
+          stream: FirebaseAuth.instance.authStateChanges(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.active) {
+              User? user = snapshot.data;
 
-                if (user == null) {
-                  return Container(
-                    width: double.infinity,
-                    height: MediaQuery.of(context).size.height,
-                    decoration: const BoxDecoration(),
-                    child: Padding(
-                      padding: const EdgeInsets.all(18.0),
-                      child: SingleChildScrollView(
-                        child: Column(
-                          children: [
-                            ShaderMask(
-                              blendMode: BlendMode.srcIn,
-                              shaderCallback: (Rect bounds) {
-                                return const LinearGradient(
-                                  colors: [
-                                    Colors.red,
-                                    Colors.black,
-                                    Colors.green
-                                  ],
-                                ).createShader(bounds);
-                              },
-                              child: const Text(
-                                '249',
-                                style: TextStyle(
-                                    fontSize: 48, fontWeight: FontWeight.w800),
+              if (user == null) {
+                return Container(
+                  width: double.infinity,
+                  height: MediaQuery.of(context).size.height,
+                  color: Theme.of(context).scaffoldBackgroundColor, // Use themed background color
+                  child: Padding(
+                    padding: const EdgeInsets.all(18.0),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          ShaderMask(
+                            blendMode: BlendMode.srcIn,
+                            shaderCallback: (Rect bounds) {
+                              return const LinearGradient(
+                                colors: [
+                                  Colors.red,
+                                  Colors.black,
+                                  Colors.green,
+                                ],
+                              ).createShader(bounds);
+                            },
+                            child: Text(
+                              '249',
+                              style: TextStyle(
+                                fontSize: 48,
+                                fontWeight: FontWeight.w800,
+                                color: Theme.of(context).textTheme.displayLarge?.color, // Use themed text color
                               ),
                             ),
-                            const AuthForm(),
-                          ],
-                        ),
+                          ),
+                          const AuthForm(),
+                        ],
                       ),
                     ),
-                  );
-                }
-                return const Home();
+                  ),
+                );
               }
-              return const SizedBox();
-            }),
+              return const Home();
+            }
+            return const SizedBox();
+          },
+        ),
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../helpers/post_provider.dart';
 import '../models/user.dart';
@@ -18,11 +19,12 @@ class UserProvider with ChangeNotifier {
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+   final GoogleSignIn _googleSignIn = GoogleSignIn();
 
-  UserProvider() {
-    fetchUserDetails(_auth.currentUser!.uid);
-    fetchUserPosts(_auth.currentUser!.uid);
-  }
+  // UserProvider() {
+  //   fetchUserDetails(_auth.currentUser!.uid);
+  //   fetchUserPosts(_auth.currentUser!.uid);
+  // }
   Future<void> fetchUserDetails(String uid) async {
     if (uid.isEmpty) {
       DocumentSnapshot<Map<String, dynamic>> userDoc =
@@ -79,6 +81,52 @@ class UserProvider with ChangeNotifier {
     await fetchUserPosts(credential.user!.uid);
     notifyListeners();
   }
+
+ Future<User?> signInWithGoogle(String handler) async {
+    final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+    final GoogleSignInAuthentication? googleAuth = await googleUser?.authentication;
+
+    if (googleAuth?.accessToken != null && googleAuth?.idToken != null) {
+      final OAuthCredential credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth?.accessToken,
+        idToken: googleAuth?.idToken,
+      );
+
+      // Sign in the user.
+      UserCredential userCredential = await _auth.signInWithCredential(credential);
+
+    // Create a new user document in Firestore
+    User? firebaseUser = userCredential.user;
+    if (firebaseUser != null) {
+      UserModel userModel = UserModel(
+        id: firebaseUser.uid,
+        email: firebaseUser.email.toString(),
+        name: firebaseUser.displayName.toString(),
+        handler: handler,
+        profilePicUrl: firebaseUser.photoURL.toString(),
+        password: '',
+        posts: [],
+        followers: [],
+        following: [],
+      );
+
+      await _firestore.collection('users').doc(firebaseUser.uid).set({
+        'id': userModel.id,
+        'name': userModel.name.toLowerCase(),
+        'handler': userModel.handler,
+        'profilePicUrl': userModel.profilePicUrl,
+        'email': userModel.email,
+        'posts': userModel.posts,
+        'followers': userModel.followers,
+        'following': userModel.following,
+      });
+      _userModel = userModel;
+      notifyListeners();
+      // return firebaseUser;
+    }
+    return null;
+  }
+    return null;}
 
   Future<void> signOut() async {
     await _auth.signOut();
