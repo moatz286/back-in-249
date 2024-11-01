@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../helpers/user_provider.dart';
+import '../../providers/user_provider.dart';
 import '../like_animtion.dart';
 
 Row likeSection(UserProvider userProvider, BuildContext context, List<String> likes, Function emojiPicker) {

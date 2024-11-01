@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
 
+import '../providers/theme_provider.dart';
 import 'home.dart';
-import '../widgets/auth_form.dart';
+import '../widgets/auth/auth_form.dart';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key});
@@ -14,7 +16,11 @@ class AuthPage extends StatefulWidget {
 class _AuthPageState extends State<AuthPage> {
   @override
   Widget build(BuildContext context) {
+        final themeProvider = Provider.of<ThemeProvider>(context);
+        final theme = Theme.of(context);
+
     return Scaffold(
+      backgroundColor: themeProvider.isDarkMode ? theme.appBarTheme.backgroundColor : Colors.white,
       body: SafeArea(
         child: StreamBuilder<User?>(
           stream: FirebaseAuth.instance.authStateChanges(),

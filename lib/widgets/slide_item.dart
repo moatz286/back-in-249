@@ -35,7 +35,7 @@ class SlideItem extends StatelessWidget {
             description,
             textAlign: TextAlign.center,
             
-            style: Theme.of(context).textTheme.titleMedium!.copyWith(color: Colors.black87,backgroundColor: Colors.teal.shade50),
+            style: Theme.of(context).textTheme.titleLarge!.copyWith(color: Colors.black87,backgroundColor: Colors.teal.shade50).copyWith(fontWeight: FontWeight.w400),
           ),
         ],
       ),

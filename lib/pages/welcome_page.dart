@@ -16,6 +16,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   int _currentPage = 0;
 
   void _onPageChanged(int page) {
+    if(!mounted) return;
     setState(() {
       _currentPage = page;
     });

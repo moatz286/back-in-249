@@ -3,6 +3,6 @@ import 'package:flutter/material.dart';
 
 ImageProvider<Object>? profileImage(userDetails) {
     return userDetails?['profilePicUrl'] != ''
-        ? CachedNetworkImageProvider(userDetails!['profilePicUrl'])
+        ? CachedNetworkImageProvider(userDetails!['profilePicUrl'],)
         : null;
   }

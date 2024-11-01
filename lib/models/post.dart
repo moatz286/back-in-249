@@ -1,23 +1,24 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
 class PostModel {
-  final String id;
+  final String id; // Nullable to handle auto-generated IDs
   final String userId;
-  final DateTime timestamp;
+  final Timestamp timestamp;
   final List<String> image;
   final String location;
-  final Map emojis;
   final String caption;
+  final Map<String, dynamic> emojis;
+  int totalReactions;
 
   PostModel({
-    required this.id,
+    required this.id, // ID will be auto-generated for Firestore
     required this.userId,
     required this.timestamp,
     required this.image,
     required this.location,
-    required this.emojis,
     required this.caption,
+    required this.emojis,
+    required this.totalReactions,
   });
 
   factory PostModel.fromFirestore(DocumentSnapshot doc) {
@@ -25,70 +26,38 @@ class PostModel {
     return PostModel(
       id: doc.id,
       userId: data['userId'],
-      timestamp: (data['timestamp'] as Timestamp).toDate(),
+      timestamp: data['timestamp'],
       image: List<String>.from(data['image'] ?? []),
       location: data['location'],
-      emojis: Map.from(data['emojis']),
       caption: data['caption'],
-    );
-  }
-  factory PostModel.fromMap(Map<String, dynamic> map) {
-    return PostModel(
-      id: map['postId'],
-      userId: map['userId'],
-      image: map['image'],
-      location: map['location'],
-      caption: map['caption'],
-      timestamp: map['timestamp'],
-      emojis: map['likes'],
+      emojis: Map.from(data['emojis']),
+      totalReactions: data['totalReactions'] ?? 0,
     );
   }
 
-  Future<void> createPost() async {
-    await FirebaseFirestore.instance.collection('posts').add({
+  Map<String, dynamic> toJson() {
+    return {
       'id': id,
       'userId': userId,
-      'image': image,
-      'caption': caption,
-      'location': location,
-      'likes': [],
       'timestamp': timestamp,
-    });
-    await FirebaseFirestore.instance
-        .collection('users')
-        .doc(FirebaseAuth.instance.currentUser!.uid)
-        .update({
-      'posts': FieldValue.arrayUnion([id]),
-    });
-  }
-
-  Future<void> updatePost() async {
-    await FirebaseFirestore.instance.collection('posts').doc(id).update({
       'image': image,
-      'caption': caption,
       'location': location,
-    });
+      'caption': caption,
+      'emojis': emojis,
+      'totalReactions': totalReactions,
+    };
   }
 
-  Future<void> deletePost() async {
-    await FirebaseFirestore.instance.collection('posts').doc(id).delete();
-    await FirebaseFirestore.instance
-        .collection('users')
-        .doc(FirebaseAuth.instance.currentUser!.uid)
-        .update({
-      'posts': FieldValue.arrayRemove([id]),
-    });
-  }
-
-  Future<void> likePost() async {
-    await FirebaseFirestore.instance.collection('posts').doc(id).update({
-      'likes': FieldValue.arrayUnion([userId]),
-    });
-  }
-
-  Future<void> unlikePost() async {
-    await FirebaseFirestore.instance.collection('posts').doc(id).update({
-      'likes': FieldValue.arrayRemove([userId]),
-    });
+  PostModel copyWith({id}) {
+    return PostModel(
+      id: id,
+      userId: userId,
+      timestamp: timestamp,
+      image: image,
+      location: location,
+      caption: caption,
+      emojis: emojis,
+      totalReactions: totalReactions,
+    );
   }
 }

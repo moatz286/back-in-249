@@ -34,7 +34,22 @@ class FirestoreService {
     }
   }
 
- 
+  // Future<Map<String, dynamic>> getPostReactions(String postId) async {
+  //   try {
+  //     DocumentSnapshot doc = await _db.collection('posts').doc(postId).get();
+  //     if (doc.exists) {
+  //       final emojisData = doc.data() as Map<String, dynamic>;
+  //       final emojis = emojisData['emojis'];
+  //       return emojis; // Ensure you return the data as a Map
+  //     } else {
+  //       return {}; // Return an empty map if the document doesn't exist
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching reactions: $e");
+  //     return {}; // Return empty on error
+  //   }
+  // }
+  
 Future<Map<String, String>> getPostReactions(String postId) async {
   DocumentSnapshot postSnapshot = await _db.collection('posts').doc(postId).get();
   
@@ -66,14 +81,14 @@ Future<Map<String, String>> getPostReactions(String postId) async {
 }
 
 
-  // Get liked posts for a user
-  Future<List<String>> getUserLikedPosts(String userId) async {
-  DocumentSnapshot likedPostsSnapshot = await _db.collection('users').doc(userId).get();
+  // Get bookmarked posts for a user
+  Future<List<String>> getUserBookmarkedPosts(String userId) async {
+  DocumentSnapshot bookmarkedPostsSnapshot = await _db.collection('users').doc(userId).get();
 
-  Map<String, dynamic> likedPostsData = likedPostsSnapshot.data() as Map<String, dynamic>;
-  List<String> likedPosts = (likedPostsData['likes'] ?? []).cast<String>();
+  Map<String, dynamic> bookmarked = bookmarkedPostsSnapshot.data() as Map<String, dynamic>;
+  List<String> bookmarkedPosts = (bookmarked['bookmarks'] ?? []).cast<String>();
 
-  return likedPosts;
+  return bookmarkedPosts;
 }
 
   // Method to retrieve post data by ID

@@ -23,7 +23,7 @@ final ThemeData lightTheme = ThemeData(
 // Define dark theme
 final ThemeData darkTheme = ThemeData(
   primaryColor: const Color(0xFF398378),
-  scaffoldBackgroundColor: const Color(0xFF121212).withOpacity(0.8),
+  scaffoldBackgroundColor: const Color.fromARGB(255, 32, 32, 32).withOpacity(0.1),
   appBarTheme: const AppBarTheme(
     backgroundColor: Color(0xFF398378),
     iconTheme: IconThemeData(color: Colors.white),

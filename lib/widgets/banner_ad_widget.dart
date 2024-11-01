@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
@@ -29,6 +30,15 @@ final adUnitId = Platform.isAndroid
 class _MyBannerAdWidgetState extends State<MyBannerAdWidget> {
   /// The banner ad to show. This is `null` until the ad is actually loaded.
   BannerAd? _bannerAd;
+   final FirebaseAnalytics analytics = FirebaseAnalytics.instance;
+ Future<void> logAdMobEvent() async {
+    await analytics.logEvent(
+      name: 'admob_event',
+      parameters: <String, dynamic>{
+        'ad_type': 'banner', // or whatever ad type you are displaying
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,10 +76,12 @@ class _MyBannerAdWidgetState extends State<MyBannerAdWidget> {
       listener: BannerAdListener(
         // Called when an ad is successfully received.
         onAdLoaded: (ad) {
+          logAdMobEvent();
           if (!mounted) {
             ad.dispose();
             return;
           }
+          if(!mounted) return;
           setState(() {
             _bannerAd = ad as BannerAd;
           });
