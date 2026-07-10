@@ -2,12 +2,12 @@ name: Flutter CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [master, develop]
   pull_request:
-    branches: [main]
+    branches: [master]
 
 jobs:
-  # ── Job 1: static analysis + tests (runs on every push / PR) ──────────────
+  # ── Job 1: static analysis + tests (every push / PR) ──────────────────────
   analyze-and-test:
     name: Analyze & Test
     runs-on: ubuntu-latest
@@ -24,24 +24,18 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Generate localizations
-        run: flutter gen-l10n
-
-      - name: Run build_runner (Hive adapters + flutter_gen)
-        run: flutter pub run build_runner build --delete-conflicting-outputs
-
       - name: Analyze
         run: flutter analyze --no-fatal-infos
 
       - name: Run tests
         run: flutter test
 
-  # ── Job 2: build debug APK (runs only on pushes to main) ──────────────────
+  # ── Job 2: build debug APK (pushes to master only) ────────────────────────
   build-android:
     name: Build Android APK
     runs-on: ubuntu-latest
     needs: analyze-and-test
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/master'
 
     steps:
       - uses: actions/checkout@v4
@@ -58,20 +52,13 @@ jobs:
           channel: stable
           cache: true
 
-      # Inject Firebase config from the repository secret.
-      # Set this up in: GitHub repo → Settings → Secrets → GOOGLE_SERVICES_JSON
-      # Value: the full JSON contents of android/app/google-services.json
+      # Value: full contents of android/app/google-services.json
+      # Add at: GitHub repo → Settings → Secrets → GOOGLE_SERVICES_JSON
       - name: Inject google-services.json
         run: echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > android/app/google-services.json
 
       - name: Install dependencies
         run: flutter pub get
-
-      - name: Generate localizations
-        run: flutter gen-l10n
-
-      - name: Run build_runner
-        run: flutter pub run build_runner build --delete-conflicting-outputs
 
       - name: Build debug APK
         run: flutter build apk --debug
