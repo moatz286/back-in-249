@@ -82,10 +82,10 @@ class UserModel {
       bio: map['bio'],
       profilePicUrl: map['profilePicUrl'],
       password: map['password'] ?? '',
-      bookmarks: List<String>.from(map['bookmarks']),
-      posts: List<String>.from(map['posts']),
-      followers: List<String>.from(map['followers']),
-      following: List<String>.from(map['following']),
+      bookmarks: List<String>.from(map['bookmarks'] ?? []),
+      posts: List<String>.from(map['posts'] ?? []),
+      followers: List<String>.from(map['followers'] ?? []),
+      following: List<String>.from(map['following'] ?? []),
     );
   }
 }
