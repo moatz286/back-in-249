@@ -1,0 +1,6 @@
+-keep class java.lang.ref.** { *; }
+-keep class com.t2h2soft.back_in_249.MyFirebaseMessagingService { *; }
+-keepattributes *Annotation*
+-dontwarn java.lang.ref.**
+-keep class org.mockito.** { *; }
+-dontwarn org.mockito.**

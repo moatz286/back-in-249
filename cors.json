@@ -1,0 +1,20 @@
+[
+  {
+    "origin": [
+      "https://mobile-back-in-249.web.app",
+      "https://mobile-back-in-249.firebaseapp.com",
+      "https://back-in-249-notifications.onrender.com"
+    ],
+    "method": ["GET", "HEAD", "OPTIONS"],
+    "responseHeader": [
+      "Content-Type",
+      "Content-Length",
+      "Content-Disposition",
+      "Authorization",
+      "Cache-Control",
+      "Content-Range",
+      "Range"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]

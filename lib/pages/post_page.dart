@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../models/post.dart';
+import '../widgets/Post Card/post_card.dart';
+
+class PostPage extends ConsumerStatefulWidget {
+  final PostModel post;
+
+  const PostPage({super.key, required this.post});
+
+  @override
+  ConsumerState<PostPage> createState() => _PostScreenState();
+}
+
+class _PostScreenState extends ConsumerState<PostPage> {
+  final ScrollController _scrollController = ScrollController();
+  double scrollPosition = 0; // To store the scroll position
+
+  @override
+  void initState() {
+    super.initState();
+    // Listen to the scroll events to update the scroll position
+    _scrollController.addListener(() {
+      scrollPosition = _scrollController.position.pixels;
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+
+    var size2 = MediaQuery.of(context).size;
+    return Scaffold(
+        backgroundColor: theme.cardColor,
+        appBar: AppBar(title: Text(localizations!.post)),
+        body: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                controller: _scrollController,
+                shrinkWrap: true,
+                children: <Widget>[
+                  PostCard(
+                    post: widget.post,
+                    myHeight:
+                        isLandscape ? size2.height * 0.6 : size2.height * 0.6,
+                    myWidth: isLandscape ? size2.height : size2.width,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ));
+  }
+}

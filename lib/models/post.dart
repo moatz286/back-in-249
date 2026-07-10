@@ -1,0 +1,127 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:hive/hive.dart';
+
+part 'post.g.dart';
+
+@HiveType(typeId: 1)
+class PostModel {
+  @HiveField(0)
+  final String id;
+  
+  @HiveField(1)
+  final String userId;
+  
+  @HiveField(2)
+  final DateTime timestamp;
+  
+  @HiveField(3)
+  final List<String> image;
+  
+  @HiveField(4)
+  final String location;
+  
+  @HiveField(5)
+  final String caption;
+  
+  @HiveField(6)
+  final Map<String, dynamic> emojis;
+  
+  @HiveField(7)
+  final int totalReactions;
+
+  // New fields
+  @HiveField(8)
+  final String name;
+  
+  @HiveField(9)
+  final String handler;
+  
+  @HiveField(10)
+  final String profilePicUrl;
+
+  // Added bio field
+  @HiveField(11)
+  final String bio;
+
+  PostModel({
+    required this.id,
+    required this.userId,
+    required this.timestamp,
+    required this.image,
+    required this.location,
+    required this.caption,
+    required this.emojis,
+    required this.totalReactions,
+    required this.name,
+    required this.handler,
+    required this.profilePicUrl,
+    required this.bio,
+  });
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'userId': userId,
+      'timestamp': timestamp,
+      'image': image,
+      'location': location,
+      'caption': caption,
+      'emojis': emojis,
+      'totalReactions': totalReactions,
+      'name': name,
+      'handler': handler,
+      'profilePicUrl': profilePicUrl,
+      'bio': bio,
+    };
+  }
+
+  factory PostModel.fromMap(Map<String, dynamic> map) {
+    return PostModel(
+      id: map['id'] ?? map['postId'],
+      userId: map['userId'],
+      timestamp:  map['timestamp'] is DateTime
+          ? map['timestamp']
+          : (map['timestamp'] as Timestamp).toDate(),
+      image: List<String>.from(map['image']),
+      location: map['location'],
+      caption: map['caption'],
+      emojis: Map<String, dynamic>.from(map['emojis'] ?? {}),
+      totalReactions: map['totalReactions'],
+      name: map['name'] ?? '',
+      handler: map['handler'] ?? '',
+      profilePicUrl: map['profilePicUrl'] ?? '',
+      bio: map['bio'] ?? '',
+    );
+  }
+
+  // CopyWith method for easier updates
+  PostModel copyWith({
+    String? id,
+    String? userId,
+    DateTime? timestamp,
+    List<String>? image,
+    String? location,
+    String? caption,
+    Map<String, dynamic>? emojis,
+    int? totalReactions,
+    String? name,
+    String? handler,
+    String? profilePicUrl,
+    String? bio,
+  }) {
+    return PostModel(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      timestamp: timestamp ?? this.timestamp,
+      image: image ?? this.image,
+      location: location ?? this.location,
+      caption: caption ?? this.caption,
+      emojis: emojis ?? this.emojis,
+      totalReactions: totalReactions ?? this.totalReactions,
+      name: name ?? this.name,
+      handler: handler ?? this.handler,
+      profilePicUrl: profilePicUrl ?? this.profilePicUrl,
+      bio: bio ?? this.bio,
+    );
+  }
+}

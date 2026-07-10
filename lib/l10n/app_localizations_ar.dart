@@ -1,0 +1,442 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get language => 'اللغة ';
+
+  @override
+  String get retry => 'أعد المحاولة!';
+
+  @override
+  String get home => 'الصفحة الرئيسية';
+
+  @override
+  String get search => 'بحث';
+
+  @override
+  String get feature_coming_soon => 'الميزة قادمة قريباً!';
+
+  @override
+  String get post_reported => 'تم الإبلاغ عن المنشور';
+
+  @override
+  String get albumPermissionDenied => 'تم رفض إذن الوصول إلى الألبوم';
+
+  @override
+  String get suggested => 'مقترح';
+
+  @override
+  String get suggestedUsers => 'الاصدقاء المقترحين';
+
+  @override
+  String get aboutApp => 'عن التطبيق';
+
+  @override
+  String get done => 'تم';
+
+  @override
+  String get userDetailsNotAvailable => 'بيانات المستخدم غير متوفرة';
+
+  @override
+  String get userName => 'اسم المستخدم';
+
+  @override
+  String get delete_account => 'حذف الحساب';
+
+  @override
+  String get handlerNoAtSymbol => 'لا يمكن أن يحتوي المعرّف على رمز @';
+
+  @override
+  String get handlerNoSpaces => 'لا يمكن أن يحتوي المعرّف على مسافات';
+
+  @override
+  String get skip => 'تخطي';
+
+  @override
+  String get failedToToggleFollow => 'فشل في تبديل المتابعة';
+
+  @override
+  String get sendRequest => 'إرسال طلب';
+
+  @override
+  String get handlerAlreadyTaken => 'هذا المعرّف مستخدم بالفعل';
+
+  @override
+  String get handlerTooShort => 'يجب أن يتكون المعرّف من 3 أحرف على الأقل';
+
+  @override
+  String get user_unblocked => 'تم الغاء حظر المستخدم';
+
+  @override
+  String get label_unblock => 'الغاء الحظر';
+
+  @override
+  String get you_have_blocked_this_user => 'لقد قمت بحظر هذا المستخدم';
+
+  @override
+  String get post_reported_for => 'تم الابلاغ عن المنشور بسبب:';
+
+  @override
+  String get user_reported_for => 'تم الابلاغ عن المستخدم بسبب:';
+
+  @override
+  String get report_user => 'الابلاغ عن مستخدم';
+
+  @override
+  String get youAreBlocked => 'لقد تم حظرك';
+
+  @override
+  String get user_blocked => 'تم حظر المستخدم';
+
+  @override
+  String get label_report => 'ابلاغ';
+
+  @override
+  String get label_block => 'حظر';
+
+  @override
+  String get label_are_you_sure => 'هل تريد حذف المنشور؟';
+
+  @override
+  String get post_deleted => 'تم حذف المنشور';
+
+  @override
+  String get report_post => 'الابلاغ عن منشور';
+
+  @override
+  String get spam => 'غير مرغوب فيه';
+
+  @override
+  String get inappropriate_content => 'محتوى غير لائق';
+
+  @override
+  String get harassment => 'تحرش';
+
+  @override
+  String get violence_racism => 'ترويج للعنف او العنصرية';
+
+  @override
+  String get addPost => 'إضافة منشور';
+
+  @override
+  String get postButton => 'نشر';
+
+  @override
+  String get location => 'الموقع...';
+
+  @override
+  String get caption => 'التعليق...';
+
+  @override
+  String get noImagesSelected => 'لم يتم اختيار أي صور';
+
+  @override
+  String get postAdded => 'تمت إضافة المنشور';
+
+  @override
+  String get error => 'خطأ';
+
+  @override
+  String errorUploadingImage(Object error) {
+    return 'خطأ في رفع الصورة: $error';
+  }
+
+  @override
+  String get photosPermissionDenied => 'تم رفض إذن الصور';
+
+  @override
+  String get bookmarks => 'الإشارات المرجعية';
+
+  @override
+  String errorLoading(Object error) {
+    return 'خطأ: $error';
+  }
+
+  @override
+  String get noBookmarks => 'لم تقم بإضافة أي منشورات للإشارات المرجعية';
+
+  @override
+  String get loading => 'جاري التحميل...';
+
+  @override
+  String get errorLoadingPost => 'خطأ في تحميل المنشور';
+
+  @override
+  String get postNotFound => 'لم يتم العثور على المنشور';
+
+  @override
+  String get forgotPassword => 'هل نسيت كلمة السر؟';
+
+  @override
+  String get followingUsers => 'جاري تحميل المستخدمين الذين تتابعهم...';
+
+  @override
+  String get followSuggestionsDescription =>
+      'تابع المستخدمين لرؤية منشوراتهم في مخططك الزمني.';
+
+  @override
+  String get noFollowRequests => 'لا توجد طلبات متابعة';
+
+  @override
+  String get errorLoadingRequests => 'خطأ في تحميل الطلبات';
+
+  @override
+  String get handlerMinLength =>
+      'يجب أن يكون المعرّف مكونًا من 3 أحرف على الأقل';
+
+  @override
+  String get handlerMaxLength => 'يجب ان لا يتجاوز المعرف 15 حرف';
+
+  @override
+  String get errorUpdatingProfile => 'خطأ في تحديث الملف الشخصي';
+
+  @override
+  String get addReaction => 'أضافة تفاعل';
+
+  @override
+  String get notifications => 'الأشعارات';
+
+  @override
+  String get error_fetching_notifications => 'خطأ في تحميل الأشعارات';
+
+  @override
+  String get no_notifications => 'لا توجد إشعارات';
+
+  @override
+  String get followedYou => 'قام بمتابعتك';
+
+  @override
+  String get reactToYourPost => 'تفاعل مع منشورك';
+
+  @override
+  String get user => 'مستخدم';
+
+  @override
+  String get profile => 'الملف الشخصي';
+
+  @override
+  String get requested => 'في انتظار التأكيد';
+
+  @override
+  String get noCaption => 'لا يوجد تعليق';
+
+  @override
+  String get noLocation => 'لا يوجد موقع';
+
+  @override
+  String get sign_up => 'انشاء';
+
+  @override
+  String get sign_in => 'دخول';
+
+  @override
+  String get label_name => 'الاسم';
+
+  @override
+  String get label_email => 'البريد الإلكتروني';
+
+  @override
+  String get label_password => 'كلمة المرور';
+
+  @override
+  String get label_confirm_password => 'تأكيد كلمة المرور';
+
+  @override
+  String get error_no_internet => 'لا يوجد اتصال بالإنترنت';
+
+  @override
+  String get error_invalid_email => 'عنوان البريد الإلكتروني غير صالح';
+
+  @override
+  String get error_user_not_found =>
+      'لم يتم العثور على مستخدم. يرجى التحقق من بيانات الاعتماد الخاصة بك';
+
+  @override
+  String get error_wrong_password =>
+      'كلمة المرور خاطئة, يرجى المحاولة مرة أخرى';
+
+  @override
+  String get error_general => 'حدث خطأ. يرجى المحاولة مرة أخرى';
+
+  @override
+  String get button_create_account => 'إنشاء حساب';
+
+  @override
+  String get button_already_have_account => 'هل لديك حساب بالفعل؟ تسجيل الدخول';
+
+  @override
+  String get button_sign_in_with_google => 'تسجيل الدخول باستخدام Google';
+
+  @override
+  String get error_fix_form => 'يرجى إصلاح الأخطاء باللون الأحمر قبل الإرسال';
+
+  @override
+  String get register => 'التسجيل';
+
+  @override
+  String get login => 'تسجيل الدخول';
+
+  @override
+  String get confirm_password_prompt => 'يرجى تأكيد كلمة المرور';
+
+  @override
+  String get confirm_password_mismatch => 'كلمات المرور غير متطابقة';
+
+  @override
+  String get error_enter_name => 'يرجى إدخال الاسم';
+
+  @override
+  String get error_enter_email => 'يرجى إدخال بريدك الإلكتروني';
+
+  @override
+  String get error_enter_password => 'يرجى إدخال كلمة المرور';
+
+  @override
+  String get error_password_length =>
+      'يجب أن تكون كلمة المرور مكونة من 6 أحرف على الأقل';
+
+  @override
+  String get editProfile => 'تعديل الملف الشخصي';
+
+  @override
+  String get logout => 'تسجيل الخروج';
+
+  @override
+  String get noPostsYet => 'لا توجد منشورات بعد';
+
+  @override
+  String get followRequestsTitle => 'طلبات المتابعة';
+
+  @override
+  String followRequests(Object number) {
+    return 'لديك $number طلبات متابعة.';
+  }
+
+  @override
+  String get accept => 'قبول';
+
+  @override
+  String get decline => 'رفض';
+
+  @override
+  String get post => 'منشور';
+
+  @override
+  String get searchForUsers => 'البحث عن مستخدمين';
+
+  @override
+  String get feed => 'المخطط الزمني';
+
+  @override
+  String get darkMode => 'الوضع الليلي';
+
+  @override
+  String appVersion(Object string) {
+    return 'الأصدار: $string';
+  }
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get termsOfService => 'شروط الخدمة';
+
+  @override
+  String get settings => 'الأعدادات';
+
+  @override
+  String get addedToBookmarks => 'تمت الإضافة إلى الإشارات المرجعية';
+
+  @override
+  String get removedFromBookmarks => 'تمت الإزالة من الإشارات المرجعية';
+
+  @override
+  String get tryFollowing => 'حاول متابعة الأشخاص أو إضافة منشور';
+
+  @override
+  String label_Reactions(Object ReactionsCount) {
+    return 'تفاعل$ReactionsCount';
+  }
+
+  @override
+  String get label_show_more => 'عرض المزيد';
+
+  @override
+  String get label_show_less => 'عرض أقل';
+
+  @override
+  String get label_no_bio => 'لا يوجد ملف تعريفي ';
+
+  @override
+  String get label_added_to_bookmarks => 'تمت إضافته إلى المفضلة';
+
+  @override
+  String get label_removed_from_bookmarks => 'تمت إزالته من المفضلة';
+
+  @override
+  String get label_delete_post => 'حذف المنشور؟';
+
+  @override
+  String get label_share_post => 'مشاركة المنشور';
+
+  @override
+  String get label_delete => 'حذف';
+
+  @override
+  String get label_edit => 'تعديل';
+
+  @override
+  String get label_cancel => 'إلغاء';
+
+  @override
+  String get profileUpdated => 'تم تحديث الملف الشخصي بنجاح';
+
+  @override
+  String get profileNotUpdated => 'لم يتم تحديث الملف الشخصي';
+
+  @override
+  String get privateAccount => 'حساب خاص';
+
+  @override
+  String get accountSettings => 'إعدادات الحساب';
+
+  @override
+  String get camera => 'الكاميرا';
+
+  @override
+  String get gallery => 'المعرض';
+
+  @override
+  String get name => 'الاسم';
+
+  @override
+  String get bio => 'السيرة';
+
+  @override
+  String get handler => 'اسم المستخدم';
+
+  @override
+  String get updateProfile => 'تحديث الملف الشخصي';
+
+  @override
+  String get follow => 'تابع';
+
+  @override
+  String get unfollow => 'إلغاء المتابعة';
+
+  @override
+  String get following => 'يتابع';
+
+  @override
+  String get followers => 'المتابعين';
+
+  @override
+  String get posts => 'المنشورات';
+}

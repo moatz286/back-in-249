@@ -1,0 +1,95 @@
+plugins {
+    id "com.android.application"
+    id "org.jetbrains.kotlin.android"
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    id "dev.flutter.flutter-gradle-plugin"
+    id "com.google.gms.google-services"
+}
+
+android {
+android {
+    namespace "back_in_249"
+    compileSdk 36
+
+    // Update this to a valid NDK version
+    ndkVersion "28.0.12674087"
+
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+
+    defaultConfig {
+        applicationId "com.t2h2soft.back_in_249"
+        minSdkVersion flutter.minSdkVersion
+        targetSdkVersion 36
+        versionCode 14
+        versionName "1.1.3" // Replace with your version name
+    }
+}
+
+    signingConfigs {
+        release {
+            // Load local.properties in an object
+            def localProperties = new Properties()
+            localProperties.load(new FileInputStream(rootProject.file("local.properties")))
+
+            // Use the object to access properties
+            storeFile file(localProperties['STORE_FILE'])
+            storePassword localProperties['STORE_PASSWORD']
+            keyAlias localProperties['KEY_ALIAS']
+            keyPassword localProperties['KEY_PASSWORD']
+        }
+    }
+
+        buildTypes {
+        release {
+            // Signing with the debug keys for now, so `flutter run --release` works.
+            signingConfig = signingConfigs.release
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            signingConfig = signingConfigs.debug
+        }
+    }
+
+}
+
+flutter {
+    source = "../.."
+}
+
+dependencies {
+     // Core library desugaring dependency
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+    // Firebase BOM (compatible with Kotlin 1.9.0)
+    implementation platform('com.google.firebase:firebase-bom:34.3.0')
+
+    // Firebase dependencies (auto-resolved to compatible versions with BOM 31.2.0)
+    implementation 'com.google.firebase:firebase-analytics:23.0.0'
+    implementation 'com.google.firebase:firebase-auth:24.0.1'
+    implementation 'com.google.firebase:firebase-storage:22.0.1'
+    implementation 'com.google.firebase:firebase-firestore:26.0.1'
+    implementation 'com.google.firebase:firebase-appcheck-playintegrity:19.0.1'
+    implementation 'com.google.firebase:firebase-messaging:25.0.1'
+
+    // Google Play Services (compatible with Kotlin 1.9.0)
+    implementation 'com.google.android.play:integrity:1.5.0'
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.core:core-ktx:1.17.0'
+    implementation 'com.google.android.material:material:1.13.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
+}
+
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    kotlinOptions {
+        jvmTarget = "1.8" // Force Kotlin to target Java 8
+    }
+}

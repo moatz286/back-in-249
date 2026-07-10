@@ -1,0 +1,784 @@
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+
+import '../l10n/app_localizations.dart';
+import '../providers/notification_provider.dart';
+import '../providers/notifications_channels.dart';
+import '../providers/user_provider.dart';
+import '../providers/internet_connection_provider.dart';
+import '../providers/pages_provider.dart';
+import '../providers/post_provider.dart';
+import '../providers/theme_provider.dart';
+import '../services/deep_link_service.dart';
+import '../widgets/banner_ad_widget.dart';
+import 'about_app.dart';
+import 'notifications.dart';
+import 'feed.dart';
+import 'add_post.dart';
+import 'privacy_policy.dart';
+import 'profile.dart';
+import 'search_page.dart';
+import 'settings.dart';
+import 'terms_of_service.dart';
+
+class Home extends ConsumerStatefulWidget {
+  const Home({super.key});
+
+  @override
+  ConsumerState<Home> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<Home> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _checkInitialConnection();
+    _checkAndRequestNotificationPermission();
+    FirebaseHostingLinkService.handleIncomingLinks(context);
+  }
+
+  Future<void> _checkInitialConnection() async {
+    final isConnected = ref.read(internetConnectionProvider);
+
+    if (isConnected && mounted) {
+      ref.read(postProvider.notifier).syncWithFirebase();
+    }
+  }
+
+  Future<void> _checkAndRequestNotificationPermission() async {
+    if (!kIsWeb) {
+      final status =
+          await NotificationsServices.getNotificationPermissionStatus();
+      if (status != AuthorizationStatus.authorized) {
+        await NotificationsServices.requestNotificationPermission();
+      }
+    }
+  }
+
+  String capitalizeName(String name) {
+    if (name.isEmpty) return '';
+    return name.split(' ').map((word) {
+      return word.isEmpty
+          ? ''
+          : word[0].toUpperCase() + word.substring(1).toLowerCase();
+    }).join(' ');
+  }
+
+  Widget _buildDrawerItem({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+    Color? iconColor,
+  }) {
+    final theme = Theme.of(context);
+    return ListTile(
+      leading: Icon(icon, color: iconColor ?? theme.textTheme.bodyLarge?.color),
+      title: Text(title, style: theme.textTheme.bodyLarge),
+      onTap: () {
+        onTap();
+        if (!_isDesktopBrowser) {
+          Navigator.pop(context);
+        }
+      },
+    );
+  }
+
+  // Web-specific navigation header
+  Widget _buildWebNavigationHeader(ThemeData theme, String name, String email,
+      String picture, AppLocalizations localizations) {
+    return Container(
+      width: 250,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        border: Border(bottom: BorderSide(color: theme.dividerColor)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: theme.canvasColor,
+                backgroundImage: picture.isNotEmpty
+                    ? CachedNetworkImageProvider(picture) as ImageProvider
+                    : const AssetImage('assets/default_avatar.png'),
+                child: picture.isEmpty
+                    ? Icon(Icons.person, color: theme.cardColor, size: 20)
+                    : null,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name.isNotEmpty
+                          ? capitalizeName(name)
+                          : localizations.userName,
+                      style: theme.textTheme.bodyLarge!.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      email.isNotEmpty ? email : 'user@example.com',
+                      style: theme.textTheme.bodyMedium!.copyWith(
+                        color: theme.textTheme.bodyLarge?.color
+                            ?.withValues(alpha: 0.7),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (!_isDesktopBrowser)
+            Align(
+              alignment: Alignment.topRight,
+              child: IconButton(
+                icon: const Icon(Icons.close, size: 20),
+                onPressed: () => Navigator.pop(context),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // Mobile-specific navigation header
+  Widget _buildMobileNavigationHeader(ThemeData theme, String name,
+      String email, String picture, AppLocalizations localizations) {
+    return UserAccountsDrawerHeader(
+      accountName: Text(
+        name.isNotEmpty ? capitalizeName(name) : localizations.userName,
+        style: theme.textTheme.bodyLarge!
+            .copyWith(color: theme.canvasColor, fontWeight: FontWeight.w600),
+      ),
+      accountEmail: Text(
+        email.isNotEmpty ? email : 'user@example.com',
+        style: theme.textTheme.bodyLarge!
+            .copyWith(color: theme.canvasColor, fontWeight: FontWeight.w600),
+      ),
+      currentAccountPicture: CircleAvatar(
+        backgroundColor: theme.canvasColor,
+        backgroundImage: picture.isNotEmpty
+            ? CachedNetworkImageProvider(picture) as ImageProvider
+            : const AssetImage('assets/default_avatar.png'),
+        child:
+            picture.isEmpty ? Icon(Icons.person, color: theme.cardColor) : null,
+      ),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+      ),
+    );
+  }
+
+  // Check if we're on a desktop browser
+  bool get _isDesktopBrowser {
+    if (!kIsWeb) return false;
+    final mediaQuery = MediaQuery.of(context);
+    return mediaQuery.size.width >= 1024; // Desktop threshold
+  }
+
+  // Check if we're on a tablet browser
+  bool get _isTabletBrowser {
+    if (!kIsWeb) return false;
+    final mediaQuery = MediaQuery.of(context);
+    return mediaQuery.size.width >= 600 && mediaQuery.size.width < 1024;
+  }
+
+  // Check if we're on a mobile browser
+  bool get _isMobileBrowser {
+    if (!kIsWeb) return false;
+    final mediaQuery = MediaQuery.of(context);
+    return mediaQuery.size.width < 600;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    final userProviderState = ref.watch(userProvider);
+    final user = userProviderState.userModel;
+    final pageControllerState = ref.watch(pageControllerProvider);
+    final pageControllerNotifier = ref.read(pageControllerProvider.notifier);
+    final uid2 = FirebaseAuth.instance.currentUser!.uid;
+    final themeState = ref.watch(themeProvider);
+    final theme = Theme.of(context);
+
+    final String name = user?.name ?? 'User';
+    final String email = user?.email ?? 'email';
+    final String picture = user?.profilePicUrl ?? '';
+
+    final disabledColor = Colors.black12.withValues(alpha: 0.5);
+
+    // For desktop browser: use Row layout with permanent drawer
+    if (_isDesktopBrowser) {
+      return Scaffold(
+        backgroundColor: theme.cardColor,
+        body: SafeArea(
+          child: Row(
+            children: [
+              // Drawer section - 1/3 of screen width
+              Container(
+                width: MediaQuery.of(context).size.width * 1 / 3,
+                decoration: BoxDecoration(
+                  color: theme.appBarTheme.backgroundColor,
+                  border: Border(right: BorderSide(color: theme.dividerColor)),
+                ),
+                child: Column(
+                  children: [
+                    _buildWebNavigationHeader(
+                        theme, name, email, picture, localizations),
+                    Expanded(
+                      child: _buildDrawerContent(
+                          theme, localizations, uid2, themeState),
+                    ),
+                  ],
+                ),
+              ),
+              // Content section - 2/3 of screen width
+              Expanded(
+                child: Column(
+                  children: [
+                    // App bar for desktop
+                    _buildDesktopAppBar(
+                        theme, themeState, localizations, name, picture),
+                    Expanded(
+                      child: _buildPageView(uid2),
+                    ),
+                    _buildAdWidget(context),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // For mobile/tablet browsers and native apps
+    return Scaffold(
+      key: _scaffoldKey,
+      backgroundColor: theme.cardColor,
+      appBar: kIsWeb && _isTabletBrowser
+          ? _buildWebAppBar(theme, themeState, localizations, name, picture)
+          : null, // Hide app bar on mobile browsers, show on tablet
+      drawer: _buildDrawer(
+          theme, name, email, picture, localizations, uid2, themeState),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: _buildPageView(uid2),
+            ),
+            _buildAdWidget(context),
+          ],
+        ),
+      ),
+      // Show bottom navigation bar for mobile browsers, tablet browsers, and native apps
+      bottomNavigationBar: _isDesktopBrowser 
+          ? null 
+          : _buildBottomNavigationBar(pageControllerState, themeState, theme,
+              disabledColor, pageControllerNotifier),
+    );
+  }
+
+  Widget _buildPageView(String uid2) {
+    final pageControllerState = ref.watch(pageControllerProvider);
+    final pageControllerNotifier = ref.read(pageControllerProvider.notifier);
+
+    return PageView(
+      controller: pageControllerState.pageController,
+      onPageChanged: (page) {
+        pageControllerNotifier.setPage(page);
+      },
+      physics: const NeverScrollableScrollPhysics(),
+      children: [
+        Feed(currentUserId: uid2),
+        const SearchPage(),
+        const AddPostPage(),
+        Consumer(
+          builder: (context, ref, child) {
+            ref.watch(notificationProvider(uid2));
+            return NotificationsPage(receiverId: uid2);
+          },
+        ),
+        ProfilePage(
+          key: ValueKey('profile_tab_$uid2'),
+          userId: uid2,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAdWidget(BuildContext context) {
+    return Consumer(
+      builder: (context, ref, child) {
+        final adWidget = getPlatformAdWidget(context);
+        return adWidget ?? const SizedBox.shrink();
+      },
+    );
+  }
+
+  Widget _buildDrawerContent(ThemeData theme, AppLocalizations localizations,
+      String uid2, ThemeState themeState) {
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          _buildDrawerItem(
+            icon: Icons.person,
+            title: localizations.profile,
+            onTap: () {
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (context) => ProfilePage(userId: uid2)));
+            },
+          ),
+          _buildDrawerItem(
+            icon: Icons.settings,
+            title: localizations.settings,
+            onTap: () {
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (context) => const SettingsPage()));
+            },
+          ),
+          _buildDrawerItem(
+            icon: Icons.privacy_tip,
+            title: localizations.privacyPolicy,
+            onTap: () {
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (context) => const PrivacyPolicyPage()));
+            },
+          ),
+          _buildDrawerItem(
+            icon: Icons.description,
+            title: localizations.termsOfService,
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const TermsOfServicePage(),
+                ),
+              );
+            },
+          ),
+          _buildDrawerItem(
+            icon: Icons.info_outline_rounded,
+            title: localizations.aboutApp,
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => const AboutAppPage(),
+                ),
+              );
+            },
+          ),
+          if (!kIsWeb)
+            Consumer(
+              builder: (context, ref, child) {
+                final themeState = ref.watch(themeProvider);
+                return ListTile(
+                  title: Text(
+                    localizations.darkMode,
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                  trailing: Icon(
+                    themeState.isDarkMode ? Icons.light_mode : Icons.nightlight,
+                    color: Colors.white,
+                  ),
+                  leading: Switch(
+                    value: themeState.isDarkMode,
+                    inactiveThumbColor: theme.appBarTheme.backgroundColor,
+                    onChanged: (value) {
+                      if (mounted) {
+                        ref.read(themeProvider.notifier).toggleTheme();
+                      }
+                    },
+                    activeThumbColor: theme.canvasColor,
+                  ),
+                );
+              },
+            ),
+          const Divider(),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Text(
+              localizations.appVersion("1.1.3"),
+              style: TextStyle(
+                  fontSize: 14, color: theme.textTheme.bodyLarge?.color),
+            ),
+          ),
+          if (kIsWeb)
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: ElevatedButton.icon(
+                icon: const Icon(Icons.logout, size: 16),
+                label: Text(localizations.logout),
+                onPressed: () {
+                  ref.read(userProvider.notifier).signOut(ref);
+                },
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 40),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // Desktop-specific app bar
+  PreferredSizeWidget _buildDesktopAppBar(ThemeData theme, ThemeState themeState,
+      AppLocalizations localizations, String name, String picture) {
+    return AppBar(
+      backgroundColor: theme.appBarTheme.backgroundColor,
+      elevation: 0,
+      title: Consumer(
+        builder: (context, ref, child) {
+          final pageControllerState = ref.watch(pageControllerProvider);
+          final pageControllerNotifier =
+              ref.read(pageControllerProvider.notifier);
+
+          return Row(
+            children: [
+              // Hide title on mobile browsers, show on tablet and desktop
+              if (!_isMobileBrowser)
+                Text(
+                  'Back in 249',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: themeState.isDarkMode
+                        ? theme.canvasColor
+                        : theme.primaryColor,
+                  ),
+                ),
+              const Spacer(),
+              _buildWebNavItem(
+                  Icons.home,
+                  localizations.home,
+                  0,
+                  pageControllerState,
+                  pageControllerNotifier,
+                  theme,
+                  themeState),
+              _buildWebNavItem(
+                  Icons.search,
+                  localizations.search,
+                  1,
+                  pageControllerState,
+                  pageControllerNotifier,
+                  theme,
+                  themeState),
+              _buildWebNavItem(
+                  Icons.add_circle,
+                  localizations.addPost,
+                  2,
+                  pageControllerState,
+                  pageControllerNotifier,
+                  theme,
+                  themeState),
+              _buildWebNavItem(
+                  Icons.notifications,
+                  localizations.notifications,
+                  3,
+                  pageControllerState,
+                  pageControllerNotifier,
+                  theme,
+                  themeState),
+              _buildWebNavItem(
+                  Icons.person,
+                  localizations.profile,
+                  4,
+                  pageControllerState,
+                  pageControllerNotifier,
+                  theme,
+                  themeState),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  // Web-specific app bar (for tablet browsers only)
+  PreferredSizeWidget? _buildWebAppBar(ThemeData theme, ThemeState themeState,
+      AppLocalizations localizations, String name, String picture) {
+    // Hide app bar on mobile browsers, show only on tablet
+    if (_isMobileBrowser) return null;
+
+    return AppBar(
+      backgroundColor: theme.appBarTheme.backgroundColor,
+      title: Consumer(
+        builder: (context, ref, child) {
+          final pageControllerState = ref.watch(pageControllerProvider);
+          final pageControllerNotifier =
+              ref.read(pageControllerProvider.notifier);
+
+          return Row(
+            children: [
+              // Show title on tablet browsers
+              Text(
+                'Back in 249',
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: themeState.isDarkMode
+                      ? theme.canvasColor
+                      : theme.primaryColor,
+                ),
+              ),
+              const Spacer(),
+              _buildWebNavItem(
+                  Icons.home,
+                  localizations.home,
+                  0,
+                  pageControllerState,
+                  pageControllerNotifier,
+                  theme,
+                  themeState),
+              _buildWebNavItem(
+                  Icons.search,
+                  localizations.search,
+                  1,
+                  pageControllerState,
+                  pageControllerNotifier,
+                  theme,
+                  themeState),
+              _buildWebNavItem(
+                  Icons.add_circle,
+                  localizations.addPost,
+                  2,
+                  pageControllerState,
+                  pageControllerNotifier,
+                  theme,
+                  themeState),
+              _buildWebNavItem(
+                  Icons.notifications,
+                  localizations.notifications,
+                  3,
+                  pageControllerState,
+                  pageControllerNotifier,
+                  theme,
+                  themeState),
+              GestureDetector(
+                onTap: () {
+                  _scaffoldKey.currentState?.openEndDrawer();
+                },
+                child: CircleAvatar(
+                  radius: 16,
+                  backgroundColor: theme.canvasColor,
+                  backgroundImage: picture.isNotEmpty
+                      ? CachedNetworkImageProvider(picture) as ImageProvider
+                      : const AssetImage('assets/default_avatar.png'),
+                  child: picture.isEmpty
+                      ? Icon(Icons.person, color: theme.cardColor, size: 16)
+                      : null,
+                ),
+              ),
+              const SizedBox(width: 16),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildWebNavItem(
+    IconData icon,
+    String tooltip,
+    int pageIndex,
+    PageControllerState pageControllerState,
+    PageControllerNotifier pageControllerNotifier,
+    ThemeData theme,
+    ThemeState themeState,
+  ) {
+    final isActive = pageControllerState.currentPage == pageIndex;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      child: IconButton(
+        icon: Icon(icon),
+        color: isActive
+            ? (themeState.isDarkMode ? theme.canvasColor : theme.primaryColor)
+            : theme.textTheme.bodyLarge?.color?.withValues(alpha: 0.6),
+        tooltip: tooltip,
+        onPressed: () {
+          pageControllerNotifier.setPage(pageIndex);
+        },
+      ),
+    );
+  }
+
+  Widget _buildDrawer(
+      ThemeData theme,
+      String name,
+      String email,
+      String picture,
+      AppLocalizations localizations,
+      String uid2,
+      ThemeState themeState) {
+    return Drawer(
+      width: kIsWeb ? 280 : null,
+      backgroundColor: theme.appBarTheme.backgroundColor,
+      child: Column(
+        children: [
+          kIsWeb
+              ? _buildWebNavigationHeader(
+                  theme, name, email, picture, localizations)
+              : _buildMobileNavigationHeader(
+                  theme, name, email, picture, localizations),
+          Expanded(
+            child: _buildDrawerContent(theme, localizations, uid2, themeState),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget? getPlatformAdWidget(BuildContext context) {
+    if (kIsWeb) {
+      return null;
+    }
+    return MyBannerAdWidget(
+      adSize: AdSize(
+        width: MediaQuery.of(context).size.width.toInt(),
+        height: 40,
+      ),
+    );
+  }
+
+  Widget? _buildBottomNavigationBar(
+    PageControllerState pageControllerState,
+    ThemeState themeState,
+    ThemeData theme,
+    Color disabledColor,
+    PageControllerNotifier pageControllerNotifier,
+  ) {
+    // Only hide bottom navigation bar on desktop browsers
+    // Show it for mobile browsers, tablet browsers, and native apps
+    if (_isDesktopBrowser) return null;
+
+    return Consumer(
+      builder: (context, ref, child) {
+        final notificationState = ref.watch(
+            notificationProvider(FirebaseAuth.instance.currentUser!.uid));
+        final unreadCount = notificationState.notifications
+            .where((n) => n.status == 'unread')
+            .length;
+
+        return CupertinoTabBar(
+          height: 40,
+          backgroundColor: themeState.isDarkMode
+              ? theme.appBarTheme.backgroundColor
+              : theme.scaffoldBackgroundColor,
+          items: [
+            _buildBottomNavItem(
+              icon: Icons.home,
+              isActive: pageControllerState.currentPage == 0,
+              theme: theme,
+              themeState: themeState,
+              disabledColor: disabledColor,
+            ),
+            _buildBottomNavItem(
+              icon: Icons.search,
+              isActive: pageControllerState.currentPage == 1,
+              theme: theme,
+              themeState: themeState,
+              disabledColor: disabledColor,
+            ),
+            _buildBottomNavItem(
+              icon: Icons.add_circle,
+              isActive: pageControllerState.currentPage == 2,
+              theme: theme,
+              themeState: themeState,
+              disabledColor: disabledColor,
+            ),
+            BottomNavigationBarItem(
+              icon: Stack(
+                children: [
+                  Icon(
+                    Icons.notifications,
+                    color: pageControllerState.currentPage == 3
+                        ? (themeState.isDarkMode
+                            ? theme.canvasColor
+                            : theme.primaryColor)
+                        : (themeState.isDarkMode
+                            ? disabledColor
+                            : theme.cardColor),
+                  ),
+                  if (unreadCount > 0)
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: const BoxDecoration(
+                          color: Colors.red,
+                          shape: BoxShape.circle,
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 10,
+                          minHeight: 10,
+                        ),
+                        child: Text(
+                          unreadCount > 9 ? '9+' : '$unreadCount',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 8,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              label: '',
+            ),
+            _buildBottomNavItem(
+              icon: Icons.person,
+              isActive: pageControllerState.currentPage == 4,
+              theme: theme,
+              themeState: themeState,
+              disabledColor: disabledColor,
+            ),
+          ],
+          onTap: (index) {
+            pageControllerNotifier.setPage(index);
+          },
+        );
+      },
+    );
+  }
+
+  BottomNavigationBarItem _buildBottomNavItem({
+    required IconData icon,
+    required bool isActive,
+    required ThemeData theme,
+    required ThemeState themeState,
+    required Color disabledColor,
+  }) {
+    return BottomNavigationBarItem(
+      icon: Icon(
+        icon,
+        color: isActive
+            ? (themeState.isDarkMode ? theme.canvasColor : theme.primaryColor)
+            : (themeState.isDarkMode ? disabledColor : theme.cardColor),
+      ),
+      label: '',
+    );
+  }
+}

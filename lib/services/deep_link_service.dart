@@ -1,0 +1,262 @@
+import 'package:app_links/app_links.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../models/post.dart';
+import '../pages/post_page.dart';
+import '../pages/profile.dart';
+
+class FirebaseHostingLinkService {
+  static const String hostingDomain = 'mobile-back-in-249.web.app';
+  static const String appStoreId = '123456789';
+  static const String playStoreId = 'com.t2h2soft.back_in_249';
+  static final AppLinks _appLinks = AppLinks();
+
+  // Generate Firebase Hosting link for posts
+  static String generatePostLink(String postId) {
+    return 'https://$hostingDomain/post?id=$postId';
+  }
+
+  // Generate profile sharing link
+  static String generateProfileLink(String userId) {
+    return 'https://$hostingDomain/profile?id=$userId';
+  }
+
+  // Generate platform-specific deep link
+  static String generateDeepLink(String postId) {
+    return 'yourapp://post/$postId';
+  }
+
+  // Share post with Firebase Hosting link
+  static Future<void> sharePost(PostModel post, BuildContext context) async {
+    try {
+      // Check if post can be shared (not from private users unless followed)
+      final canShare = await _canSharePost(post);
+      if (!canShare && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Cannot share this post'),
+          ),
+        );
+        return;
+      }
+
+      final String hostingLink = generatePostLink(post.id);
+      final XFile postImage = XFile(post.image[0]);
+      final String shareText = 'Check out this post!\n'
+          'By: ${post.name}\n\n'
+          '$hostingLink\n\n'
+          'Download our app:\n'
+          'Android: https://play.google.com/store/apps/details?id=$playStoreId\n';
+
+      await SharePlus.instance.share(ShareParams(
+        text: shareText,
+        subject: 'Amazing post from our app!',
+        previewThumbnail: postImage
+      ));
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error sharing post: $error'),
+          ),
+        );
+      }
+    }
+  }
+
+  // Share user profile
+  static Future<void> shareProfile(
+      String userId, String userName, BuildContext context) async {
+    try {
+      final String profileLink = generateProfileLink(userId);
+      final String shareText = 'Check out $userName\'s profile!\n'
+          '$profileLink\n\n'
+          'Download our app:\n'
+          'Android: https://play.google.com/store/apps/details?id=$playStoreId\n';
+
+      await SharePlus.instance.share(
+        ShareParams(text: shareText, subject: 'Check out this profile!'),
+      );
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error sharing profile: $error'),
+          ),
+        );
+      }
+    }
+  }
+
+  static Future<bool> _canSharePost(PostModel post) async {
+    try {
+      final firestore = FirebaseFirestore.instance;
+      final auth = FirebaseAuth.instance;
+
+      final userDoc =
+          await firestore.collection('users').doc(post.userId).get();
+      final isPrivateUser = userDoc.data()?['isPrivate'] ?? false;
+
+      if (!isPrivateUser) return true;
+
+      // If private user, check if current user follows them
+      final currentUser = auth.currentUser;
+      if (currentUser == null) return false;
+
+      final currentUserDoc =
+          await firestore.collection('users').doc(currentUser.uid).get();
+      final following =
+          List<String>.from(currentUserDoc.data()?['following'] ?? []);
+
+      return following.contains(post.userId);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Handle incoming links from Firebase Hosting using app_links
+  static Future<void> handleIncomingLinks(BuildContext context) async {
+    try {
+      // Handle initial link when app is opened from a link
+      final Uri? initialUri = await _appLinks.getInitialLink();
+      if (initialUri != null && context.mounted) {
+        _processFirebaseHostingLink(initialUri, context);
+      }
+      // Listen for incoming links while app is running
+      _appLinks.uriLinkStream.listen((Uri uri) {
+        if (!context.mounted) return;
+        _processFirebaseHostingLink(uri, context);
+      });
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  static void _processFirebaseHostingLink(Uri uri, BuildContext context) {
+    // Handle Firebase Hosting links (web links)
+    if (uri.host ==
+        hostingDomain
+            .replaceFirst('https://', '')
+            .replaceFirst('http://', '')) {
+      if (uri.path == '/post' && uri.queryParameters.containsKey('id')) {
+        final String postId = uri.queryParameters['id']!;
+        _navigateToPost(context, postId);
+      } else if (uri.path == '/profile' &&
+          uri.queryParameters.containsKey('id')) {
+        final String userId = uri.queryParameters['id']!;
+        _navigateToProfile(context, userId);
+      }
+    }
+    // Handle custom scheme links (app deep links)
+    else if (uri.scheme == 'yourapp') {
+      if (uri.pathSegments.isNotEmpty && uri.pathSegments.first == 'post') {
+        if (uri.pathSegments.length > 1) {
+          final String postId = uri.pathSegments[1];
+          _navigateToPost(context, postId);
+        }
+      } else if (uri.pathSegments.isNotEmpty &&
+          uri.pathSegments.first == 'profile') {
+        if (uri.pathSegments.length > 1) {
+          final String userId = uri.pathSegments[1];
+          _navigateToProfile(context, userId);
+        }
+      }
+    }
+    // Handle Universal Links (iOS) and App Links (Android)
+    else if (uri.host == 'yourdomain.com' ||
+        uri.host == 'mobile-back-in-249.web.app') {
+      if (uri.path == '/post' && uri.queryParameters.containsKey('id')) {
+        final String postId = uri.queryParameters['id']!;
+        _navigateToPost(context, postId);
+      } else if (uri.path == '/profile' &&
+          uri.queryParameters.containsKey('id')) {
+        final String userId = uri.queryParameters['id']!;
+        _navigateToProfile(context, userId);
+      }
+    }
+  }
+
+  static Future<void> _navigateToPost(
+      BuildContext context, String postId) async {
+    try {
+      // Fetch the post from Firestore
+      final post = await _fetchPostById(postId);
+
+      if (post != null && context.mounted) {
+        // Use a delay to ensure context is available
+        Future.delayed(Duration.zero, () {
+          if (!context.mounted) return;
+
+          // Clear navigation stack and navigate to post
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (context) => PostPage(post: post),
+            ),
+            (route) => route.isFirst,
+          );
+        });
+      } else if (context.mounted) {
+        // Show error if post not found
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Post not found')),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Error loading post')),
+        );
+      }
+    }
+  }
+
+  static Future<void> _navigateToProfile(
+      BuildContext context, String userId) async {
+    // Implement navigation to user profile
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Navigate to profile: $userId')),
+      );
+      // You would typically navigate to a ProfilePage here
+      Navigator.push(context, MaterialPageRoute(builder: (context) => ProfilePage(userId: userId)));
+    }
+  }
+
+  // Launch Firebase Hosting link
+  static Future<void> launchHostingLink(String postId) async {
+    final String url = generatePostLink(postId);
+    final Uri uri = Uri.parse(url);
+
+    try {
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(
+          uri,
+          mode: LaunchMode.inAppWebView, // Opens in app web view
+        );
+      }
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  static Future<PostModel?> _fetchPostById(String postId) async {
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection('posts')
+          .doc(postId)
+          .get();
+
+      if (doc.exists) {
+        final post = doc.data() as Map<String, dynamic>;
+        return PostModel.fromMap(post);
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+}
