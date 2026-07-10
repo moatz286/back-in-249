@@ -78,6 +78,9 @@ jobs:
           storeFile=app/release.jks
           EOF
 
+      - name: Accept Android SDK licenses
+        run: yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses || true
+
       - name: Install dependencies
         run: flutter pub get
 

@@ -16,7 +16,6 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace "back_in_249"
     compileSdk 36
-    ndkVersion "28.0.12674087"
 
     compileOptions {
         coreLibraryDesugaringEnabled true
