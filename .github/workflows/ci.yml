@@ -30,9 +30,9 @@ jobs:
       - name: Run tests
         run: flutter test
 
-  # ── Job 2: build debug APK (pushes to master only) ────────────────────────
-  build-android:
-    name: Build Android APK
+  # ── Job 2: build signed AAB + publish to Play Store (master only) ─────────
+  publish:
+    name: Publish to Play Store
     runs-on: ubuntu-latest
     needs: analyze-and-test
     if: github.ref == 'refs/heads/master'
@@ -52,20 +52,51 @@ jobs:
           channel: stable
           cache: true
 
-      # Value: full contents of android/app/google-services.json
-      # Add at: GitHub repo → Settings → Secrets → GOOGLE_SERVICES_JSON
+      # ── Inject Firebase config ──────────────────────────────────────────────
+      # Secret: GOOGLE_SERVICES_JSON → full contents of android/app/google-services.json
       - name: Inject google-services.json
         run: echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > android/app/google-services.json
+
+      # ── Inject signing keystore ─────────────────────────────────────────────
+      # Secret: KEYSTORE_BASE64 → base64-encoded back_in_249.jks
+      # Run locally: base64 -w0 android/app/back_in_249.jks | xclip -sel clip
+      - name: Decode keystore
+        run: |
+          echo '${{ secrets.KEYSTORE_BASE64 }}' | base64 -d > android/app/release.jks
+
+      # ── Create key.properties ───────────────────────────────────────────────
+      # Secrets needed:
+      #   STORE_PASSWORD  → keystore password
+      #   KEY_ALIAS       → key alias inside the keystore
+      #   KEY_PASSWORD    → key password
+      - name: Create key.properties
+        run: |
+          cat > android/key.properties <<EOF
+          storePassword=${{ secrets.STORE_PASSWORD }}
+          keyPassword=${{ secrets.KEY_PASSWORD }}
+          keyAlias=${{ secrets.KEY_ALIAS }}
+          storeFile=app/release.jks
+          EOF
 
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build debug APK
-        run: flutter build apk --debug
+      - name: Build release AAB
+        run: flutter build appbundle --release
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+      # ── Upload to Play Store internal track ─────────────────────────────────
+      # Secret: PLAY_SERVICE_ACCOUNT_JSON → service account JSON from Google Cloud
+      # How to get it:
+      #   1. Google Cloud Console → IAM → Service Accounts → Create
+      #   2. Grant it "Service Account User" role
+      #   3. In Play Console → Setup → API access → link the service account
+      #      and grant "Release apps to testing tracks" permission
+      #   4. Create a JSON key and paste the full contents as this secret
+      - name: Upload to Play Store (internal testing)
+        uses: r0adkll/upload-google-play@v1
         with:
-          name: debug-apk-${{ github.sha }}
-          path: build/app/outputs/flutter-apk/app-debug.apk
-          retention-days: 14
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.t2h2soft.back_in_249
+          releaseFiles: build/app/outputs/bundle/release/*.aab
+          track: internal
+          status: completed
