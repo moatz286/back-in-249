@@ -74,6 +74,17 @@ class TermsOfServicePage extends ConsumerWidget {
                 theme,
                 themeState
               ),
+              _buildSectionTitle("Child Safety", context, theme, themeState),
+              _buildList(
+                [
+                  "Back in 249 has zero tolerance for Child Sexual Abuse and Exploitation (CSAE). Uploading, sharing or requesting any content that sexualises, exploits or endangers minors is strictly prohibited.",
+                  "Such content is removed, the account is permanently banned, and confirmed child sexual abuse material is reported to NCMEC and/or the relevant authorities.",
+                  "Report it with the Report option on any post, or email back.in.249@gmail.com. Full standards: https://mobile-back-in-249.web.app/child-safety.html"
+                ],
+                context,
+                theme,
+                themeState
+              ),
               _buildSectionTitle("4. Privacy Policy", context, theme, themeState),
               _buildList(
                 [
