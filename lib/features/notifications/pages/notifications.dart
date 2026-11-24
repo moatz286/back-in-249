@@ -1,12 +1,14 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import '../l10n/app_localizations.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import '../providers/notification_provider.dart';
-import '../providers/theme_provider.dart';
-import '../widgets/shimmer_box.dart';
-
+import 'package:back_in_249/features/notifications/providers/notification_provider.dart';
+import 'package:back_in_249/core/theme/theme_provider.dart';
+import 'package:back_in_249/core/widgets/shimmer_box.dart';
+import 'package:back_in_249/core/widgets/empty_state.dart';
+import 'package:back_in_249/core/widgets/error_state.dart';
+import 'package:back_in_249/core/widgets/user_avatar.dart';
+import 'package:back_in_249/features/notifications/services/notifications_channels.dart';
 
 class NotificationsPage extends ConsumerWidget {
   final String receiverId;
@@ -18,6 +20,46 @@ class NotificationsPage extends ConsumerWidget {
           ? ''
           : word[0].toUpperCase() + word.substring(1).toLowerCase();
     }).join(' ');
+  }
+
+  // Icon badge shown over the avatar's corner, distinguishing notification
+  // types at a glance the way the rest of the app already does for post
+  // reaction badges.
+  IconData _typeIcon(String type) {
+    switch (type) {
+      case 'follow_request':
+        return Icons.person_add_rounded;
+      case 'follow_acceptance':
+        return Icons.check_circle_rounded;
+      case 'new_follower':
+        return Icons.person_rounded;
+      default:
+        return Icons.favorite_rounded;
+    }
+  }
+
+  Color _typeColor(String type, ThemeData theme) {
+    switch (type) {
+      case 'follow_request':
+      case 'follow_acceptance':
+      case 'new_follower':
+        return theme.primaryColor;
+      default:
+        return Colors.redAccent;
+    }
+  }
+
+  // "2m", "3h", "5d" for anything recent, falling back to a date once it's
+  // more than a week old -- matches the glanceable style of the reaction
+  // count badges on post tiles elsewhere in the app, rather than the full
+  // "MMM d, y - h:mm a" timestamp this previously always showed.
+  String _relativeTime(DateTime timestamp) {
+    final diff = DateTime.now().difference(timestamp);
+    if (diff.inMinutes < 1) return 'now';
+    if (diff.inHours < 1) return '${diff.inMinutes}m';
+    if (diff.inDays < 1) return '${diff.inHours}h';
+    if (diff.inDays < 7) return '${diff.inDays}d';
+    return DateFormat('MMM d, y').format(timestamp);
   }
 
   @override
@@ -36,184 +78,200 @@ class NotificationsPage extends ConsumerWidget {
     }
 
     if (notificationState.errorMessage.isNotEmpty) {
-      return Center(
-        child: Text(
-          notificationState.errorMessage,
-          style: TextStyle(
-            color: themeState.isDarkMode ? Colors.white : Colors.black,
-          ),
-        ),
+      return ErrorStateWidget(
+        message: notificationState.errorMessage,
+        onRetry: () => ref
+            .read(notificationProvider(receiverId).notifier)
+            .fetchNotifications(receiverId),
       );
     }
 
     if (notificationState.notifications.isEmpty) {
-      return Center(
-        child: Text(
-          localizations!.no_notifications,
-          style: TextStyle(
-            color: themeState.isDarkMode ? Colors.white : Colors.black,
-          ),
-        ),
+      return EmptyStateWidget(
+        icon: Icons.notifications_none,
+        title: localizations!.no_notifications,
       );
     }
 
-    return ListView.builder(
-      itemCount: notificationState.notifications.length,
-      itemBuilder: (context, index) {
-        final notification = notificationState.notifications[index];
-        final formattedName = capitalizeName(notification.creatorName ?? '');
-        final avi = notification.creatorProfilePic ?? 'https://firebasestorage.googleapis.com/v0/b/back-in-249.appspot.com/o/user-placeholder.png?alt=media&token=48619f3b-a335-4866-a156-7a0edcf6d8bc';
+    final hasUnread = notificationState.notifications.any((n) => !n.isRead);
 
-        String notificationText = '';
-        switch (notification.type) {
-          case 'follow_acceptance':
-            notificationText = "$formattedName ${localizations!.accept}";
-            break;
-          case 'new_follower':
-            notificationText = "$formattedName ${localizations!.followedYou}";
-            break;
-          case 'follow_request':
-            notificationText = "$formattedName ${localizations!.requested}";
-            break;
-          default:
-            notificationText = "$formattedName ${localizations!.reactToYourPost}";
-        }
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                onPressed: hasUnread
+                    ? () => ref
+                        .read(notificationProvider(receiverId).notifier)
+                        .markAllAsRead(receiverId)
+                    : null,
+                child: Text(localizations!.markAllAsRead),
+              ),
+              TextButton(
+                onPressed: () => _confirmClearAll(context, ref, localizations),
+                child: Text(
+                  localizations.clearAll,
+                  style: const TextStyle(color: Colors.redAccent),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () => ref
+                .read(notificationProvider(receiverId).notifier)
+                .fetchNotifications(receiverId),
+            child: ListView.separated(
+              itemCount: notificationState.notifications.length,
+              separatorBuilder: (_, __) => Divider(
+                height: 1,
+                indent: 72,
+                color: themeState.isDarkMode ? Colors.white12 : Colors.black12,
+              ),
+              itemBuilder: (context, index) {
+                final notification = notificationState.notifications[index];
+                final formattedName =
+                    capitalizeName(notification.creatorName ?? '');
+                final typeColor = _typeColor(notification.type, theme);
 
-        return ListTile(
-          leading: CircleAvatar(
-            backgroundImage: avi.isNotEmpty
-                ? CachedNetworkImageProvider(avi)
-                : null,
-            child: avi.isEmpty
-                ? Text(
-                    formattedName.isNotEmpty
-                        ? formattedName[0].toUpperCase()
-                        : '',
+                String notificationText = '';
+                switch (notification.type) {
+                  case 'follow_acceptance':
+                    notificationText =
+                        "$formattedName ${localizations.accept}";
+                    break;
+                  case 'new_follower':
+                    notificationText =
+                        "$formattedName ${localizations.followedYou}";
+                    break;
+                  case 'follow_request':
+                    notificationText =
+                        "$formattedName ${localizations.requested}";
+                    break;
+                  default:
+                    notificationText =
+                        "$formattedName ${localizations.reactToYourPost}";
+                }
+
+                return ListTile(
+                  tileColor: notification.isRead
+                      ? null
+                      : theme.primaryColor.withValues(alpha: 0.06),
+                  onTap: () {
+                    if (!notification.isRead) {
+                      ref
+                          .read(notificationProvider(receiverId).notifier)
+                          .markAsRead(notification.id);
+                    }
+                    NotificationsServices.navigateForNotification(
+                      type: notification.type,
+                      creatorId: notification.creatorId,
+                      receiverId: notification.receiverId,
+                      postId: notification.postId,
+                    );
+                  },
+                  leading: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      UserAvatar(
+                        profilePicUrl: notification.creatorProfilePic,
+                        name: formattedName,
+                        radius: 24,
+                      ),
+                      Positioned(
+                        bottom: -2,
+                        right: -2,
+                        child: Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            color: typeColor,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: theme.scaffoldBackgroundColor,
+                              width: 2,
+                            ),
+                          ),
+                          child: Icon(
+                            _typeIcon(notification.type),
+                            size: 10,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  title: Text(
+                    notificationText,
                     style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w600,
                       color: themeState.isDarkMode
                           ? Colors.white
-                          : Colors.black,
+                          : theme.primaryColor,
+                      fontWeight: notification.isRead
+                          ? FontWeight.normal
+                          : FontWeight.bold,
                     ),
-                  )
-                : null,
-          ),
-          title: Text(
-            notificationText,
-            style: TextStyle(
-              color: themeState.isDarkMode
-                  ? Colors.white
-                  : theme.primaryColor,
+                  ),
+                  subtitle: Text(
+                    _relativeTime(notification.timestamp),
+                    style: TextStyle(
+                      color: themeState.isDarkMode
+                          ? Colors.white54
+                          : Colors.black54,
+                    ),
+                  ),
+                  trailing: notification.isRead
+                      ? null
+                      : Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: theme.primaryColor,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                );
+              },
             ),
           ),
-          subtitle: Text(
-            DateFormat('MMM d, y - h:mm a').format(notification.timestamp),
-            style: TextStyle(
-              color: themeState.isDarkMode
-                  ? Colors.white54
-                  : Colors.black54,
-            ),
-          ),
-        );
-      },
+        ),
+      ],
     );
   }
+
+  Future<void> _confirmClearAll(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations localizations,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(localizations.clearAllNotificationsTitle),
+        content: Text(localizations.clearAllNotificationsMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(localizations.label_cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(
+              localizations.clearAll,
+              style: const TextStyle(color: Colors.redAccent),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await ref
+          .read(notificationProvider(receiverId).notifier)
+          .clearAll(receiverId);
+    }
+  }
 }
-// class NotificationsPage extends ConsumerWidget {
-//   final String receiverId;
-
-//   const NotificationsPage({required this.receiverId, super.key});
-
-//   String capitalizeName(String name) {
-//     return name.split(' ').map((word) {
-//       return word.isEmpty
-//           ? ''
-//           : word[0].toUpperCase() + word.substring(1).toLowerCase();
-//     }).join(' ');
-//   }
-
-//   @override
-//   Widget build(BuildContext context, WidgetRef ref) {
-//     final localizations = AppLocalizations.of(context);
-//     final notificationState = ref.watch(notificationProvider(receiverId));
-//     final themeState = ref.watch(themeProvider);
-//     final theme = Theme.of(context);
-//     return Scaffold(
-//       backgroundColor: themeState.isDarkMode
-//           ? theme.appBarTheme.backgroundColor
-//           : Colors.white,
-//       appBar: AppBar(title: Text(localizations!.notifications)),
-//       body: notificationState.notifications.isEmpty
-//     ? Center(
-//         child: Text(
-//           'No notifications found',
-//           style: TextStyle(
-//             color: themeState.isDarkMode ? Colors.white : Colors.black,
-//           ),
-//         ),
-//       )
-//     : ListView.builder(
-//         itemCount: notificationState.notifications.length,
-//         itemBuilder: (context, index) {
-//           final notification = notificationState.notifications[index];
-//           final userDetails = notificationState.notifications[index];
-//           final formattedName = capitalizeName(userDetails.creatorName ?? '');
-//           final avi = userDetails.creatorProfilePic ?? 'https://firebasestorage.googleapis.com/v0/b/back-in-249.appspot.com/o/user-placeholder.png?alt=media&token=48619f3b-a335-4866-a156-7a0edcf6d8bc';
-
-
-//           String notificationText = '';
-//           switch (notification.type) {
-//             case 'follow_accepted':
-//               notificationText = "$formattedName ${localizations.accept}";
-//               break;
-//             case 'follow':
-//               notificationText = "$formattedName ${localizations.followedYou}";
-//               break;
-//             case 'follow_request':
-//               notificationText = "$formattedName ${localizations.requested}";
-//               break;
-//             default:
-//               notificationText =
-//                   "$formattedName ${localizations.reactToYourPost}";
-//           }
-
-//           return ListTile(
-//             leading: CircleAvatar(
-//                backgroundImage: avi.isNotEmpty
-//                   ? CachedNetworkImageProvider(avi)
-//                   : null,
-//               child: avi.isEmpty
-//                   ? Text(
-//                       formattedName.isNotEmpty
-//                           ? formattedName[0].toUpperCase()
-//                           : '',
-//                       style: TextStyle(
-//                           fontSize: 32,
-//                           fontWeight: FontWeight.w600,
-//                           color: themeState.isDarkMode
-//                               ? Colors.white
-//                               : Colors.black),
-//                     )
-//                   : null,
-//             ),
-//             title: Text(
-//               notificationText,
-//               style: TextStyle(
-//                   color: themeState.isDarkMode
-//                       ? Colors.white
-//                       : theme.primaryColor),
-//             ),
-//             subtitle: Text(
-//               notification.timestamp.toString(),
-//               style: TextStyle(
-//                   color: themeState.isDarkMode
-//                       ? Colors.white
-//                       : theme.primaryColor),
-//             ),
-//           );
-//         },
-//       ),
-//     );
-//   }
-// }

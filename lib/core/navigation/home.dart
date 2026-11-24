@@ -1,31 +1,31 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
-import '../l10n/app_localizations.dart';
-import '../providers/notification_provider.dart';
-import '../providers/notifications_channels.dart';
-import '../providers/user_provider.dart';
-import '../providers/internet_connection_provider.dart';
-import '../providers/pages_provider.dart';
-import '../providers/post_provider.dart';
-import '../providers/theme_provider.dart';
-import '../services/deep_link_service.dart';
-import '../widgets/banner_ad_widget.dart';
-import 'about_app.dart';
-import 'notifications.dart';
-import 'feed.dart';
-import 'add_post.dart';
-import 'privacy_policy.dart';
-import 'profile.dart';
-import 'search_page.dart';
-import 'settings.dart';
-import 'terms_of_service.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
+import 'package:back_in_249/features/notifications/providers/notification_provider.dart';
+import 'package:back_in_249/features/notifications/services/notifications_channels.dart';
+import 'package:back_in_249/features/auth/providers/user_provider.dart';
+import 'package:back_in_249/core/connectivity/internet_connection_provider.dart';
+import 'package:back_in_249/core/navigation/pages_provider.dart';
+import 'package:back_in_249/features/feed/providers/post_provider.dart';
+import 'package:back_in_249/core/theme/theme_provider.dart';
+import 'package:back_in_249/features/feed/services/deep_link_service.dart';
+import 'package:back_in_249/core/widgets/banner_ad_widget.dart';
+import 'package:back_in_249/core/widgets/user_avatar.dart';
+import 'package:back_in_249/features/settings/pages/about_app.dart';
+import 'package:back_in_249/features/notifications/pages/notifications.dart';
+import 'package:back_in_249/features/feed/pages/feed.dart';
+import 'package:back_in_249/features/post_creation/pages/add_post.dart';
+import 'package:back_in_249/features/settings/pages/privacy_policy.dart';
+import 'package:back_in_249/features/profile/pages/profile.dart';
+import 'package:back_in_249/features/search/pages/search_page.dart';
+import 'package:back_in_249/features/settings/pages/settings.dart';
+import 'package:back_in_249/features/settings/pages/terms_of_service.dart';
 
 class Home extends ConsumerStatefulWidget {
   const Home({super.key});
@@ -106,15 +106,10 @@ class _HomeScreenState extends ConsumerState<Home> {
         children: [
           Row(
             children: [
-              CircleAvatar(
+              UserAvatar(
+                profilePicUrl: picture,
+                name: name,
                 radius: 24,
-                backgroundColor: theme.canvasColor,
-                backgroundImage: picture.isNotEmpty
-                    ? CachedNetworkImageProvider(picture) as ImageProvider
-                    : const AssetImage('assets/default_avatar.png'),
-                child: picture.isEmpty
-                    ? Icon(Icons.person, color: theme.cardColor, size: 20)
-                    : null,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -174,13 +169,9 @@ class _HomeScreenState extends ConsumerState<Home> {
         style: theme.textTheme.bodyLarge!
             .copyWith(color: theme.canvasColor, fontWeight: FontWeight.w600),
       ),
-      currentAccountPicture: CircleAvatar(
-        backgroundColor: theme.canvasColor,
-        backgroundImage: picture.isNotEmpty
-            ? CachedNetworkImageProvider(picture) as ImageProvider
-            : const AssetImage('assets/default_avatar.png'),
-        child:
-            picture.isEmpty ? Icon(Icons.person, color: theme.cardColor) : null,
+      currentAccountPicture: UserAvatar(
+        profilePicUrl: picture,
+        name: name,
       ),
       decoration: BoxDecoration(
         color: theme.cardColor,
@@ -216,9 +207,13 @@ class _HomeScreenState extends ConsumerState<Home> {
     final user = userProviderState.userModel;
     final pageControllerState = ref.watch(pageControllerProvider);
     final pageControllerNotifier = ref.read(pageControllerProvider.notifier);
-    final uid2 = FirebaseAuth.instance.currentUser!.uid;
+    final uid2 = user?.id ?? FirebaseAuth.instance.currentUser?.uid;
     final themeState = ref.watch(themeProvider);
     final theme = Theme.of(context);
+
+    if (uid2 == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
 
     final String name = user?.name ?? 'User';
     final String email = user?.email ?? 'email';
@@ -577,15 +572,10 @@ class _HomeScreenState extends ConsumerState<Home> {
                 onTap: () {
                   _scaffoldKey.currentState?.openEndDrawer();
                 },
-                child: CircleAvatar(
+                child: UserAvatar(
+                  profilePicUrl: picture,
+                  name: name,
                   radius: 16,
-                  backgroundColor: theme.canvasColor,
-                  backgroundImage: picture.isNotEmpty
-                      ? CachedNetworkImageProvider(picture) as ImageProvider
-                      : const AssetImage('assets/default_avatar.png'),
-                  child: picture.isEmpty
-                      ? Icon(Icons.person, color: theme.cardColor, size: 16)
-                      : null,
                 ),
               ),
               const SizedBox(width: 16),
@@ -673,11 +663,14 @@ class _HomeScreenState extends ConsumerState<Home> {
 
     return Consumer(
       builder: (context, ref, child) {
-        final notificationState = ref.watch(
-            notificationProvider(FirebaseAuth.instance.currentUser!.uid));
-        final unreadCount = notificationState.notifications
-            .where((n) => n.status == 'unread')
-            .length;
+        final currentUid = FirebaseAuth.instance.currentUser?.uid;
+        final unreadCount = currentUid == null
+            ? 0
+            : ref
+                .watch(notificationProvider(currentUid))
+                .notifications
+                .where((n) => n.status == 'unread')
+                .length;
 
         return CupertinoTabBar(
           height: 40,

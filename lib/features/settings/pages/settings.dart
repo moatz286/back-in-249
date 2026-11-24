@@ -1,23 +1,22 @@
-import 'package:back_in_249/pages/language_selection.dart';
+import 'package:back_in_249/features/settings/pages/language_selection.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../l10n/app_localizations.dart';
-import '../providers/profile_provider.dart';
-import '../providers/theme_provider.dart';
-import '../providers/user_provider.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
+import 'package:back_in_249/features/profile/providers/profile_provider.dart';
+import 'package:back_in_249/core/theme/theme_provider.dart';
+import 'package:back_in_249/features/auth/providers/user_provider.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final profileState =
-        ref.watch(profileProvider(FirebaseAuth.instance.currentUser!.uid));
+    final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
+    final profileState = ref.watch(profileProvider(currentUserId));
 
-    final profileNotifier = ref
-        .read(profileProvider(FirebaseAuth.instance.currentUser!.uid).notifier);
+    final profileNotifier = ref.read(profileProvider(currentUserId).notifier);
     final currentPrivacy = profileState.userDetails?['isPrivate'] ?? false;
     final localizations = AppLocalizations.of(context);
     final themeState = ref.watch(themeProvider);
@@ -78,7 +77,7 @@ class SettingsPage extends ConsumerWidget {
                 if (!context.mounted) return;
                 await ref
                     .read(userProvider.notifier)
-                    .togglePrivacy(FirebaseAuth.instance.currentUser!.uid);
+                    .togglePrivacy(currentUserId);
 
                 // Force refresh the profile data
                 await profileNotifier.refreshProfile();

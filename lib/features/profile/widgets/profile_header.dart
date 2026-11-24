@@ -1,17 +1,17 @@
-import 'package:back_in_249/l10n/app_localizations.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'; // Import Riverpod
 
-import '../../providers/theme_provider.dart';
-import '../../providers/user_provider.dart';
-import 'follow_counts.dart';
-import 'profile_image.dart';
+import 'package:back_in_249/core/theme/theme_provider.dart';
+import 'package:back_in_249/features/profile/providers/user_relations_provider.dart';
+import 'package:back_in_249/features/profile/widgets/follow_counts.dart';
+import 'package:back_in_249/core/widgets/user_avatar.dart';
 
 class ProfileHeader extends ConsumerStatefulWidget {
   final double height;
   final String name;
   final String? currentUserId;
-  final UserNotifier userProvider;
+  final UserRelationsNotifier userRelations;
   final dynamic userDetails;
   final String uid;
   final bool isFollowing;
@@ -21,7 +21,7 @@ class ProfileHeader extends ConsumerStatefulWidget {
     required this.height,
     required this.name,
     required this.currentUserId,
-    required this.userProvider,
+    required this.userRelations,
     required this.userDetails,
     required this.uid,
     required this.isFollowing,
@@ -59,7 +59,7 @@ class _ProfileHeaderState extends ConsumerState<ProfileHeader> {
 
     try {
       // Call toggleFollow with the current user ID, target user ID, and new following state
-      await widget.userProvider.toggleFollow(
+      await widget.userRelations.toggleFollow(
         widget.uid,
       );
 
@@ -104,30 +104,18 @@ class _ProfileHeaderState extends ConsumerState<ProfileHeader> {
               showDialog(
                 context: context,
                 builder: (context) => Center(
-                  child: CircleAvatar(
+                  child: UserAvatar(
+                    profilePicUrl: widget.userDetails['profilePicUrl'],
+                    name: widget.name,
                     radius: 150,
-                    backgroundImage: profileImage(widget.userDetails),
                   ),
                 ),
               );
             },
-            child: CircleAvatar(
+            child: UserAvatar(
+              profilePicUrl: widget.userDetails['profilePicUrl'],
+              name: widget.name,
               radius: 50,
-              backgroundColor: const Color(0xFF31C48D),
-              backgroundImage: profileImage(widget.userDetails),
-              child: profileImage(widget.userDetails) == null
-                  ? Text(
-                      widget.name.isNotEmpty
-                          ? widget.name[0].toUpperCase()
-                          : '',
-                      style: TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.w600,
-                          color: themeState.isDarkMode
-                              ? Colors.white
-                              : Colors.black),
-                    )
-                  : null,
             ),
           ),
           Padding(

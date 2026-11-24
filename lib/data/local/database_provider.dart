@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../helpers/database_helper.dart';
+import 'package:back_in_249/data/local/database_helper.dart';
 
 // Provider for DatabaseHelper singleton
 final databaseHelperProvider = Provider<DatabaseHelper>((ref) {

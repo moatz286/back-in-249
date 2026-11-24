@@ -1,7 +1,8 @@
 import 'package:back_in_249/models/post.dart';
-import 'package:back_in_249/pages/post_page.dart';
+import 'package:back_in_249/features/feed/pages/post_page.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:back_in_249/core/widgets/post_image_fallback.dart';
 
 class UserPostsGrid extends StatelessWidget {
   final List<Map<String, dynamic>> userPosts;
@@ -36,7 +37,7 @@ class UserPostsGrid extends StatelessWidget {
         final hasMultipleImages = images.length > 1;
 
         if (images.isEmpty) {
-          return Container(color: Colors.grey[200]);
+          return const PostImageFallback();
         }
 
         return GestureDetector(
@@ -51,14 +52,10 @@ class UserPostsGrid extends StatelessWidget {
               // Post thumbnail
               CachedNetworkImage(
                 imageUrl: images[0],
-                placeholder: (_, __) => Container(
-                  color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
-                ),
+                placeholder: (_, __) => const PostImageFallback(),
                 fit: BoxFit.cover,
-                errorWidget: (_, __, ___) => Container(
-                  color: Colors.grey[200],
-                  child: const Icon(Icons.broken_image, color: Colors.grey),
-                ),
+                errorWidget: (_, __, ___) =>
+                    const PostImageFallback(isError: true),
               ),
               // Dark scrim for badge readability
               Container(

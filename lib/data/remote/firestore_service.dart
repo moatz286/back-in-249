@@ -2,10 +2,11 @@ import 'dart:math' show min;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../models/post.dart';
+import 'package:back_in_249/models/post.dart';
 
 class FirestoreService {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  FirebaseFirestore? _dbOverride;
+  FirebaseFirestore get _db => _dbOverride ??= FirebaseFirestore.instance;
 
   Future<List<String>> getUserBookmarkedPosts(String userId) async {
     final snapshot = await _db.collection('users').doc(userId).get();

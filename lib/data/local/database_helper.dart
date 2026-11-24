@@ -1,18 +1,21 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import '../models/post.dart';
-import '../models/reaction.dart';
-import '../models/user.dart';
-import '../models/notification.dart';
-import 'hive_config.dart';
+import 'package:back_in_249/models/post.dart';
+import 'package:back_in_249/models/reaction.dart';
+import 'package:back_in_249/models/user.dart';
+import 'package:back_in_249/models/notification.dart';
+import 'package:back_in_249/core/config/hive_config.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper _instance = DatabaseHelper._internal();
   factory DatabaseHelper() => _instance;
   DatabaseHelper._internal();
 
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  FirebaseFirestore? _firestoreOverride;
+  // Lazy so constructing DatabaseHelper() doesn't require a real Firebase
+  // app to exist for callers that only touch the local Hive boxes.
+  FirebaseFirestore get _firestore => _firestoreOverride ??= FirebaseFirestore.instance;
 
   // Box names
   static const String postsBox = 'posts';
@@ -40,7 +43,7 @@ class DatabaseHelper {
         .toList();
 
     if (kDebugMode) {
-      print('Cleaning up ${idsToDelete.length} posts (invalid or 0 images)');
+      debugPrint('Cleaning up ${idsToDelete.length} posts (invalid or 0 images)');
     }
 
     for (final id in idsToDelete) {
@@ -430,57 +433,6 @@ class DatabaseHelper {
 
   // ============ REACTIONS ============
 
-// Get all reactions from local database
-  Future<List<Reaction>> getAllReactions() async {
-    final box = Hive.box<Reaction>(reactionsBox);
-    return box.values.toList();
-  }
-
-  // Get reactions for a specific user
-  Future<List<Reaction>> getUserReactions(String userId) async {
-    final box = Hive.box<Reaction>(reactionsBox);
-    return box.values.where((reaction) => reaction.userId == userId).toList();
-  }
-
-  // Get a specific reaction
-  Future<Reaction?> getReaction(String postId, String userId) async {
-    final box = Hive.box<Reaction>(reactionsBox);
-    return box.get('${postId}_$userId');
-  }
-
-  // Check if user has reacted to a post
-  Future<bool> hasUserReacted(String postId, String userId) async {
-    final box = Hive.box<Reaction>(reactionsBox);
-    return box.containsKey('${postId}_$userId');
-  }
-
-  // Get count of reactions for a post
-  Future<int> getReactionCount(String postId) async {
-    final box = Hive.box<Reaction>(reactionsBox);
-    return box.values.where((reaction) => reaction.postId == postId).length;
-  }
-
-  // Get count of specific emoji for a post
-  Future<int> getEmojiCount(String postId, String emoji) async {
-    final box = Hive.box<Reaction>(reactionsBox);
-    return box.values
-        .where(
-            (reaction) => reaction.postId == postId && reaction.emoji == emoji)
-        .length;
-  }
-
-  Future<void> cacheReactions(List<Reaction> reactions) async {
-    final box = Hive.box<Reaction>(reactionsBox);
-    for (final reaction in reactions) {
-      await box.put('${reaction.postId}_${reaction.userId}', reaction);
-    }
-  }
-
-  Future<List<Reaction>> getCachedReactions(String postId) async {
-    final box = Hive.box<Reaction>(reactionsBox);
-    return box.values.where((r) => r.postId == postId).toList();
-  }
-
   Future<void> addReaction(String postId, String userId, String emoji) async {
     final box = Hive.box<Reaction>(reactionsBox);
     final reaction = Reaction(
@@ -493,111 +445,77 @@ class DatabaseHelper {
     await box.put(reaction.id, reaction);
   }
 
-  Future<void> removeReaction(String postId, String userId) async {
-    final box = Hive.box<Reaction>(reactionsBox);
-    await box.delete('${postId}_$userId');
-  }
-
-  Future<Map<String, List<String>>> getReactions(String postId) async {
-    final box = Hive.box<Reaction>(reactionsBox);
-    final reactions = <String, List<String>>{};
-
-    for (final reaction in box.values.where((r) => r.postId == postId)) {
-      reactions.putIfAbsent(reaction.emoji, () => []).add(reaction.userId);
-    }
-
-    return reactions;
-  }
-
-  // Get reactions as counts instead of user lists (more efficient for UI)
-  Future<Map<String, int>> getReactionCounts(String postId) async {
-    final box = Hive.box<Reaction>(reactionsBox);
-    final counts = <String, int>{};
-
-    for (final reaction in box.values.where((r) => r.postId == postId)) {
-      counts[reaction.emoji] = (counts[reaction.emoji] ?? 0) + 1;
-    }
-
-    return counts;
-  }
-
-  // Clear all reactions for a post
-  Future<void> clearPostReactions(String postId) async {
-    final box = Hive.box<Reaction>(reactionsBox);
-    final keysToRemove = <String>[];
-
-    for (final key in box.keys) {
-      final reaction = box.get(key);
-      if (reaction != null && reaction.postId == postId) {
-        keysToRemove.add(key);
-      }
-    }
-
-    for (final key in keysToRemove) {
-      await box.delete(key);
-    }
-  }
-
-  // Clear all reactions for a user
-  Future<void> clearUserReactions(String userId) async {
-    final box = Hive.box<Reaction>(reactionsBox);
-    final keysToRemove = <String>[];
-
-    for (final key in box.keys) {
-      final reaction = box.get(key);
-      if (reaction != null && reaction.userId == userId) {
-        keysToRemove.add(key);
-      }
-    }
-
-    for (final key in keysToRemove) {
-      await box.delete(key);
-    }
-  }
-
-  // Sync local reactions to Firestore
+  // Sync local (offline-staged) reactions to Firestore. Each post's `emojis`
+  // map is read fresh and updated per user within a transaction -- the same
+  // one-user-one-emoji semantics as the online reaction path -- rather than
+  // replaced wholesale, so this can't drop other users' reactions that were
+  // added to the post after this device went offline.
   Future<void> syncReactionsToFirestore() async {
     final box = Hive.box<Reaction>(reactionsBox);
-    final batch = _firestore.batch();
     final reactions = box.values.toList();
+    if (reactions.isEmpty) return;
 
-    // Group reactions by post ID for batch processing
     final reactionsByPost = <String, List<Reaction>>{};
     for (final reaction in reactions) {
       reactionsByPost.putIfAbsent(reaction.postId, () => []).add(reaction);
     }
 
-    // Process each post's reactions
-    for (final postId in reactionsByPost.keys) {
+    for (final entry in reactionsByPost.entries) {
+      final postId = entry.key;
       final postRef = _firestore.collection('posts').doc(postId);
-      final postReactions = reactionsByPost[postId]!;
+      final postReactions = entry.value;
 
-      // Create a map of emoji to user IDs
-      final emojiMap = <String, List<String>>{};
-      for (final reaction in postReactions) {
-        emojiMap.putIfAbsent(reaction.emoji, () => []).add(reaction.userId);
+      try {
+        await _firestore.runTransaction((transaction) async {
+          final snapshot = await transaction.get(postRef);
+          if (!snapshot.exists) return;
+
+          final data = snapshot.data() as Map<String, dynamic>;
+          final emojis = Map<String, dynamic>.from(data['emojis'] ?? {});
+          int totalReactions = data['totalReactions'] ?? 0;
+
+          for (final reaction in postReactions) {
+            // A user can only have one reaction on a post -- remove them
+            // from whatever emoji they're currently on before re-adding.
+            for (final key in emojis.keys.toList()) {
+              final emojiData = Map<String, dynamic>.from(emojis[key] ?? {});
+              final userIds = List<String>.from(emojiData['userIds'] ?? []);
+              if (userIds.remove(reaction.userId)) {
+                totalReactions--;
+                if (userIds.isEmpty) {
+                  emojis.remove(key);
+                } else {
+                  emojiData['userIds'] = userIds;
+                  emojis[key] = emojiData;
+                }
+              }
+            }
+
+            final newEmojiData = Map<String, dynamic>.from(
+                emojis[reaction.emoji] ?? {'userIds': []});
+            final newUserIds = List<String>.from(newEmojiData['userIds'] ?? []);
+            if (!newUserIds.contains(reaction.userId)) {
+              newUserIds.add(reaction.userId);
+              newEmojiData['userIds'] = newUserIds;
+              emojis[reaction.emoji] = newEmojiData;
+              totalReactions++;
+            }
+          }
+
+          transaction.update(postRef, {
+            'emojis': emojis,
+            'totalReactions': totalReactions,
+          });
+        });
+
+        // Only clear this post's staged reactions once they've actually
+        // synced -- a failure here leaves them for the next sync attempt.
+        for (final reaction in postReactions) {
+          await box.delete(reaction.id);
+        }
+      } catch (e) {
+        debugPrint('Error syncing reactions for post $postId to Firestore: $e');
       }
-
-      // Update Firestore
-      batch.set(
-          postRef,
-          {
-            'emojis': emojiMap,
-            'totalReactions': postReactions.length,
-          },
-          SetOptions(merge: true));
-    }
-
-    try {
-      await batch.commit();
-
-      // Clear synced reactions
-      for (final reaction in reactions) {
-        await box.delete(reaction.id);
-      }
-    } catch (e) {
-      debugPrint('Error syncing reactions to Firestore: $e');
-      rethrow;
     }
   }
   

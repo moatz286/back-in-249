@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
+import 'package:back_in_249/data/repositories/user_repository.dart';
+
 class ProfileState {
   final Map<String, dynamic>? userDetails;
   final List<Map<String, dynamic>> userPosts;
@@ -59,8 +61,14 @@ class ProfileState {
 }
 
 class ProfileNotifier extends StateNotifier<ProfileState> {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  FirebaseFirestore? _firestoreOverride;
+  FirebaseAuth? _authOverride;
+  FirebaseFirestore get _firestore =>
+      _firestoreOverride ??= FirebaseFirestore.instance;
+  FirebaseAuth get _auth => _authOverride ??= FirebaseAuth.instance;
+  UserRepository? _userRepoOverride;
+  UserRepository get _userRepo =>
+      _userRepoOverride ??= UserRepository(firestore: _firestoreOverride);
   final String userId;
 
   StreamSubscription? _userSubscription;
@@ -72,8 +80,12 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
 
   bool _isDisposed = false;
 
-  ProfileNotifier(this.userId)
-      : super(ProfileState(
+  ProfileNotifier(this.userId,
+      {FirebaseFirestore? firestore, FirebaseAuth? auth, UserRepository? userRepository})
+      : _firestoreOverride = firestore,
+        _authOverride = auth,
+        _userRepoOverride = userRepository,
+        super(ProfileState(
           userPosts: [],
           followRequests: [],
           blockedUsers: [],
@@ -345,23 +357,14 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
     }
 
     try {
-      final currentUserBlockedDoc = await _firestore
-          .collection('users')
-          .doc(currentUserId)
-          .collection('blocked_users')
-          .doc(userId)
-          .get();
-
-      final profileUserBlockedDoc = await _firestore
-          .collection('users')
-          .doc(userId)
-          .collection('blocked_users')
-          .doc(currentUserId)
-          .get();
+      final isBlockedByCurrentUser =
+          await _userRepo.isBlockedBy(currentUserId, userId);
+      final isBlockedByProfileUser =
+          await _userRepo.isBlockedBy(userId, currentUserId);
 
       return {
-        'isBlockedByCurrentUser': currentUserBlockedDoc.exists,
-        'isBlockedByProfileUser': profileUserBlockedDoc.exists,
+        'isBlockedByCurrentUser': isBlockedByCurrentUser,
+        'isBlockedByProfileUser': isBlockedByProfileUser,
       };
     } catch (error) {
       if (error.toString().contains('PERMISSION_DENIED')) {
@@ -379,6 +382,25 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
 
   bool canInteract() {
     return !state.isBlockedByCurrentUser && !state.isBlockedByProfileUser;
+  }
+
+  /// Optimistically flips the button to "Requested" right after a follow
+  /// request is sent. The `follow_requests` stream above lives under
+  /// `users/{profileUserId}/follow_requests`, which only the profile owner
+  /// can read -- the requester's own listener gets PERMISSION_DENIED and
+  /// silently resets to an empty list (see the handleError above), so
+  /// without this the button never updates on the requester's device even
+  /// though the request was created successfully.
+  void markRequestSent() {
+    if (_isDisposed) return;
+    state = state.copyWith(hasSentRequest: true);
+  }
+
+  /// Reverts the optimistic "Requested" flag when the requester cancels
+  /// their own pending request.
+  void clearSentRequest() {
+    if (_isDisposed) return;
+    state = state.copyWith(hasSentRequest: false);
   }
 
   Future<void> sendFollowRequest(

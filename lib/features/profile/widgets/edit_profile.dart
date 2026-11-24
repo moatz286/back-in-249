@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:back_in_249/l10n/app_localizations.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:path_provider/path_provider.dart';
@@ -9,7 +9,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../providers/theme_provider.dart';
+import 'package:back_in_249/core/theme/theme_provider.dart';
 
 class EditProfilePage extends ConsumerStatefulWidget {
   const EditProfilePage({super.key});
@@ -21,9 +21,13 @@ class EditProfilePage extends ConsumerStatefulWidget {
 class EditProfilePageState extends ConsumerState<EditProfilePage> {
   XFile? _imageFile;
   final ImagePicker _picker = ImagePicker();
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final FirebaseStorage _storage = FirebaseStorage.instance;
+  FirebaseAuth? _authOverride;
+  FirebaseFirestore? _firestoreOverride;
+  FirebaseStorage? _storageOverride;
+  FirebaseAuth get _auth => _authOverride ??= FirebaseAuth.instance;
+  FirebaseFirestore get _firestore =>
+      _firestoreOverride ??= FirebaseFirestore.instance;
+  FirebaseStorage get _storage => _storageOverride ??= FirebaseStorage.instance;
 
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _bioController = TextEditingController();
@@ -297,6 +301,7 @@ class EditProfilePageState extends ConsumerState<EditProfilePage> {
     try {
       Map<String, dynamic> updateData = {
         'name': name,
+        'nameLower': name.toLowerCase(),
         'bio': bio,
         'handler': handler.toLowerCase(),
         if (profilePicUrl.isNotEmpty) 'profilePicUrl': profilePicUrl,

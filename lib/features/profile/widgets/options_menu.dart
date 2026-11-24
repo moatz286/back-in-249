@@ -1,12 +1,12 @@
-import 'package:back_in_249/l10n/app_localizations.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../providers/pages_provider.dart';
-import '../../providers/profile_provider.dart';
-import '../../providers/theme_provider.dart';
-import '../../providers/user_provider.dart';
-import 'edit_profile.dart';
+import 'package:back_in_249/core/navigation/pages_provider.dart';
+import 'package:back_in_249/features/profile/providers/profile_provider.dart';
+import 'package:back_in_249/core/theme/theme_provider.dart';
+import 'package:back_in_249/features/auth/providers/user_provider.dart';
+import 'package:back_in_249/features/profile/widgets/edit_profile.dart';
 
 void showOptionsMenu(BuildContext context, WidgetRef ref, String uid) {
   final localizations = AppLocalizations.of(context);

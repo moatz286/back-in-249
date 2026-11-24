@@ -28,6 +28,15 @@ class NotificationModel extends HiveObject {
   @HiveField(7)
   String? creatorProfilePic;
 
+  // Only set for 'reaction' (and any future post-related) notifications --
+  // needed to route a tap to the right post, since the notification alone
+  // doesn't otherwise identify one.
+  @HiveField(8)
+  String? postId;
+
+  @HiveField(9)
+  bool isRead;
+
   NotificationModel({
     required this.id,
     required this.type,
@@ -37,6 +46,8 @@ class NotificationModel extends HiveObject {
     required this.timestamp,
     this.creatorName,
     this.creatorProfilePic,
+    this.postId,
+    this.isRead = false,
   });
 
   // Optional: fromMap and toMap for easier conversion if needed
@@ -50,6 +61,8 @@ class NotificationModel extends HiveObject {
       timestamp: data['timestamp'],
       creatorName: data['creatorName'],
       creatorProfilePic: data['creatorProfilePic'],
+      postId: data['postId'],
+      isRead: data['read'] ?? false,
     );
   }
 
@@ -63,6 +76,8 @@ class NotificationModel extends HiveObject {
       'timestamp': timestamp,
       'creatorName': creatorName,
       'creatorProfilePic': creatorProfilePic,
+      'postId': postId,
+      'read': isRead,
     };
   }
 }

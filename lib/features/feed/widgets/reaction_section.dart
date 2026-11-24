@@ -1,9 +1,8 @@
-import 'package:back_in_249/l10n/app_localizations.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../providers/emoji_provider.dart';
-import '../../providers/post_provider.dart';
+import 'package:back_in_249/features/reactions/providers/emoji_provider.dart';
+import 'package:back_in_249/features/feed/providers/post_provider.dart';
 
 class ReactionSection extends ConsumerStatefulWidget {
   final String postId;
@@ -29,10 +28,15 @@ class _ReactionSectionState extends ConsumerState<ReactionSection> {
   bool isAnimating = false;
   String selectedEmoji = '';
   int localTotalReactions = 0;
-  String currentUserId = FirebaseAuth.instance.currentUser!.uid;
-  bool _isProcessing = false; 
+  bool _isProcessing = false;
+  // Chosen from older Unicode emoji versions (6.0-9.0) for broad device
+  // support. 🫂 (Unicode 13.0) and 🥹 (Unicode 14.0) previously used here
+  // rendered as blank boxes on older Android versions (confirmed on an
+  // API 29 device) since the glyphs simply don't exist in those OS builds'
+  // emoji fonts -- no font fallback trick can render a glyph that isn't
+  // present anywhere on the device.
   final List<String> _emojiList = [
-    "❤️", "👍", "😂", "😢", "🫂", "😔", "🥹", "🥺", "💔"
+    "❤️", "👍", "😂", "😢", "🤗", "😔", "😭", "🥺", "💔"
   ];
   bool _hasFetchedReactions = false;
   Map<String, int> _emojiCounts = {};
@@ -51,8 +55,8 @@ class _ReactionSectionState extends ConsumerState<ReactionSection> {
       setState(() => _isProcessing = true);
       
       final emojisProviderNotifier = ref.read(emojisProvider.notifier);
-      final userId = FirebaseAuth.instance.currentUser!.uid;
-      
+      final userId = widget.userId;
+
       // Get the user's reaction for this post
       final userEmoji = await emojisProviderNotifier.getCurrentUserEmojiForPost(
          widget.postId,
@@ -71,64 +75,63 @@ class _ReactionSectionState extends ConsumerState<ReactionSection> {
     }
   }
 
+  /// Applies the emoji change to local state (selection + counts) right
+  /// away and dismisses the sheet immediately -- the actual Firestore
+  /// transaction runs in the background afterwards. `messenger` is
+  /// captured before the pop, since `context` here belongs to the sheet
+  /// route and is gone once it's closed; a `ScaffoldMessengerState`
+  /// captured beforehand stays valid for showing a revert error later.
   Future<void> _handleEmojiSelection(String emoji) async {
     if (_isProcessing || !mounted) return;
 
-    setState(() => _isProcessing = true);
+    final isSameEmoji = selectedEmoji == emoji;
+    final newEmoji = isSameEmoji ? '' : emoji;
+    final previousEmoji = selectedEmoji;
+    final messenger = ScaffoldMessenger.of(context);
+    // Captured while still mounted: this widget is disposed once the sheet
+    // finishes closing, well before the awaited calls below resolve, and
+    // `ref.read(...)` throws once that happens -- but calling a method on
+    // an already-obtained notifier instance afterwards is safe.
+    final emojisNotifier = ref.read(emojisProvider.notifier);
+    final postNotifier = ref.read(postProvider.notifier);
 
-    try {
-      final isSameEmoji = selectedEmoji == emoji;
-      final newEmoji = isSameEmoji ? '' : emoji;
-
-      widget.onEmojiSelected(newEmoji);
-      
-      if (!mounted) return;
-      await ref.read(emojisProvider.notifier).toggleReaction(
-            widget.postId,
-            widget.creatorId,
-            widget.userId,
-            emoji,
-          );
-
-      // Update local emoji counts
+    setState(() {
+      _isProcessing = true;
+      selectedEmoji = newEmoji;
       if (isSameEmoji) {
         // Removing reaction
-        setState(() {
-          _emojiCounts[emoji] = (_emojiCounts[emoji] ?? 1) - 1;
-          if (_emojiCounts[emoji] == 0) _emojiCounts.remove(emoji);
-        });
-        widget.updateTotalReactions(false);
+        _emojiCounts[emoji] = (_emojiCounts[emoji] ?? 1) - 1;
+        if (_emojiCounts[emoji] == 0) _emojiCounts.remove(emoji);
       } else {
         // Adding or changing reaction
-        // Changing from one emoji to another
-        setState(() {
-          _emojiCounts[selectedEmoji] = (_emojiCounts[selectedEmoji] ?? 1) - 1;
-          if (_emojiCounts[selectedEmoji] == 0) _emojiCounts.remove(selectedEmoji);
-          
-          _emojiCounts[emoji] = (_emojiCounts[emoji] ?? 0) + 1;
-        });
+        _emojiCounts[previousEmoji] = (_emojiCounts[previousEmoji] ?? 1) - 1;
+        if (_emojiCounts[previousEmoji] == 0) _emojiCounts.remove(previousEmoji);
+        _emojiCounts[emoji] = (_emojiCounts[emoji] ?? 0) + 1;
         // Total reactions count doesn't change when switching emojis
-            }
-
-      if (!mounted) return;
-      await ref.read(postProvider.notifier).fetchPosts();
-
-      if (mounted) {
-        setState(() {
-          selectedEmoji = (isSameEmoji ? null : emoji)!;
-        });
       }
+    });
+    widget.onEmojiSelected(newEmoji);
+    if (isSameEmoji) widget.updateTotalReactions(false);
+
+    Navigator.of(context).pop();
+
+    try {
+      await emojisNotifier.toggleReaction(
+        widget.postId,
+        widget.creatorId,
+        widget.userId,
+        emoji,
+      );
+      await postNotifier.fetchPosts();
     } catch (error) {
       debugPrint('Error handling emoji selection: $error');
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to update reaction')),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isProcessing = false);
-      }
+      // The sheet is already gone -- revert the optimistic update on the
+      // post card itself and let the user know it didn't actually save.
+      widget.onEmojiSelected(previousEmoji);
+      if (isSameEmoji) widget.updateTotalReactions(true);
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Failed to update reaction')),
+      );
     }
   }
 

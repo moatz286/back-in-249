@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import '../l10n/app_localizations.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../models/post.dart';
-import '../widgets/Post Card/post_card.dart';
+import 'package:back_in_249/models/post.dart';
+import 'package:back_in_249/features/feed/widgets/post_card.dart';
 
 class PostPage extends ConsumerStatefulWidget {
   final PostModel post;

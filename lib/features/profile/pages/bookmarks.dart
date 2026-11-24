@@ -3,13 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
-import '../helpers/firestore_service.dart';
-import '../l10n/app_localizations.dart';
-import '../models/post.dart';
-import '../providers/bookmark_provider.dart';
-import '../providers/theme_provider.dart';
-import '../widgets/shimmer_box.dart';
-import 'post_page.dart';
+import 'package:back_in_249/data/remote/firestore_service.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
+import 'package:back_in_249/models/post.dart';
+import 'package:back_in_249/features/profile/providers/bookmark_provider.dart';
+import 'package:back_in_249/core/theme/theme_provider.dart';
+import 'package:back_in_249/core/widgets/shimmer_box.dart';
+import 'package:back_in_249/features/feed/pages/post_page.dart';
+import 'package:back_in_249/core/widgets/empty_state.dart';
+import 'package:back_in_249/core/widgets/error_state.dart';
+import 'package:back_in_249/core/widgets/post_image_fallback.dart';
 
 class Bookmarks extends ConsumerStatefulWidget {
   final String userId;
@@ -57,39 +60,18 @@ class _BookmarksState extends ConsumerState<Bookmarks> {
             return _buildShimmerGrid();
           }
           if (snapshot.hasError) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.error_outline, size: 48, color: theme.primaryColor),
-                  const SizedBox(height: 12),
-                  Text('${local.error}: ${snapshot.error}',
-                      style: theme.textTheme.bodyMedium),
-                  const SizedBox(height: 16),
-                  ElevatedButton.icon(
-                    onPressed: _reload,
-                    icon: const Icon(Icons.refresh),
-                    label: Text(local.retry),
-                  ),
-                ],
-              ),
+            return ErrorStateWidget(
+              message: local.error,
+              onRetry: _reload,
+              retryLabel: local.retry,
             );
           }
 
           final posts = snapshot.data ?? [];
           if (posts.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.bookmark_border,
-                      size: 64, color: theme.primaryColor.withValues(alpha: 0.5)),
-                  const SizedBox(height: 16),
-                  Text(local.noBookmarks,
-                      style: theme.textTheme.titleMedium
-                          ?.copyWith(color: theme.primaryColor)),
-                ],
-              ),
+            return EmptyStateWidget(
+              icon: Icons.bookmark_border,
+              title: local.noBookmarks,
             );
           }
 
@@ -132,19 +114,9 @@ class _BookmarksState extends ConsumerState<Bookmarks> {
                 memCacheWidth: 400,
                 maxWidthDiskCache: 400,
                 fadeInDuration: const Duration(milliseconds: 250),
-                placeholder: (_, __) => Container(
-                  height: 160,
-                  color: themeState.isDarkMode
-                      ? Colors.grey[800]
-                      : Colors.grey[300],
-                ),
-                errorWidget: (_, __, ___) => Container(
-                  height: 160,
-                  color: themeState.isDarkMode
-                      ? Colors.grey[800]
-                      : Colors.grey[200],
-                  child: const Icon(Icons.broken_image, color: Colors.white54),
-                ),
+                placeholder: (_, __) => const PostImageFallback(height: 160),
+                errorWidget: (_, __, ___) =>
+                    const PostImageFallback(height: 160, isError: true),
                 fit: BoxFit.cover,
                 width: double.infinity,
               ),

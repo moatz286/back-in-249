@@ -5,15 +5,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
-import 'post_page.dart';
-import 'profile.dart';
-import '../l10n/app_localizations.dart';
-import '../models/dirction.dart';
-import '../models/post.dart';
-import '../providers/suggested_posts_provider.dart';
-import '../providers/theme_provider.dart';
-import '../providers/user_provider.dart';
-import '../utils/capitlize_name.dart';
+import 'package:back_in_249/features/feed/pages/post_page.dart';
+import 'package:back_in_249/features/profile/pages/profile.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
+import 'package:back_in_249/models/dirction.dart';
+import 'package:back_in_249/models/post.dart';
+import 'package:back_in_249/features/feed/providers/suggested_posts_provider.dart';
+import 'package:back_in_249/core/theme/theme_provider.dart';
+import 'package:back_in_249/features/profile/providers/user_discovery_provider.dart';
+import 'package:back_in_249/core/utils/capitlize_name.dart';
+import 'package:back_in_249/core/widgets/empty_state.dart';
+import 'package:back_in_249/core/widgets/error_state.dart';
+import 'package:back_in_249/core/widgets/post_image_fallback.dart';
+import 'package:back_in_249/core/widgets/user_avatar.dart';
 
 class SearchPage extends ConsumerStatefulWidget {
   const SearchPage({super.key});
@@ -26,6 +30,12 @@ class _SearchPageState extends ConsumerState<SearchPage>
     with SingleTickerProviderStateMixin {
   bool _isShowUsers = false;
   final FocusNode _focusNode = FocusNode();
+  // Explicit controller instead of TextFormField's implicit internal one --
+  // when _isShowUsers flips and the AppBar's bottom (TabBar) is added or
+  // removed, the title subtree gets rebuilt in a way that can drop an
+  // internally-managed controller's text and focus. Owning the controller
+  // in State keeps the typed text stable across that rebuild.
+  final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   late final TabController _tabController;
   Timer? _debounceTimer;
@@ -64,8 +74,17 @@ class _SearchPageState extends ConsumerState<SearchPage>
     _debounceTimer?.cancel();
     _debounceTimer = Timer(const Duration(milliseconds: 300), () {
       if (!mounted || !_isInitialized) return;
-      ref.read(userProvider.notifier).searchUsers(text);
+      final wasFocused = _focusNode.hasFocus;
+      ref.read(userDiscoveryProvider.notifier).searchUsers(text);
       setState(() => _isShowUsers = true);
+      // Safety net: if the switch to the results view knocked focus off
+      // the field (e.g. via the body/bottom swap), put it back so the
+      // keyboard doesn't dismiss out from under the user mid-type.
+      if (wasFocused) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_focusNode.hasFocus) _focusNode.requestFocus();
+        });
+      }
     });
   }
 
@@ -76,6 +95,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
     _tabController.removeListener(_onTabChanged);
     _tabController.dispose();
     _focusNode.dispose();
+    _searchController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -85,7 +105,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
     final localizations = AppLocalizations.of(context);
     final themeState = ref.watch(themeProvider);
     final theme = Theme.of(context);
-    final userState = ref.watch(userProvider);
+    final userState = ref.watch(userDiscoveryProvider);
 
     return GestureDetector(
       onTap: () => _focusNode.unfocus(),
@@ -96,6 +116,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
           title: Padding(
             padding: const EdgeInsets.all(8),
             child: TextFormField(
+              controller: _searchController,
               focusNode: _focusNode,
               decoration: InputDecoration(
                 hintText: localizations?.searchForUsers ?? 'Search for users',
@@ -109,6 +130,12 @@ class _SearchPageState extends ConsumerState<SearchPage>
               onTap: () => _focusNode.requestFocus(),
               onChanged: (text) {
                 if (text.isEmpty) {
+                  // Cancel any pending debounced search from a keystroke
+                  // typed just before this clear -- otherwise it fires
+                  // ~300ms later with the stale query, searches for it,
+                  // and flips back to showing results for text that's no
+                  // longer in the (now empty-looking) field.
+                  _debounceTimer?.cancel();
                   if (!mounted) return;
                   setState(() => _isShowUsers = false);
                 } else {
@@ -117,18 +144,30 @@ class _SearchPageState extends ConsumerState<SearchPage>
               },
             ),
           ),
-          bottom: _isShowUsers
-              ? null
-              : TabBar(
-                  controller: _tabController,
-                  tabs: const [
-                    Tab(icon: Icon(Icons.local_fire_department), text: 'Trending'),
-                    Tab(icon: Icon(Icons.access_time_outlined), text: 'Recent'),
-                  ],
-                  indicatorColor: theme.primaryColor,
-                  labelColor: theme.primaryColor,
-                  unselectedLabelColor: theme.textTheme.bodyMedium?.color,
-                ),
+          // Always a PreferredSize wrapping a TabBar that stays mounted
+          // (Visibility with maintainState) rather than swapping `bottom`
+          // between a TabBar and null -- that swap was changing the
+          // AppBar's structure on every keystroke (as soon as the 300ms
+          // debounce landed a result) and knocking focus off the search
+          // field, dismissing the keyboard mid-type.
+          bottom: PreferredSize(
+            preferredSize: Size.fromHeight(_isShowUsers ? 0 : 48),
+            child: Visibility(
+              visible: !_isShowUsers,
+              maintainState: true,
+              maintainAnimation: true,
+              child: TabBar(
+                controller: _tabController,
+                tabs: const [
+                  Tab(icon: Icon(Icons.local_fire_department), text: 'Trending'),
+                  Tab(icon: Icon(Icons.access_time_outlined), text: 'Recent'),
+                ],
+                indicatorColor: theme.primaryColor,
+                labelColor: theme.primaryColor,
+                unselectedLabelColor: theme.textTheme.bodyMedium?.color,
+              ),
+            ),
+          ),
         ),
         body: _isShowUsers
             ? _buildUserList(userState, theme, themeState)
@@ -145,34 +184,15 @@ class _SearchPageState extends ConsumerState<SearchPage>
     if (state.isLoading) return _buildShimmerGrid(themeState);
 
     if (state.posts.isEmpty) {
+      final message =
+          AppLocalizations.of(context)?.postNotFound ?? 'No posts found';
       if (state.error != null) {
-        return Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.error_outline, size: 48, color: theme.primaryColor),
-              const SizedBox(height: 12),
-              Text(
-                AppLocalizations.of(context)?.postNotFound ?? 'No posts found',
-                style: theme.textTheme.bodyMedium,
-              ),
-              const SizedBox(height: 16),
-              ElevatedButton.icon(
-                onPressed: () =>
-                    ref.read(suggestedPostsProvider.notifier).refresh(),
-                icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
-              ),
-            ],
-          ),
+        return ErrorStateWidget(
+          message: message,
+          onRetry: () => ref.read(suggestedPostsProvider.notifier).refresh(),
         );
       }
-      return Center(
-        child: Text(
-          AppLocalizations.of(context)?.postNotFound ?? 'No posts found',
-          style: theme.textTheme.bodyMedium,
-        ),
-      );
+      return EmptyStateWidget(icon: Icons.search_off, title: message);
     }
 
     return RefreshIndicator(
@@ -222,19 +242,9 @@ class _SearchPageState extends ConsumerState<SearchPage>
                 maxWidthDiskCache: 400,
                 fadeInDuration: const Duration(milliseconds: 250),
                 fadeInCurve: Curves.easeIn,
-                placeholder: (_, __) => Container(
-                  height: 160,
-                  color: themeState.isDarkMode
-                      ? Colors.grey[800]
-                      : Colors.grey[300],
-                ),
-                errorWidget: (_, __, ___) => Container(
-                  height: 160,
-                  color: themeState.isDarkMode
-                      ? Colors.grey[800]
-                      : Colors.grey[200],
-                  child: const Icon(Icons.broken_image, color: Colors.white54),
-                ),
+                placeholder: (_, __) => const PostImageFallback(height: 160),
+                errorWidget: (_, __, ___) =>
+                    const PostImageFallback(height: 160, isError: true),
                 fit: BoxFit.cover,
                 width: double.infinity,
               ),
@@ -288,21 +298,11 @@ class _SearchPageState extends ConsumerState<SearchPage>
                   padding: const EdgeInsets.fromLTRB(6, 14, 6, 6),
                   child: Row(
                     children: [
-                      CircleAvatar(
+                      UserAvatar(
+                        profilePicUrl: post.profilePicUrl,
+                        name: post.name,
                         radius: 10,
                         backgroundColor: Colors.white24,
-                        backgroundImage: post.profilePicUrl.isNotEmpty
-                            ? CachedNetworkImageProvider(post.profilePicUrl)
-                            : null,
-                        child: post.profilePicUrl.isEmpty
-                            ? Text(
-                                post.name.isNotEmpty
-                                    ? post.name[0].toUpperCase()
-                                    : '?',
-                                style: const TextStyle(
-                                    fontSize: 8, color: Colors.white),
-                              )
-                            : null,
                       ),
                       const SizedBox(width: 5),
                       Expanded(
@@ -354,7 +354,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
   // ── User search list ───────────────────────────────────────────────────────
 
   Widget _buildUserList(
-      UserState userState, ThemeData theme, ThemeState themeState) {
+      UserDiscoveryState userState, ThemeData theme, ThemeState themeState) {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -384,24 +384,12 @@ class _SearchPageState extends ConsumerState<SearchPage>
                 textDirection:
                     AppDirection.textDirection(context) as TextDirection?,
               ),
-              leading: CircleAvatar(
+              leading: UserAvatar(
+                profilePicUrl: user.profilePicUrl,
+                name: user.name,
                 backgroundColor: themeState.isDarkMode
                     ? Colors.white38
                     : theme.appBarTheme.backgroundColor,
-                backgroundImage: user.profilePicUrl.isNotEmpty
-                    ? CachedNetworkImageProvider(user.profilePicUrl)
-                    : null,
-                child: user.profilePicUrl.isEmpty
-                    ? Text(
-                        user.name.isNotEmpty
-                            ? user.name.substring(0, 1).toUpperCase()
-                            : "?",
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      )
-                    : null,
               ),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(

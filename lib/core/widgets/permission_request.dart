@@ -2,7 +2,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../providers/notifications_channels.dart';
+import 'package:back_in_249/features/notifications/services/notifications_channels.dart';
 
 class NotificationPermissionRequest extends ConsumerStatefulWidget {
   final String? userId;

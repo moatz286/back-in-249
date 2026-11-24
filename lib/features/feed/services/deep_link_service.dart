@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../models/post.dart';
-import '../pages/post_page.dart';
-import '../pages/profile.dart';
+import 'package:back_in_249/models/post.dart';
+import 'package:back_in_249/features/feed/pages/post_page.dart';
+import 'package:back_in_249/features/profile/pages/profile.dart';
 
 class FirebaseHostingLinkService {
   static const String hostingDomain = 'mobile-back-in-249.web.app';

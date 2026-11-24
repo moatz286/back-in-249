@@ -210,6 +210,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get no_notifications => 'لا توجد إشعارات';
 
   @override
+  String get markAllAsRead => 'تعليم الكل كمقروء';
+
+  @override
+  String get clearAll => 'مسح الكل';
+
+  @override
+  String get clearAllNotificationsTitle => 'مسح جميع الإشعارات؟';
+
+  @override
+  String get clearAllNotificationsMessage =>
+      'سيؤدي هذا إلى إزالة جميع إشعاراتك ولا يمكن التراجع عنه.';
+
+  @override
   String get followedYou => 'قام بمتابعتك';
 
   @override

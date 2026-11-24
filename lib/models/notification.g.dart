@@ -25,13 +25,15 @@ class NotificationModelAdapter extends TypeAdapter<NotificationModel> {
       timestamp: fields[5] as DateTime,
       creatorName: fields[6] as String?,
       creatorProfilePic: fields[7] as String?,
+      postId: fields[8] as String?,
+      isRead: fields[9] == null ? false : fields[9] as bool,
     );
   }
 
   @override
   void write(BinaryWriter writer, NotificationModel obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(10)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -47,7 +49,11 @@ class NotificationModelAdapter extends TypeAdapter<NotificationModel> {
       ..writeByte(6)
       ..write(obj.creatorName)
       ..writeByte(7)
-      ..write(obj.creatorProfilePic);
+      ..write(obj.creatorProfilePic)
+      ..writeByte(8)
+      ..write(obj.postId)
+      ..writeByte(9)
+      ..write(obj.isRead);
   }
 
   @override

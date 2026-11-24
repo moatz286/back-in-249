@@ -1,10 +1,13 @@
-import 'package:back_in_249/l10n/app_localizations.dart';
-import 'package:back_in_249/pages/home.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
+import 'package:back_in_249/core/navigation/home.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:back_in_249/providers/user_provider.dart';
+import 'package:back_in_249/features/profile/providers/user_discovery_provider.dart';
+import 'package:back_in_249/features/profile/providers/user_relations_provider.dart';
 import 'package:back_in_249/models/user.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:back_in_249/core/widgets/empty_state.dart';
+import 'package:back_in_249/core/widgets/error_state.dart';
+import 'package:back_in_249/core/widgets/user_avatar.dart';
 
 class UserSuggestionsPage extends ConsumerStatefulWidget {
   final VoidCallback onComplete;
@@ -42,7 +45,7 @@ class _UserSuggestionsPageState extends ConsumerState<UserSuggestionsPage> {
     });
 
     try {
-      final suggestedUsers = await ref.read(userProvider.notifier).getSuggestions();
+      final suggestedUsers = await ref.read(userDiscoveryProvider.notifier).getSuggestions();
       
       if (!mounted) return;
       
@@ -68,7 +71,7 @@ class _UserSuggestionsPageState extends ConsumerState<UserSuggestionsPage> {
     });
 
     try {
-      final suggestedUsers = await ref.read(userProvider.notifier).getSuggestions(forceBasic: true);
+      final suggestedUsers = await ref.read(userDiscoveryProvider.notifier).getSuggestions(forceBasic: true);
       
       if (!mounted) return;
       
@@ -108,37 +111,22 @@ class _UserSuggestionsPageState extends ConsumerState<UserSuggestionsPage> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _errorMessage != null
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(_errorMessage!),
-                      const SizedBox(height: 16),
-                      ElevatedButton(
-                        onPressed: _retryWithBasic,
-                        child: Text(local.retry),
-                      ),
-                    ],
-                  ),
+              ? ErrorStateWidget(
+                  message: _errorMessage!,
+                  onRetry: _retryWithBasic,
+                  retryLabel: local.retry,
                 )
               : SafeArea(
                   child: Column(
                     children: [
                       if (_suggestedUsers.isEmpty) ...[
                         Expanded(
-                          child: Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                 Icon(Icons.people_outline, size: 64, color: theme.primaryColor,),
-                                const SizedBox(height: 16),
-                                Text(local.tryFollowing),
-                                const SizedBox(height: 16),
-                                ElevatedButton(
-                                  onPressed: _retryWithBasic,
-                                  child: Text(local.retry),
-                                ),
-                              ],
+                          child: EmptyStateWidget(
+                            icon: Icons.people_outline,
+                            title: local.tryFollowing,
+                            action: ElevatedButton(
+                              onPressed: _retryWithBasic,
+                              child: Text(local.retry),
                             ),
                           ),
                         ),
@@ -181,7 +169,7 @@ class _UserSuggestionsPageState extends ConsumerState<UserSuggestionsPage> {
                                         );
 
                                         // Follow selected users
-                                        await ref.read(userProvider.notifier).toggleFollow(_selectedUsers);
+                                        await ref.read(userRelationsProvider.notifier).toggleFollow(_selectedUsers);
                                         
                                         widget.onComplete();
                                         if (!mounted) return;
@@ -238,18 +226,11 @@ class _UserSuggestionsPageState extends ConsumerState<UserSuggestionsPage> {
           ? theme.primaryColor.withValues(alpha: 0.5)
           : theme.cardColor,
       child: ListTile(
-        leading: CircleAvatar(
+        leading: UserAvatar(
+          profilePicUrl: user.profilePicUrl,
+          name: user.name,
           radius: 24,
           backgroundColor: theme.primaryColor,
-          backgroundImage: user.profilePicUrl.isNotEmpty
-              ? CachedNetworkImageProvider(user.profilePicUrl)
-              : null,
-          child: user.profilePicUrl.isEmpty
-              ? Text(
-                  user.name.isNotEmpty ? user.name.substring(0, 1).toUpperCase() : '?',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                )
-              : null,
         ),
         title: Text(
           user.name.isNotEmpty ? user.name : 'Unknown User',

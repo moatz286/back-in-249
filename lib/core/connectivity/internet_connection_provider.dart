@@ -7,9 +7,16 @@ final internetConnectionProvider = StateNotifierProvider<InternetConnectionNotif
 
 class InternetConnectionNotifier extends StateNotifier<bool> {
   final InternetConnection _internetConnection = InternetConnection();
+  final bool _skipRealCheck;
 
-  InternetConnectionNotifier() : super(true) {
-    _initialize();
+  // `skipRealCheck` lets tests avoid the real connectivity probe (and its
+  // background timers, which otherwise outlive the test and fail teardown).
+  InternetConnectionNotifier({bool skipRealCheck = false})
+      : _skipRealCheck = skipRealCheck,
+        super(true) {
+    if (!_skipRealCheck) {
+      _initialize();
+    }
   }
 
   Future<void> _initialize() async {

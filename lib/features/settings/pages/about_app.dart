@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../providers/theme_provider.dart';
+import 'package:back_in_249/core/theme/theme_provider.dart';
 
 class AboutAppPage extends ConsumerStatefulWidget {
   const AboutAppPage({super.key});

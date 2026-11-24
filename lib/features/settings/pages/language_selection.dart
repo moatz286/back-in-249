@@ -1,8 +1,8 @@
-import 'package:back_in_249/l10n/app_localizations.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../providers/language_provider.dart';
+import 'package:back_in_249/core/localization/language_provider.dart';
 
 class LanguageSelection extends ConsumerWidget {
   const LanguageSelection({super.key});

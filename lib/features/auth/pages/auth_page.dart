@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../providers/theme_provider.dart';
-import 'home.dart';
-import '../widgets/auth/auth_form.dart';
+import 'package:back_in_249/features/auth/providers/auth_provider.dart';
+import 'package:back_in_249/core/theme/theme_provider.dart';
+import 'package:back_in_249/core/navigation/home.dart';
+import 'package:back_in_249/features/auth/widgets/auth_form.dart';
 
 class AuthPage extends ConsumerStatefulWidget {
   const AuthPage({super.key});
@@ -19,15 +19,15 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     final themeState = ref.watch(themeProvider);
         final theme = Theme.of(context);
 
+    final asyncAuth = ref.watch(authStateChangesProvider);
+
     return Scaffold(
       backgroundColor: themeState.isDarkMode ? theme.appBarTheme.backgroundColor : theme.cardColor,
       body: SafeArea(
-        child: StreamBuilder<User?>(
-          stream: FirebaseAuth.instance.authStateChanges(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.active) {
-              User? user = snapshot.data;
-
+        child: asyncAuth.when(
+          loading: () => const SizedBox(),
+          error: (e, st) => Center(child: Text('$e')),
+          data: (user) {
               if (user == null) {
                 return Container(
                   width: double.infinity,
@@ -66,8 +66,6 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                 );
               }
               return const Home();
-            }
-            return const SizedBox();
           },
         ),
       ),

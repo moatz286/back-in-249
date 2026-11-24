@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import '../l10n/app_localizations.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:back_in_249/pages/profile.dart';
-import '../providers/theme_provider.dart';
-import '../widgets/Profile/profile_image.dart';
-import '../widgets/loading.dart';
+import 'package:back_in_249/features/profile/pages/profile.dart';
+import 'package:back_in_249/core/theme/theme_provider.dart';
+import 'package:back_in_249/features/profile/widgets/profile_image.dart';
+import 'package:back_in_249/core/widgets/loading.dart';
 
 class FollowersPage extends ConsumerWidget {
   final List<String> userIds; // Assume this is passed when calling FollowersPage

@@ -1,9 +1,9 @@
-import 'package:back_in_249/l10n/app_localizations.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-import '../../models/dirction.dart';
-import '../../pages/follow_preview.dart';
-import 'follow_count_button.dart';
+import 'package:back_in_249/models/dirction.dart';
+import 'package:back_in_249/features/profile/pages/follow_preview.dart';
+import 'package:back_in_249/features/profile/widgets/follow_count_button.dart';
 
 Widget buildFollowCounts(Map<String, dynamic> userDetails,BuildContext context) {
   // Provide default empty lists if the fields are null

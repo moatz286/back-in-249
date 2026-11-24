@@ -1,19 +1,19 @@
-import 'package:back_in_249/l10n/app_localizations.dart';
-import 'package:back_in_249/providers/bookmark_provider.dart';
-import 'package:back_in_249/services/deep_link_service.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
+import 'package:back_in_249/features/profile/providers/bookmark_provider.dart';
+import 'package:back_in_249/features/feed/services/deep_link_service.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../providers/emoji_provider.dart';
-import '../../providers/theme_provider.dart';
+import 'package:back_in_249/features/reactions/providers/emoji_provider.dart';
+import 'package:back_in_249/core/theme/theme_provider.dart';
 // import '../../providers/emoji_provider.dart';
-import '../../providers/post_provider.dart';
-import '../../models/post.dart';
-import 'card_header.dart';
-import 'card_image.dart';
-import 'reaction_section.dart';
-import 'details_section.dart';
+import 'package:back_in_249/features/feed/providers/post_provider.dart';
+import 'package:back_in_249/models/post.dart';
+import 'package:back_in_249/features/feed/widgets/card_header.dart';
+import 'package:back_in_249/features/feed/widgets/card_image.dart';
+import 'package:back_in_249/features/feed/widgets/reaction_section.dart';
+import 'package:back_in_249/features/feed/widgets/details_section.dart';
 
 class PostCard extends ConsumerStatefulWidget {
   final PostModel post;
@@ -35,22 +35,22 @@ class _PostCardState extends ConsumerState<PostCard> {
   bool isAnimating = false;
   String selectedEmoji = '';
   int localTotalReactions = 0;
-  String currentUserId = FirebaseAuth.instance.currentUser!.uid;
+  // Resolved lazily rather than in a field initializer, so this widget
+  // doesn't require a signed-in Firebase user just to be constructed
+  // (e.g. in tests), and doesn't crash if auth races to null.
+  String get currentUserId => FirebaseAuth.instance.currentUser?.uid ?? '';
 
   @override
   void initState() {
     super.initState();
     localTotalReactions = widget.post.totalReactions;
-    currentUserId = FirebaseAuth.instance.currentUser!.uid;
   }
-
-  
 
   Future<void> _fetchReactions() async {
     try {
       if (!mounted) return;
       final emojisProviderNotifier = ref.read(emojisProvider.notifier);
-      final userId = FirebaseAuth.instance.currentUser!.uid;
+      final userId = currentUserId;
       selectedEmoji = (await emojisProviderNotifier.getCurrentUserEmojiForPost(
         widget.post.id,
         userId,
@@ -154,8 +154,11 @@ class _PostCardState extends ConsumerState<PostCard> {
               icon: selectedEmoji.isEmpty
                   ? Icon(Icons.favorite_border_outlined,
                       color: iconColor, size: iconSize)
-                  : Text(selectedEmoji,
-                      style: const TextStyle(fontSize: iconSize)),
+                  // Emoji glyphs render visually larger than a line icon at
+                  // the same fontSize -- using iconSize (30) here made the
+                  // selected reaction look oversized next to the share/
+                  // bookmark icons beside it.
+                  : Text(selectedEmoji, style: const TextStyle(fontSize: 22)),
             ),
             IconButton(
               onPressed: () {

@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
-import '../models/post.dart';
+import 'package:back_in_249/models/post.dart';
 
 enum PostSortMode { trending, recent }
 
@@ -43,18 +43,25 @@ class SuggestedPostsState {
 }
 
 class SuggestedPostsNotifier extends StateNotifier<SuggestedPostsState> {
-  SuggestedPostsNotifier() : super(const SuggestedPostsState()) {
+  SuggestedPostsNotifier({FirebaseFirestore? firestore, FirebaseAuth? auth})
+      : _firestoreOverride = firestore,
+        _authOverride = auth,
+        super(const SuggestedPostsState()) {
     loadInitial();
   }
 
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  FirebaseFirestore? _firestoreOverride;
+  FirebaseAuth? _authOverride;
+  FirebaseFirestore get _firestore =>
+      _firestoreOverride ??= FirebaseFirestore.instance;
+  FirebaseAuth get _auth => _authOverride ??= FirebaseAuth.instance;
   static const int _pageSize = 20;
   DocumentSnapshot? _lastDoc;
   List<String>? _cachedPublicUserIds;
 
   Future<List<String>> _getPublicUserIds() async {
     if (_cachedPublicUserIds != null) return _cachedPublicUserIds!;
-    final currentUserId = FirebaseAuth.instance.currentUser?.uid;
+    final currentUserId = _auth.currentUser?.uid;
     final snapshot = await _firestore
         .collection('users')
         .where('isPrivate', isEqualTo: false)
@@ -123,7 +130,7 @@ class SuggestedPostsNotifier extends StateNotifier<SuggestedPostsState> {
   }
 
   Future<List<PostModel>> _fetchPage() async {
-    if (FirebaseAuth.instance.currentUser == null) return [];
+    if (_auth.currentUser == null) return [];
     final publicUserIds = await _getPublicUserIds();
     if (publicUserIds.isEmpty) return [];
 

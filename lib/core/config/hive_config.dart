@@ -1,9 +1,9 @@
 // hive_config.dart
 import 'package:hive_flutter/hive_flutter.dart';
-import '../models/user.dart';
-import '../models/post.dart';
-import '../models/notification.dart';
-import '../models/reaction.dart';
+import 'package:back_in_249/models/user.dart';
+import 'package:back_in_249/models/post.dart';
+import 'package:back_in_249/models/notification.dart';
+import 'package:back_in_249/models/reaction.dart';
 
 class HiveConfig {
   static bool _adaptersRegistered = false;

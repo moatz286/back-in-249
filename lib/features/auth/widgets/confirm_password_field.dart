@@ -1,4 +1,4 @@
-import 'package:back_in_249/l10n/app_localizations.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 class ConfirmPasswordField extends StatelessWidget {

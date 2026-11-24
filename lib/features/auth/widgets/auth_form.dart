@@ -1,15 +1,15 @@
-import 'package:back_in_249/l10n/app_localizations.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:math';
-import '../../providers/internet_connection_provider.dart';
-import '../../providers/theme_provider.dart';
-import '../../providers/user_provider.dart';
-import 'name_field.dart';
-import 'confirm_password_field.dart';
-import 'email_field.dart';
-import 'password_field.dart';
+import 'package:back_in_249/core/connectivity/internet_connection_provider.dart';
+import 'package:back_in_249/core/theme/theme_provider.dart';
+import 'package:back_in_249/features/auth/providers/user_provider.dart';
+import 'package:back_in_249/features/auth/widgets/name_field.dart';
+import 'package:back_in_249/features/auth/widgets/confirm_password_field.dart';
+import 'package:back_in_249/features/auth/widgets/email_field.dart';
+import 'package:back_in_249/features/auth/widgets/password_field.dart';
 
 class AuthForm extends ConsumerStatefulWidget {
   const AuthForm({super.key});
@@ -279,9 +279,11 @@ class _AuthFormState extends ConsumerState<AuthForm> {
                 ),
                 child: _isSignUpMode
                     ? _loading
-                        ? const Padding(
-                            padding: EdgeInsets.all(8.0),
-                            child: CircularProgressIndicator(),
+                        ? Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: CircularProgressIndicator(
+                              color: Theme.of(context).primaryColor,
+                            ),
                           )
                         : Text(AppLocalizations.of(context)!.sign_up, style: kMyTextStyle)
                     : _loading

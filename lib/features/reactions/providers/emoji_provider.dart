@@ -3,9 +3,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'dart:async';
-import '../helpers/database_helper.dart';
-import 'notifications_channels.dart';
-import 'internet_connection_provider.dart';
+import 'package:back_in_249/data/local/database_helper.dart';
+import 'package:back_in_249/features/notifications/services/notifications_channels.dart';
+import 'package:back_in_249/core/connectivity/internet_connection_provider.dart';
 
 // Define the state for EmojisProvider
 class EmojisState {
@@ -30,11 +30,31 @@ class EmojisState {
 
 // Create a StateNotifier for EmojisProvider
 class EmojisNotifier extends StateNotifier<EmojisState> {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  FirebaseFirestore? _firestoreOverride;
+  FirebaseFirestore get _firestore =>
+      _firestoreOverride ??= FirebaseFirestore.instance;
   final DatabaseHelper databaseHelper = DatabaseHelper();
   final Ref _ref;
 
-  EmojisNotifier(this._ref) : super(EmojisState(postEmojis: {}));
+  EmojisNotifier(this._ref,
+      {FirebaseFirestore? firestore, bool listenForConnectivity = true})
+      : _firestoreOverride = firestore,
+        super(EmojisState(postEmojis: {})) {
+    if (listenForConnectivity) {
+      _listenForConnectionChanges();
+    }
+  }
+
+  // Reactions made while offline are staged locally in Hive (see
+  // _handleOfflineReaction) and previously never made it back to Firestore
+  // once connectivity returned -- nothing called syncLocalReactionsWithFirestore.
+  void _listenForConnectionChanges() {
+    _ref.listen<bool>(internetConnectionProvider, (previous, next) {
+      if (next && !(previous ?? false)) {
+        syncLocalReactionsWithFirestore();
+      }
+    });
+  }
 
   Future<void> initializeReactionsForUser(String userId) async {
     try {

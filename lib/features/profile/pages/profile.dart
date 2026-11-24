@@ -1,21 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:back_in_249/providers/theme_provider.dart';
+import 'package:back_in_249/core/theme/theme_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'follow_request.dart';
-import '../l10n/app_localizations.dart';
-import '../models/dirction.dart';
-import '../models/follow_reques_model.dart';
-import '../providers/profile_provider.dart';
-import '../providers/user_provider.dart';
-import '../pages/user_suggestions_page.dart';
-import '../pages/bookmarks.dart';
-import '../widgets/Profile/options_menu.dart';
-import '../widgets/Profile/profile_header.dart';
-import '../widgets/Profile/user_post_grid.dart';
-import '../widgets/loading.dart';
-import '../widgets/report.dart';
+import 'package:back_in_249/features/profile/pages/follow_request.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
+import 'package:back_in_249/models/dirction.dart';
+import 'package:back_in_249/models/follow_reques_model.dart';
+import 'package:back_in_249/features/profile/providers/profile_provider.dart';
+import 'package:back_in_249/features/profile/providers/user_relations_provider.dart';
+import 'package:back_in_249/features/profile/pages/user_suggestions_page.dart';
+import 'package:back_in_249/features/profile/pages/bookmarks.dart';
+import 'package:back_in_249/features/profile/widgets/options_menu.dart';
+import 'package:back_in_249/features/profile/widgets/profile_header.dart';
+import 'package:back_in_249/features/profile/widgets/user_post_grid.dart';
+import 'package:back_in_249/core/widgets/loading.dart';
+import 'package:back_in_249/core/widgets/report.dart';
+import 'package:back_in_249/core/widgets/empty_state.dart';
 
 class ProfilePage extends ConsumerStatefulWidget {
   final String? userId;
@@ -30,7 +31,7 @@ class ProfilePage extends ConsumerStatefulWidget {
 class _ProfileState extends ConsumerState<ProfilePage>
     with AutomaticKeepAliveClientMixin {
   late String _userId;
-  final currentUser = FirebaseAuth.instance.currentUser!.uid;
+  final currentUser = FirebaseAuth.instance.currentUser?.uid ?? '';
   bool isFollowing = false;
 
   // List  followRequests = [];
@@ -55,7 +56,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
       }
     });
     final profileProviderNotifier = ref.read(profileProvider(_userId).notifier);
-    final userProviderNotifier = ref.read(userProvider.notifier);
+    final userProviderNotifier = ref.read(userRelationsProvider.notifier);
     final themeState = ref.watch(themeProvider);
     final theme = Theme.of(context);
     final localizations = AppLocalizations.of(context);
@@ -87,7 +88,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
           ? theme.appBarTheme.backgroundColor
           : theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        leading: FirebaseAuth.instance.currentUser!.uid == _userId &&
+        leading: currentUser == _userId &&
                 isPrivate == true
             ? IconButton(
                 icon: followRequests.isNotEmpty
@@ -138,7 +139,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
                 ),
                 IconButton(
                   onPressed: () => showOptionsMenu(
-                      context, ref, FirebaseAuth.instance.currentUser!.uid),
+                      context, ref, currentUser),
                   icon: const Icon(Icons.more_vert_outlined),
                 ),
               ],
@@ -199,14 +200,14 @@ class _ProfileState extends ConsumerState<ProfilePage>
   Widget _buildProfileBody(
     ProfileState profileState,
     ProfileNotifier profileProviderNotifier,
-    UserNotifier userProviderNotifier,
+    UserRelationsNotifier userProviderNotifier,
     String name,
     bool isPrivate,
     AppLocalizations? localizations,
     ThemeData theme,
   ) {
     // RE-CALCULATE RELATIONAL STATE LOCALLY FOR CLEANER LOGIC
-    final currentUser = FirebaseAuth.instance.currentUser!.uid;
+    final currentUser = FirebaseAuth.instance.currentUser?.uid ?? '';
     final List<String> followers =
         List<String>.from(profileState.userDetails?['followers'] ?? []);
     final List<FollowRequest> followRequests = profileState.followRequests
@@ -214,8 +215,14 @@ class _ProfileState extends ConsumerState<ProfilePage>
         .toList();
 
     final bool isFollowing = followers.contains(currentUser);
-    final bool isRequestSentToThisUser = followRequests.any((request) =>
-        request.followerId == currentUser && request.status == 'pending');
+    // `followRequests` comes from a Firestore stream only the profile
+    // owner can read -- the requester's own copy of it is always empty
+    // (PERMISSION_DENIED), so `hasSentRequest` is the optimistic flag set
+    // immediately after a request is sent and is what actually flips this
+    // button on the requester's device.
+    final bool isRequestSentToThisUser = profileState.hasSentRequest ||
+        followRequests.any((request) =>
+            request.followerId == currentUser && request.status == 'pending');
     final bool isOwnProfile = currentUser == _userId;
 
     return Builder(builder: (context) {
@@ -233,8 +240,12 @@ class _ProfileState extends ConsumerState<ProfilePage>
             contentWidget = _buildActionButton(
               localizations!.requested,
               theme,
-              () {},
-              disabled: true,
+              () {
+                if (mounted) {
+                  userProviderNotifier.cancelFollowRequest(_userId);
+                }
+              },
+              muted: true,
             );
           } else if (isPrivate && !isFollowing) {
             contentWidget = _buildActionButton(
@@ -265,7 +276,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
                     height: availableHeight,
                     name: name,
                     currentUserId: currentUser,
-                    userProvider: userProviderNotifier,
+                    userRelations: userProviderNotifier,
                     userDetails: profileState.userDetails ?? {},
                     uid: _userId,
                     isFollowing: isFollowing,
@@ -289,6 +300,9 @@ class _ProfileState extends ConsumerState<ProfilePage>
     ThemeData theme,
     VoidCallback onPressed, {
     bool disabled = false,
+    // Grey like the disabled look, but still tappable -- used for
+    // "Requested", where tapping cancels the pending request.
+    bool muted = false,
   }) {
     return Center(
       child: Padding(
@@ -297,12 +311,14 @@ class _ProfileState extends ConsumerState<ProfilePage>
           onPressed: disabled ? null : onPressed,
           style: ElevatedButton.styleFrom(
             backgroundColor:
-                disabled ? theme.disabledColor : theme.primaryColor,
+                disabled || muted ? theme.disabledColor : theme.primaryColor,
           ),
           child: Text(
             text,
             style: TextStyle(
-              color: disabled ? Colors.black54 : Colors.white,
+              color: disabled || muted
+                  ? theme.textTheme.bodyLarge?.color?.withValues(alpha: 0.6)
+                  : Colors.white,
               fontSize: 16,
               fontWeight: FontWeight.w800,
             ),
@@ -311,124 +327,11 @@ class _ProfileState extends ConsumerState<ProfilePage>
       ),
     );
   }
-  // Widget _buildProfileBody(
-  //   ProfileState profileState,
-  //   ProfileNotifier profileProviderNotifier,
-  //   UserNotifier userProviderNotifier,
-  //   String name,
-  //   bool isPrivate,
-  //   AppLocalizations? localizations,
-  //   ThemeData theme,
-  // ) {
-  //   return Builder(
-  //     builder: (context) {
-  //       return LayoutBuilder(
-  //         builder: (context, constraints) {
-  //           final availableHeight = constraints.maxHeight -
-  //               Scaffold.of(context).appBarMaxHeight! -
-  //               MediaQuery.of(context).padding.top;
-
-  //           return RefreshIndicator(
-  //             onRefresh: () async {
-  //               if (mounted) {
-  //                 await profileProviderNotifier.refreshProfile();
-  //               }
-  //             },
-  //             child: ListView(
-  //               children: [
-  //                 Padding(
-  //                   padding: const EdgeInsets.all(8.0),
-  //                   child: ProfileHeader(
-  //                     height: availableHeight,
-  //                     name: name,
-  //                     currentUserId: currentUser,
-  //                     userProvider: userProviderNotifier,
-  //                     userDetails: profileState.userDetails ?? {},
-  //                     uid: _userId,
-  //                     isFollowing: isFollowing,
-  //                     // canInteract: profileProviderNotifier.canInteract(),
-  //                   ),
-  //                 ),
-  //                 const Divider(),
-  //                 if (profileState.userDetails != null) ...[
-  //                   if (isPrivate &&
-  //                       FirebaseAuth.instance.currentUser!.uid != _userId) ...[
-  //                     if (isFollowing)
-  //                       _buildPostsSection(profileState, availableHeight)
-  //                     else if (profileState.hasSentRequest)
-  //                       Center(
-  //                         child: Padding(
-  //                           padding: const EdgeInsets.all(16.0),
-  //                           child: ElevatedButton(
-  //                             onPressed: () {},
-  //                             child: Text(
-  //                               localizations!.requested,
-  //                               style: TextStyle(
-  //                                 color: theme.primaryColor,
-  //                                 fontSize: 16,
-  //                                 fontWeight: FontWeight.w800,
-  //                               ),
-  //                             ),
-  //                           ),
-  //                         ),
-  //                       )
-  //                     else
-  //                       Center(
-  //                         child: Padding(
-  //                           padding: const EdgeInsets.all(16.0),
-  //                           child: ElevatedButton(
-  //                             onPressed: () {
-  //                               if (mounted && profileProviderNotifier.canInteract()) {
-  //                                 userProviderNotifier.toggleFollow(
-  //                                     _userId);
-  //                               }
-  //                             },
-  //                             child: Text(
-  //                               localizations!.follow,
-  //                               style: TextStyle(
-  //                                 color: theme.primaryColor,
-  //                                 fontSize: 16,
-  //                                 fontWeight: FontWeight.w800,
-  //                               ),
-  //                             ),
-  //                           ),
-  //                         ),
-  //                       ),
-  //                   ] else ...[
-  //                     _buildPostsSection(profileState, availableHeight),
-  //                   ],
-  //                 ] else ...[
-  //                   Center(child: Text(localizations!.userDetailsNotAvailable)),
-  //                 ],
-  //               ],
-  //             ),
-  //           );
-  //         },
-  //       );
-  //     }
-  //   );
-  // }
-
   Widget _buildPostsSection(ProfileState profileState, double availableHeight, ThemeData theme) {
     if (profileState.userPosts.isEmpty && !profileState.isLoading) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            children: [
-              Text(
-                AppLocalizations.of(context)!.noPostsYet,
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.black54,
-                ),
-              ),
-SizedBox(height: 20,),
-              Icon(Icons.no_photography_outlined, size: 64, color: theme.primaryColor,)
-            ],
-          ),
-        ),
+      return EmptyStateWidget(
+        icon: Icons.no_photography_outlined,
+        title: AppLocalizations.of(context)!.noPostsYet,
       );
     }
 
@@ -453,7 +356,7 @@ Widget blockWidget(
   ProfileState profileState,
   ProfileNotifier profileProviderNotifier,
   String userId,
-  UserNotifier userProviderNotifier,
+  UserRelationsNotifier userProviderNotifier,
 ) {
   return Center(
     child: Column(
@@ -492,7 +395,7 @@ void showOptionsMenu2(
   ProfileState profileState,
 ) {
   final localizations = AppLocalizations.of(context);
-  final userProviderNotifier = ref.read(userProvider.notifier);
+  final userProviderNotifier = ref.read(userRelationsProvider.notifier);
   final profileProviderNotifier = ref.read(profileProvider(userId).notifier);
 
   showModalBottomSheet(

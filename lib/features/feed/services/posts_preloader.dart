@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import '../models/post.dart';
+import 'package:back_in_249/models/post.dart';
 
 class PostPreloader {
   static Future<List<PostModel>> loadPublicPosts() async {

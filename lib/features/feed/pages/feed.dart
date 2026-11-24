@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
-import '../l10n/app_localizations.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../providers/post_provider.dart';
-import '../providers/theme_provider.dart';
-import '../widgets/Post Card/post_card.dart';
-import '../widgets/shimmer_box.dart';
+import 'package:back_in_249/features/feed/providers/post_provider.dart';
+import 'package:back_in_249/core/theme/theme_provider.dart';
+import 'package:back_in_249/features/feed/widgets/post_card.dart';
+import 'package:back_in_249/features/feed/widgets/native_ad_card.dart';
+import 'package:back_in_249/core/widgets/shimmer_box.dart';
+import 'package:back_in_249/core/widgets/empty_state.dart';
+import 'package:back_in_249/core/widgets/error_state.dart';
 
 class Feed extends ConsumerStatefulWidget {
   final String currentUserId;
@@ -71,14 +74,34 @@ class _FeedState extends ConsumerState<Feed>
     final height = MediaQuery.of(context).size.height;
 
     if (postState.postsFromFollowers.isEmpty) {
+      if (postState.errorMessage.isNotEmpty) {
+        return _buildErrorMessage(postState.errorMessage);
+      }
       return _buildNoPostsMessage();
     }
 
+    // Interleave a native ad after every [_adInterval] posts. Slot layout
+    // for interval 8: posts 0-7, ad, posts 8-15, ad, ... -- no ad is shown
+    // until there's a full group of posts first, and never after the very
+    // last post if the final group is partial.
+    const adInterval = 8;
+    final postCount = postState.postsFromFollowers.length;
+    final adCount = postCount ~/ adInterval;
+    final itemCount = postCount + adCount;
+
     return ListView.builder(
-      itemCount: postState.postsFromFollowers.length,
+      itemCount: itemCount,
       controller: _scrollController,
       itemBuilder: (context, index) {
-        final post = postState.postsFromFollowers[index];
+        final groupSize = adInterval + 1;
+        final isAdSlot = (index + 1) % groupSize == 0 &&
+            (index + 1) ~/ groupSize <= adCount;
+        if (isAdSlot) {
+          return NativeAdCard(key: ValueKey('ad_${index ~/ groupSize}'));
+        }
+
+        final postIndex = index - (index ~/ groupSize);
+        final post = postState.postsFromFollowers[postIndex];
         return PostCard(
           key: ValueKey(post.id),
           myHeight: height,
@@ -89,32 +112,18 @@ class _FeedState extends ConsumerState<Feed>
     );
   }
 
+  Widget _buildErrorMessage(String errorMessage) {
+    return ErrorStateWidget(
+      message: errorMessage,
+      onRetry: () => ref.read(postProvider.notifier).fetchPosts(),
+    );
+  }
+
   Widget _buildNoPostsMessage() {
-    final themeState = ref.watch(themeProvider);
-    final theme = Theme.of(context);
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            AppLocalizations.of(context)!.noPostsYet,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: themeState.isDarkMode ? Colors.white : theme.primaryColor,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            AppLocalizations.of(context)!.tryFollowing,
-            style: TextStyle(
-              fontSize: 16,
-              color: theme.textTheme.bodyLarge?.color,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
+    return EmptyStateWidget(
+      icon: Icons.dynamic_feed_outlined,
+      title: AppLocalizations.of(context)!.noPostsYet,
+      subtitle: AppLocalizations.of(context)!.tryFollowing,
     );
   }
 

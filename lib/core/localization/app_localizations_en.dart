@@ -209,6 +209,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get no_notifications => 'No notifications';
 
   @override
+  String get markAllAsRead => 'Mark all as read';
+
+  @override
+  String get clearAll => 'Clear all';
+
+  @override
+  String get clearAllNotificationsTitle => 'Clear all notifications?';
+
+  @override
+  String get clearAllNotificationsMessage =>
+      'This removes all your notifications and can\'t be undone.';
+
+  @override
   String get followedYou => 'followed you.';
 
   @override

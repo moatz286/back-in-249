@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../l10n/app_localizations.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
 
 
 class Report extends StatelessWidget {

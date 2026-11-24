@@ -1,11 +1,11 @@
-import 'package:back_in_249/l10n/app_localizations.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:back_in_249/models/post.dart';
 import 'package:flutter/material.dart';
 import 'package:expandable_text/expandable_text.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../providers/theme_provider.dart';
+import 'package:back_in_249/core/theme/theme_provider.dart';
 
 class DetailsSection extends ConsumerStatefulWidget {
   final PostModel post;
