@@ -64,7 +64,11 @@ class UserNotifier extends StateNotifier<UserState> {
   UserNotifier(this._ref, {FirebaseAuth? auth, FirebaseFirestore? firestore})
       : _authOverride = auth,
         _firestoreOverride = firestore,
+        _lastState = UserState(),
         super(UserState());
+
+  // Last state seen by this notifier, kept so reads still work after disposal.
+  UserState _lastState;
 
   Future<void> initializeUser(String? uid) async {
     if (kIsWeb) {
@@ -201,10 +205,15 @@ class UserNotifier extends StateNotifier<UserState> {
 
   // The auth-state change that follows a successful sign-in rebuilds
   // [userProvider] and disposes this notifier while sign-in is still running
-  // (saving FCM token, loading the profile). Ignore writes after disposal
-  // instead of throwing, so the rest of the post-sign-in work can finish.
+  // (saving FCM token, loading the profile). StateNotifier asserts (in debug
+  // builds) on both reads and writes after disposal, so serve the last state
+  // and ignore writes instead, letting the rest of the sign-in work finish.
+  @override
+  UserState get state => mounted ? (_lastState = super.state) : _lastState;
+
   @override
   set state(UserState value) {
+    _lastState = value;
     if (mounted) super.state = value;
   }
 
