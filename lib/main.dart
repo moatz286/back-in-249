@@ -137,11 +137,11 @@ Future<void> _initializeAppCheck() async {
       // Mobile platforms
       if (defaultTargetPlatform == TargetPlatform.android) {
         await FirebaseAppCheck.instance.activate(
-          androidProvider: AndroidProvider.playIntegrity,
+          providerAndroid: const AndroidPlayIntegrityProvider(),
         );
       } else if (defaultTargetPlatform == TargetPlatform.iOS) {
         await FirebaseAppCheck.instance.activate(
-          appleProvider: AppleProvider.appAttest,
+          providerApple: const AppleAppAttestProvider(),
         );
       }
     }

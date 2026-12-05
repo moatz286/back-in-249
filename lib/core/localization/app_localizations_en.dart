@@ -404,6 +404,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get label_edit => 'Edit';
 
   @override
+  String get label_save => 'Save';
+
+  @override
   String get label_cancel => 'Cancel';
 
   @override

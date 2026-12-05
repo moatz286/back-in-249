@@ -262,6 +262,7 @@
   "@label_edit": {},
   "label_cancel": "إلغاء",
   "@label_cancel": {},
+  "label_save": "حفظ",
   "profileUpdated": "تم تحديث الملف الشخصي بنجاح",
   "@profileUpdated": {},
   "profileNotUpdated": "لم يتم تحديث الملف الشخصي",

@@ -860,6 +860,12 @@ abstract class AppLocalizations {
   /// **'Edit'**
   String get label_edit;
 
+  /// No description provided for @label_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get label_save;
+
   /// No description provided for @label_cancel.
   ///
   /// In en, this message translates to:

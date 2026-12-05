@@ -143,8 +143,7 @@ class CardHeader extends ConsumerWidget {
               title: Text(localizations.label_edit),
               onTap: () {
                 Navigator.of(context).pop();
-                // TODO: Implement edit functionality
-                _showEditNotImplemented(context, localizations);
+                _showEditDialog(context, postProviderNotifier, localizations);
               },
             ),
             ListTile(
@@ -179,13 +178,39 @@ class CardHeader extends ConsumerWidget {
     );
   }
 
-  void _showEditNotImplemented(BuildContext context, AppLocalizations localizations) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(localizations.feature_coming_soon),
-        duration: const Duration(seconds: 2),
+  Future<void> _showEditDialog(
+    BuildContext context,
+    PostNotifier postProviderNotifier,
+    AppLocalizations localizations,
+  ) async {
+    final controller = TextEditingController(text: post.caption);
+    final newCaption = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(localizations.label_edit),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLines: null,
+          textCapitalization: TextCapitalization.sentences,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(localizations.label_cancel),
+          ),
+          TextButton(
+            onPressed: () =>
+                Navigator.of(dialogContext).pop(controller.text.trim()),
+            child: Text(localizations.label_save),
+          ),
+        ],
       ),
     );
+    controller.dispose();
+
+    if (newCaption == null || newCaption == post.caption) return;
+    await postProviderNotifier.editPost(post.copyWith(caption: newCaption));
   }
 
   Future<void> _blockUser(

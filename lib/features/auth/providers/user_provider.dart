@@ -199,6 +199,15 @@ class UserNotifier extends StateNotifier<UserState> {
     _userCache.clear();
   }
 
+  // The auth-state change that follows a successful sign-in rebuilds
+  // [userProvider] and disposes this notifier while sign-in is still running
+  // (saving FCM token, loading the profile). Ignore writes after disposal
+  // instead of throwing, so the rest of the post-sign-in work can finish.
+  @override
+  set state(UserState value) {
+    if (mounted) super.state = value;
+  }
+
   @override
   void dispose() {
     clearCache();

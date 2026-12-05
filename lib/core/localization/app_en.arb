@@ -274,6 +274,8 @@
     "@label_delete": {},
     "label_edit": "Edit",
     "@label_edit": {},
+    "label_save": "Save",
+    "@label_save": {},
     "label_cancel": "Cancel",
     "@label_cancel": {},
     "profileUpdated": "Profile updated successfully!",

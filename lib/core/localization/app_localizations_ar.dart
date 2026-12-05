@@ -406,6 +406,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get label_edit => 'تعديل';
 
   @override
+  String get label_save => 'حفظ';
+
+  @override
   String get label_cancel => 'إلغاء';
 
   @override
