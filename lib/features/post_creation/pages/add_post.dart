@@ -294,6 +294,9 @@ class _PostState extends ConsumerState<AddPostPage> {
   }
 
   Future<void> _uploadImages() async {
+    // Ignore repeat taps while an upload is already running -- each extra tap
+    // used to upload the same images and create another copy of the post.
+    if (_loading) return;
     final imagesProvider = ref.read(imageSelectorProvider.notifier);
     final imageSelectorState = ref.read(imageSelectorProvider);
     if (!mounted) return;
@@ -371,8 +374,13 @@ class _PostState extends ConsumerState<AddPostPage> {
         bio: userData['bio'] ?? ''
       );
 
-      // Add the post
-      ref.read(postProvider.notifier).addPost(post);
+      // Add the post, and only report success if it actually saved.
+      final postNotifier = ref.read(postProvider.notifier);
+      final added = await postNotifier.addPost(post);
+      if (!added) {
+        _showSnackbar(postNotifier.lastError);
+        return;
+      }
 
       // Clear form and show success
       _captionController.clear();

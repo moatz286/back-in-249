@@ -223,47 +223,61 @@ class UserNotifier extends StateNotifier<UserState> {
     super.dispose();
   }
 
+  /// Creates the account and its profile. Throws [FirebaseAuthException] for
+  /// auth problems (email already in use, weak password, ...) so the form can
+  /// show them; if the profile can't be saved the just-created auth account is
+  /// removed again, so a failed sign-up never leaves an account without a
+  /// profile (which would then fail every later sign-in with "User not found").
   Future<void> signUp(
       String email, String password, String name, String handler) async {
-    try {
-      UserCredential userCredential =
-          await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+    final userCredential = await _auth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
 
-      User? firebaseUser = userCredential.user;
-      if (firebaseUser != null) {
-        UserModel userModel = UserModel(
-          id: firebaseUser.uid,
-          isPrivate: false,
-          email: email,
-          name: name,
-          handler: handler,
-          bio: '',
-          profilePicUrl: '',
-          password: '',
-          bookmarks: [],
-          posts: [],
-          followers: [],
-          following: [],
-        );
-
-        try {
-          await _firestore.collection('users').doc(firebaseUser.uid).set({
-            ...userModel.toMap(),
-            'nameLower': name.toLowerCase(),
-          });
-        } catch (e) {
-          state = state.copyWith(errorMessage: e.toString());
-        }
-
-        await DatabaseHelper().createUser(userModel);
-        state = state.copyWith(userModel: userModel);
-      }
-    } catch (e) {
-      state = state.copyWith(errorMessage: e.toString());
+    final firebaseUser = userCredential.user;
+    if (firebaseUser == null) {
+      throw FirebaseAuthException(
+          code: 'unknown', message: 'Sign-up returned no user.');
     }
+
+    final userModel = UserModel(
+      id: firebaseUser.uid,
+      isPrivate: false,
+      email: email,
+      name: name,
+      handler: handler,
+      bio: '',
+      profilePicUrl: '',
+      password: '',
+      bookmarks: [],
+      posts: [],
+      followers: [],
+      following: [],
+    );
+
+    try {
+      await _firestore.collection('users').doc(firebaseUser.uid).set({
+        ...userModel.toMap(),
+        'nameLower': name.toLowerCase(),
+      });
+    } catch (e) {
+      try {
+        await firebaseUser.delete();
+      } catch (_) {
+        // Best effort: the user can still retry sign-up or sign in.
+      }
+      state = state.copyWith(errorMessage: e.toString());
+      rethrow;
+    }
+
+    await DatabaseHelper().createUser(userModel);
+    state = state.copyWith(userModel: userModel);
+
+    // Not awaited: the notifications server can take ~1 minute to wake up and
+    // sign-up shouldn't wait for it.
+    unawaited(NotificationsServices.saveFCMTokenToServer(firebaseUser.uid)
+        .catchError((Object e) => debugPrint('FCM token save failed: $e')));
   }
 
   Future<void> updateUser() async {

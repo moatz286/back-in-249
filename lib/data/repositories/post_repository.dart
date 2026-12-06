@@ -38,7 +38,7 @@ class PostRepository {
         .limit(30)
         .snapshots()
         .asyncMap((snapshot) async {
-      return snapshot.docs.map((doc) => PostModel.fromMap(doc.data())).toList();
+      return snapshot.docs.map((doc) => PostModel.fromDoc(doc.id, doc.data())).toList();
     });
   }
 
@@ -50,9 +50,12 @@ class PostRepository {
     final userDoc = await _firestore.collection('users').doc(currentUserId).get();
     if (!userDoc.exists) return null;
 
-    final List<dynamic> following =
-        List.from(userDoc.data()?['following'] ?? []);
-    following.add(currentUserId);
+    // A set: if the user's own uid is already in `following` (or listed
+    // twice), a plain list would fetch those posts again in another chunk.
+    final List<dynamic> following = <dynamic>{
+      ...List.from(userDoc.data()?['following'] ?? []),
+      currentUserId,
+    }.toList();
 
     const whereInChunkSize = 30;
     final remotePosts = <PostModel>[];
@@ -67,9 +70,12 @@ class PostRepository {
           .collection('posts')
           .where('userId', whereIn: chunk)
           .get();
-      remotePosts.addAll(snapshot.docs
-          .map((doc) => PostModel.fromMap(doc.data() as Map<String, dynamic>)));
+      remotePosts.addAll(snapshot.docs.map((doc) =>
+          PostModel.fromDoc(doc.id, doc.data() as Map<String, dynamic>)));
     }
+    // Defensive: never return the same post twice.
+    final seenIds = <String>{};
+    remotePosts.retainWhere((p) => seenIds.add(p.id));
     remotePosts.sort((a, b) => b.timestamp.compareTo(a.timestamp));
 
     return await _cleanImagelessPosts(remotePosts);
@@ -105,15 +111,16 @@ class PostRepository {
   }
 
   /// Creates [post] in Firestore (when online) and always caches it locally.
-  /// Returns the post with its Firestore-assigned id when created online.
+  /// The document id is [post].id, so the stored `id` field, the document id,
+  /// the local cache key and the user's `posts` list all agree. (It used to
+  /// call `.add()`, which assigned a different id and left every layer with a
+  /// different one -- the source of duplicate posts and failing deletes.)
   Future<PostModel> createPost(PostModel post, {required bool hasInternet}) async {
     if (hasInternet) {
-      DocumentReference docRef =
-          await _firestore.collection('posts').add(post.toMap());
+      await _firestore.collection('posts').doc(post.id).set(post.toMap());
       await _firestore.collection('users').doc(post.userId).update({
-        'posts': FieldValue.arrayUnion([docRef.id])
+        'posts': FieldValue.arrayUnion([post.id])
       });
-      post = post.copyWith(id: docRef.id);
     }
     await _dbHelper.createPost(post);
     return post;

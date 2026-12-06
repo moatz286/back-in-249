@@ -54,7 +54,8 @@ class PostPreloader {
           .get();
 
       if (postsSnapshot.docs.isNotEmpty) {
-        return PostModel.fromMap(postsSnapshot.docs.first.data());
+        final doc = postsSnapshot.docs.first;
+        return PostModel.fromDoc(doc.id, doc.data());
       }
     } catch (e) {
       return null;

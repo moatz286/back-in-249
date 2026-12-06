@@ -210,7 +210,17 @@ class CardHeader extends ConsumerWidget {
     controller.dispose();
 
     if (newCaption == null || newCaption == post.caption) return;
-    await postProviderNotifier.editPost(post.copyWith(caption: newCaption));
+    final saved =
+        await postProviderNotifier.editPost(post.copyWith(caption: newCaption));
+    if (!saved && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              '${localizations.error}: ${postProviderNotifier.lastError}'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   Future<void> _blockUser(
@@ -326,27 +336,18 @@ class CardHeader extends ConsumerWidget {
     PostNotifier postProviderNotifier,
     AppLocalizations localizations,
   ) async {
-    try {
-      await postProviderNotifier.deletePost(post);
-      
-      if (!context.mounted) return;
-      
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(localizations.post_deleted),
-          backgroundColor: Colors.green,
-        ),
-      );
-    } catch (e) {
-      if (!context.mounted) return;
-      
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${localizations.error}: $e'),
-          backgroundColor: Colors.red,
-        ),
-      );
-    }
+    final deleted = await postProviderNotifier.deletePost(post);
+
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(deleted
+            ? localizations.post_deleted
+            : '${localizations.error}: ${postProviderNotifier.lastError}'),
+        backgroundColor: deleted ? Colors.green : Colors.red,
+      ),
+    );
   }
 }
 

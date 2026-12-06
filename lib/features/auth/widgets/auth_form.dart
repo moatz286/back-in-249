@@ -48,7 +48,6 @@ class _AuthFormState extends ConsumerState<AuthForm> {
       'AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz1234567890';
   final Random _rnd = Random();
   bool _isSignUpMode = false;
-  String _errorMessage = '';
 
   late bool _loading = false;
 
@@ -122,14 +121,14 @@ class _AuthFormState extends ConsumerState<AuthForm> {
         if (context.mounted) {
           showErrorMessage(
             context,
-            e.code,
+            getErrorMessage(e.code),
           );
         }
       } catch (error) {
         if (context.mounted) {
           showErrorMessage(
             context,
-            '$_errorMessage, An error occurred. Please try again.',
+            'An error occurred. Please try again.',
           );
         }
       }
@@ -184,6 +183,16 @@ class _AuthFormState extends ConsumerState<AuthForm> {
     switch (errorCode) {
       case 'invalid-email':
         return 'The email address is invalid.';
+      case 'email-already-in-use':
+        return 'An account already exists for this email. Try signing in.';
+      case 'weak-password':
+        return 'Password should be at least 6 characters.';
+      case 'network-request-failed':
+        return 'Network error. Please check your internet connection.';
+      case 'too-many-requests':
+        return 'Too many attempts. Please try again later.';
+      case 'invalid-credential':
+        return 'Wrong E-mail or password.';
       case 'user-not-found':
         return 'User not found. Please check your credentials.';
       case 'wrong-password':
@@ -199,12 +208,6 @@ class _AuthFormState extends ConsumerState<AuthForm> {
   }
 
   void showErrorMessage(BuildContext context, String message) {
-    if (mounted) {
-      setState(() {
-        _errorMessage = message;
-      });
-    }
-
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),

@@ -58,6 +58,13 @@ class PostModel {
     required this.bio,
   });
 
+  /// Builds a post from a Firestore document, always trusting the document id
+  /// over any `id` field stored inside the data. Older posts were written with
+  /// a client-side UUID in `id` that differed from the real document id, which
+  /// broke delete (it targeted a non-existent doc) and produced duplicates.
+  factory PostModel.fromDoc(String docId, Map<String, dynamic> data) =>
+      PostModel.fromMap({...data, 'id': docId});
+
   Map<String, dynamic> toMap() {
     return {
       'id': id,

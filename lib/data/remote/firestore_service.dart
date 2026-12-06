@@ -31,7 +31,7 @@ class FirestoreService {
           .get();
       results.addAll(
         snapshot.docs
-            .map((doc) => PostModel.fromMap(doc.data()))
+            .map((doc) => PostModel.fromDoc(doc.id, doc.data()))
             .where((p) => p.image.isNotEmpty),
       );
     }

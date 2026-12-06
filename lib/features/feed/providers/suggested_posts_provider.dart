@@ -153,7 +153,7 @@ class SuggestedPostsNotifier extends StateNotifier<SuggestedPostsState> {
     if (snapshot.docs.isNotEmpty) _lastDoc = snapshot.docs.last;
 
     return snapshot.docs
-        .map((doc) => PostModel.fromMap(doc.data()))
+        .map((doc) => PostModel.fromDoc(doc.id, doc.data()))
         .where((p) => p.image.isNotEmpty)
         .toList();
   }

@@ -143,17 +143,13 @@ class DatabaseHelper {
     await box.put(post.id, post);
   }
 
-  Future<void> deletePost(PostModel post) async {
-    final box = Hive.box<PostModel>(postsBox);
-    if (!box.containsKey(post.id)) throw Exception('Post not found');
-
-    await box.delete(post.id);
-    await cleanUpPostRelations(post.id);
-  }
+  /// Removes [post] from the local cache. Idempotent: a post that was never
+  /// cached (or is already gone) is not an error -- throwing here used to make
+  /// a delete that had already succeeded on Firestore report failure.
+  Future<void> deletePost(PostModel post) => deletePostById(post.id);
 
   Future<void> deletePostById(String postId) async {
     final box = Hive.box<PostModel>(postsBox);
-    if (!box.containsKey(postId)) throw Exception('Post not found');
 
     await box.delete(postId);
     await cleanUpPostRelations(postId);

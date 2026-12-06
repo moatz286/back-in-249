@@ -158,53 +158,76 @@ class PostNotifier extends StateNotifier<PostState> {
     }
   }
 
-  Future<void> addPost(PostModel post) async {
+  /// Message from the last failed operation ('' if none).
+  String get lastError => state.errorMessage;
+
+  /// Creates [post]. Returns true on success; on failure, [PostState.errorMessage]
+  /// is set and false is returned so callers don't report a false success.
+  Future<bool> addPost(PostModel post) async {
     state = state.copyWith(isLoading: true, errorMessage: '');
     try {
-      bool hasInternet = _ref.read(internetConnectionProvider);
-      post = await _repository.createPost(post, hasInternet: hasInternet);
+      final hasInternet = _ref.read(internetConnectionProvider);
+      final created =
+          await _repository.createPost(post, hasInternet: hasInternet);
 
-      // Update the state with the new post
-      state = state
-          .copyWith(postsFromFollowers: [...state.postsFromFollowers, post]);
+      // Newest first, and never twice: drop any entry with the same id (e.g.
+      // a refetch that landed while the upload was finishing).
+      state = state.copyWith(postsFromFollowers: [
+        created,
+        ...state.postsFromFollowers.where((p) => p.id != created.id),
+      ]);
+      return true;
     } catch (error) {
       state = state.copyWith(
           errorMessage: "Error adding post: ${error.toString()}");
+      return false;
     } finally {
       state = state.copyWith(isLoading: false);
     }
   }
 
-  Future<void> editPost(PostModel post) async {
+  /// Saves an edited post and updates it in place in the feed. Returns true
+  /// on success.
+  Future<bool> editPost(PostModel post) async {
     state = state.copyWith(isLoading: true, errorMessage: '');
     try {
-      bool hasInternet = _ref.read(internetConnectionProvider);
+      final hasInternet = _ref.read(internetConnectionProvider);
       await _repository.editPost(post, hasInternet: hasInternet);
+      state = state.copyWith(
+        postsFromFollowers: [
+          for (final p in state.postsFromFollowers) p.id == post.id ? post : p
+        ],
+      );
+      return true;
     } catch (error) {
       state = state.copyWith(
           errorMessage: "Error editing post: ${error.toString()}");
+      return false;
     } finally {
       state = state.copyWith(isLoading: false);
     }
   }
 
-  Future<void> deletePost(PostModel post) async {
+  /// Deletes [post]. Returns true only if it was actually deleted; on failure
+  /// the post stays in the feed and [PostState.errorMessage] is set.
+  Future<bool> deletePost(PostModel post) async {
     state = state.copyWith(isLoading: true, errorMessage: '');
     try {
-      bool hasInternet = _ref.read(internetConnectionProvider);
+      final hasInternet = _ref.read(internetConnectionProvider);
       await _repository.deletePost(post, hasInternet: hasInternet);
 
-      // Update the state by removing the deleted post
       state = state.copyWith(
         postsFromFollowers:
             state.postsFromFollowers.where((p) => p.id != post.id).toList(),
         isLoading: false,
       );
+      return true;
     } catch (error) {
       state = state.copyWith(
         errorMessage: "Error deleting post: ${error.toString()}",
         isLoading: false,
       );
+      return false;
     }
   }
 
