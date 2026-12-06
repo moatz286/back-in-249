@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
+import 'package:back_in_249/core/config/hive_config.dart';
 import 'package:back_in_249/models/post.dart';
 import 'package:back_in_249/data/local/database_helper.dart';
 
@@ -47,6 +49,14 @@ class PostRepository {
   /// limit), merging the results, and purging any imageless posts along the
   /// way. Returns null if the user's own Firestore doc doesn't exist.
   Future<List<PostModel>?> fetchFollowingPosts(String currentUserId) async {
+    // We're online here, so first replay anything queued while offline;
+    // otherwise a post deleted offline would reappear in this very fetch.
+    try {
+      await flushPendingOps(currentUserId);
+    } catch (e) {
+      debugPrint('Could not flush pending post operations: $e');
+    }
+
     final userDoc = await _firestore.collection('users').doc(currentUserId).get();
     if (!userDoc.exists) return null;
 
@@ -73,15 +83,30 @@ class PostRepository {
       remotePosts.addAll(snapshot.docs.map((doc) =>
           PostModel.fromDoc(doc.id, doc.data() as Map<String, dynamic>)));
     }
-    // Defensive: never return the same post twice.
+    // Defensive: never return the same post twice, and never show a post
+    // whose delete is queued but couldn't be sent yet.
+    final pendingDeletes = await _pendingIdsFor('delete');
     final seenIds = <String>{};
-    remotePosts.retainWhere((p) => seenIds.add(p.id));
+    remotePosts.retainWhere(
+        (p) => !pendingDeletes.contains(p.id) && seenIds.add(p.id));
     remotePosts.sort((a, b) => b.timestamp.compareTo(a.timestamp));
 
     return await _cleanImagelessPosts(remotePosts);
   }
 
-  Future<void> cachePosts(List<PostModel> posts) => _dbHelper.insertPosts(posts);
+  /// Makes the local cache mirror [posts] (the latest full server result):
+  /// cached posts no longer on the server -- deleted, or from someone since
+  /// unfollowed -- are dropped, except posts created offline that haven't been
+  /// pushed yet. This replaces the old sync step that read the *entire* posts
+  /// collection just to learn which ids still exist.
+  Future<void> replaceCachedPosts(List<PostModel> posts) async {
+    final keep = <String>{
+      ...posts.map((p) => p.id),
+      ...await _pendingIdsFor('create'),
+    };
+    await _dbHelper.cleanUpPosts(keep.toList());
+    await _dbHelper.insertPosts(posts);
+  }
 
   /// Deletes every imageless post in [posts] from both Firestore and the
   /// local Hive database, then returns only the posts that have at least one
@@ -110,58 +135,139 @@ class PostRepository {
     return posts.where((p) => p.image.isNotEmpty).toList();
   }
 
+  // ---- Offline operation queue -------------------------------------------
+  //
+  // Creates, edits and deletes done while offline used to touch only the local
+  // cache: an offline delete was silently undone by the next fetch, and the
+  // old sync pushed whole cached posts back up (clobbering other users'
+  // reactions with stale counts). Now each offline change is recorded as a
+  // small op keyed by post id and replayed, field-limited, on reconnect.
+
+  Future<Box> _ops() async => Hive.isBoxOpen(HiveConfig.pendingPostOpsBox)
+      ? Hive.box(HiveConfig.pendingPostOpsBox)
+      : await Hive.openBox(HiveConfig.pendingPostOpsBox);
+
+  Future<Set<String>> _pendingIdsFor(String op) async {
+    try {
+      final ops = await _ops();
+      return {
+        for (final key in ops.keys)
+          if (ops.get(key) is Map && (ops.get(key) as Map)['op'] == op)
+            key.toString()
+      };
+    } catch (_) {
+      return {};
+    }
+  }
+
   /// Creates [post] in Firestore (when online) and always caches it locally.
   /// The document id is [post].id, so the stored `id` field, the document id,
   /// the local cache key and the user's `posts` list all agree. (It used to
   /// call `.add()`, which assigned a different id and left every layer with a
   /// different one -- the source of duplicate posts and failing deletes.)
+  /// Offline, the post is cached and queued for [flushPendingOps].
   Future<PostModel> createPost(PostModel post, {required bool hasInternet}) async {
     if (hasInternet) {
       await _firestore.collection('posts').doc(post.id).set(post.toMap());
       await _firestore.collection('users').doc(post.userId).update({
         'posts': FieldValue.arrayUnion([post.id])
       });
+    } else {
+      await (await _ops()).put(post.id, {'op': 'create', 'userId': post.userId});
     }
     await _dbHelper.createPost(post);
     return post;
   }
 
+  /// Saves an edited post. Only the user-editable fields (caption, location)
+  /// are written: sending the whole post would overwrite `emojis` and
+  /// `totalReactions` with whatever (possibly stale) copy this device holds.
   Future<void> editPost(PostModel post, {required bool hasInternet}) async {
     if (hasInternet) {
-      await _firestore.collection('posts').doc(post.id).update(post.toMap());
+      await _firestore.collection('posts').doc(post.id).update({
+        'caption': post.caption,
+        'location': post.location,
+      });
+    } else {
+      final ops = await _ops();
+      final existing = ops.get(post.id);
+      // A post created offline is pushed whole from the cache when it syncs,
+      // so its edit needs no op of its own.
+      if (!(existing is Map && existing['op'] == 'create')) {
+        await ops.put(post.id, {'op': 'edit', 'userId': post.userId});
+      }
     }
     await _dbHelper.updatePost(post);
   }
 
   Future<void> deletePost(PostModel post, {required bool hasInternet}) async {
+    final ops = await _ops();
     if (hasInternet) {
-      await deleteFromFirestore(post);
+      await _deleteRemote(post.id, post.userId, post.image);
+      await ops.delete(post.id); // drop any queued op for this post
+    } else {
+      final existing = ops.get(post.id);
+      if (existing is Map && existing['op'] == 'create') {
+        // Created and deleted without ever reaching the server.
+        await ops.delete(post.id);
+      } else {
+        await ops.put(post.id, {
+          'op': 'delete',
+          'userId': post.userId,
+          'images': List<String>.from(post.image),
+        });
+      }
     }
     await _deleteFromLocalDatabase(post);
   }
 
-  Future<void> deleteFromFirestore(PostModel post) async {
-    // Ensure image list is non-null
-    final images = post.image;
+  Future<void> deleteFromFirestore(PostModel post) =>
+      _deleteRemote(post.id, post.userId, post.image);
 
+  /// Deletes a post from Firestore and Storage.
+  ///
+  /// Order matters: the document goes FIRST. It used to be images first, so a
+  /// failed document delete (permissions, network) left a post that still
+  /// existed but whose images were already gone. The document delete is the
+  /// step whose failure must be reported; the rest is cleanup that must not
+  /// turn a successful delete into an error.
+  Future<void> _deleteRemote(
+      String postId, String userId, List<String> images) async {
+    final docRef = _firestore.collection('posts').doc(postId);
+    // Deleting a non-existent doc is denied by the rules (they read the
+    // stored owner), so an already-deleted post must not be attempted again.
+    if ((await docRef.get()).exists) {
+      await docRef.delete();
+    }
+
+    try {
+      await _firestore.collection('users').doc(userId).update({
+        'posts': FieldValue.arrayRemove([postId]),
+      });
+    } catch (e) {
+      debugPrint('Could not remove $postId from the user post list: $e');
+    }
+
+    await _deleteStorageFiles(postId, images);
+  }
+
+  /// Best-effort removal of a post's images; never throws.
+  Future<void> _deleteStorageFiles(String postId, List<String> images) async {
     if (images.isNotEmpty) {
-      // Delete images referenced by URLs
-      for (String imageUrl in images) {
+      for (final imageUrl in images) {
         if (imageUrl.isEmpty) continue;
-
         try {
           Reference fileRef;
           try {
             fileRef = _storage.refFromURL(imageUrl);
           } catch (_) {
             // Fallback: extract filename from URL and build a ref (legacy behavior)
-            Uri uri = Uri.parse(imageUrl);
-            String decodedPath = Uri.decodeFull(uri.path);
-            String fileName =
+            final uri = Uri.parse(imageUrl);
+            final decodedPath = Uri.decodeFull(uri.path);
+            final fileName =
                 decodedPath.substring(decodedPath.lastIndexOf('/') + 1);
             fileRef = _storage.ref().child('images/posts/$fileName');
           }
-
           await fileRef.delete();
         } on FirebaseException catch (e) {
           if (e.code == 'object-not-found' ||
@@ -174,47 +280,78 @@ class PostRepository {
           debugPrint('Error deleting image reference for url $imageUrl: $e');
         }
       }
-    } else {
-      // No image URLs provided on the post.
-      // Attempt to delete any files stored under a conventional folder for this post:
-      // e.g. images/posts/{post.id} — this helps when post.image is empty but files exist.
-      try {
-        final folderRef = _storage.ref().child('images/posts/${post.id}');
-        final listResult = await folderRef.listAll();
-        for (final itemRef in listResult.items) {
-          try {
-            await itemRef.delete();
-          } on FirebaseException catch (e) {
-            if (e.code == 'object-not-found' ||
-                e.code == 'storage/object-not-found') {
-              debugPrint(
-                  'File not found during folder cleanup: ${itemRef.fullPath}');
-            } else {
-              debugPrint(
-                  'FirebaseException deleting item ${itemRef.fullPath}: $e');
-            }
-          } catch (e) {
-            debugPrint('Error deleting item ${itemRef.fullPath}: $e');
-          }
-        }
-      } on FirebaseException catch (e) {
-        if (e.code == 'object-not-found' ||
-            e.code == 'storage/object-not-found') {
-          debugPrint('No storage folder found for post ${post.id}');
-        } else {
-          debugPrint(
-              'FirebaseException listing folder for post ${post.id}: $e');
-        }
-      } catch (e) {
-        debugPrint('Error during folder cleanup for post ${post.id}: $e');
-      }
+      return;
     }
 
-    // Delete post document and remove its id from the user's posts list
-    await _firestore.collection('posts').doc(post.id).delete();
-    await _firestore.collection('users').doc(post.userId).update({
-      'posts': FieldValue.arrayRemove([post.id]),
-    });
+    // No image URLs on the post: clear anything under its conventional folder.
+    try {
+      final listResult =
+          await _storage.ref().child('images/posts/$postId').listAll();
+      for (final itemRef in listResult.items) {
+        try {
+          await itemRef.delete();
+        } catch (e) {
+          debugPrint('Error deleting item ${itemRef.fullPath}: $e');
+        }
+      }
+    } catch (e) {
+      debugPrint('No storage cleanup for post $postId: $e');
+    }
+  }
+
+  /// Replays the offline operations recorded for [userId]. Each op is
+  /// field-limited and independent: one that fails stays queued for the next
+  /// sync, and ops for other signed-in users are left alone.
+  Future<void> flushPendingOps(String userId) async {
+    final ops = await _ops();
+    for (final key in ops.keys.toList()) {
+      final raw = ops.get(key);
+      if (raw is! Map) {
+        await ops.delete(key);
+        continue;
+      }
+      final op = Map<String, dynamic>.from(raw);
+      if (op['userId'] != userId) continue;
+      final postId = key.toString();
+
+      try {
+        switch (op['op']) {
+          case 'delete':
+            await _deleteRemote(
+                postId, userId, List<String>.from(op['images'] ?? const []));
+            break;
+          case 'create':
+            final local = _dbHelper.getCachedPost(postId);
+            if (local != null) {
+              await _firestore
+                  .collection('posts')
+                  .doc(postId)
+                  .set(local.toMap());
+              await _firestore.collection('users').doc(userId).update({
+                'posts': FieldValue.arrayUnion([postId]),
+              });
+            }
+            break;
+          case 'edit':
+            final local = _dbHelper.getCachedPost(postId);
+            if (local != null) {
+              try {
+                await _firestore.collection('posts').doc(postId).update({
+                  'caption': local.caption,
+                  'location': local.location,
+                });
+              } on FirebaseException catch (e) {
+                // Deleted elsewhere in the meantime: nothing left to edit.
+                if (e.code != 'not-found') rethrow;
+              }
+            }
+            break;
+        }
+        await ops.delete(key);
+      } catch (e) {
+        debugPrint('Pending $postId ${op['op']} failed, will retry: $e');
+      }
+    }
   }
 
   Future<void> _deleteFromLocalDatabase(PostModel post) async {
@@ -228,35 +365,10 @@ class PostRepository {
     }
   }
 
-  /// Reconciles the local Hive cache with Firestore for [userId]: drops
-  /// local posts no longer on Firestore, cleans up any local imageless
-  /// posts, and pushes the user's own remaining local posts up.
-  Future<void> syncWithFirebase(String userId) async {
-    final firestorePosts = await _firestore.collection('posts').get();
-    final firestorePostIds =
-        firestorePosts.docs.map((doc) => doc.id).toList();
-
-    await _dbHelper.cleanUpPosts(firestorePostIds);
-
-    List<PostModel> localPosts = await _dbHelper.readPosts();
-
-    final batch = _firestore.batch();
-    for (PostModel localPost in localPosts) {
-      if (localPost.userId != userId) continue;
-      // Never upload imageless posts – clean them up instead.
-      if (localPost.image.isEmpty) {
-        await _cleanImagelessPosts([localPost]);
-        continue;
-      }
-      final docRef = _firestore.collection('posts').doc(localPost.id);
-      if (!(await docRef.get()).exists) {
-        batch.set(docRef, localPost.toMap());
-      } else {
-        batch.update(docRef, localPost.toMap());
-      }
-    }
-    await batch.commit();
-  }
+  /// Pushes offline changes made by [userId] to Firestore. Cache cleanup now
+  /// happens in [replaceCachedPosts] from the regular feed fetch, so there is
+  /// no longer a read of the whole `posts` collection here.
+  Future<void> syncWithFirebase(String userId) => flushPendingOps(userId);
 
   Future<void> reportPost(String postId, String reportedBy, String report) {
     return _firestore.collection('reported_posts').add({

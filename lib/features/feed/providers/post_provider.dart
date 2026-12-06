@@ -138,9 +138,7 @@ class PostNotifier extends StateNotifier<PostState> {
         final validPosts = await _repository.fetchFollowingPosts(firebaseUser.uid);
 
         if (validPosts != null) {
-          if (validPosts.isNotEmpty) {
-            await _repository.cachePosts(validPosts);
-          }
+          await _repository.replaceCachedPosts(validPosts);
           state = state.copyWith(
               postsFromFollowers: validPosts, isLoading: false);
         } else {

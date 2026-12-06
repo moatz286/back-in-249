@@ -6,6 +6,10 @@ import 'package:back_in_249/models/notification.dart';
 import 'package:back_in_249/models/reaction.dart';
 
 class HiveConfig {
+  /// Post creates/edits/deletes made while offline, replayed on reconnect
+  /// (see PostRepository.flushPendingOps). Keyed by post id.
+  static const String pendingPostOpsBox = 'pending_post_ops';
+
   static bool _adaptersRegistered = false;
 
   static Future<void> init() async {
@@ -53,6 +57,9 @@ class HiveConfig {
       if (!Hive.isBoxOpen('app_settings')) {
         await Hive.openBox('app_settings');
       }
+      if (!Hive.isBoxOpen(pendingPostOpsBox)) {
+        await Hive.openBox(pendingPostOpsBox);
+      }
     } catch (e) {
       await _recreateBoxes();
     }
@@ -67,6 +74,7 @@ class HiveConfig {
       await Hive.deleteBoxFromDisk('notifications');
       await Hive.deleteBoxFromDisk('bookmarks');
       await Hive.deleteBoxFromDisk('app_settings');
+      await Hive.deleteBoxFromDisk(pendingPostOpsBox);
       
       // Recreate boxes
       await Hive.openBox<UserModel>('users');
@@ -75,6 +83,7 @@ class HiveConfig {
       await Hive.openBox<NotificationModel>('notifications');
       await Hive.openBox<List<String>>('bookmarks');
       await Hive.openBox('app_settings');
+      await Hive.openBox(pendingPostOpsBox);
       
     } catch (e) {
       rethrow;
@@ -85,7 +94,8 @@ class HiveConfig {
   static Future<void> clearAllData() async {
     try {
       final boxes = [
-        'users', 'posts', 'reactions', 'notifications', 'bookmarks', 'app_settings'
+        'users', 'posts', 'reactions', 'notifications', 'bookmarks', 'app_settings',
+        pendingPostOpsBox,
       ];
       
       for (final boxName in boxes) {

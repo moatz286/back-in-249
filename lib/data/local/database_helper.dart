@@ -134,6 +134,11 @@ class DatabaseHelper {
         .toList();
   }
 
+  /// The cached copy of [postId], or null. Unlike [readPosts] this has no
+  /// side effects (no Firestore reads to backfill author info).
+  PostModel? getCachedPost(String postId) =>
+      Hive.box<PostModel>(postsBox).get(postId);
+
   Future<void> updatePost(PostModel post) async {
     final box = Hive.box<PostModel>(postsBox);
 
