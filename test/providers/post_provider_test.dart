@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'package:back_in_249/core/config/hive_config.dart';
+import 'package:back_in_249/core/connectivity/internet_connection_provider.dart';
 import 'package:back_in_249/features/feed/providers/post_provider.dart';
 
 Map<String, dynamic> _postMap(String id, String userId) => {
@@ -39,6 +40,8 @@ Future<void> _awaitSettled(ProviderContainer container) async {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   setUpAll(() async {
     final tempDir =
         Directory.systemTemp.createTempSync('back_in_249_post_provider_test');
@@ -70,6 +73,9 @@ void main() {
 
     final auth = MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: 'u1'));
     final container = ProviderContainer(overrides: [
+      internetConnectionProvider.overrideWith(
+        (ref) => InternetConnectionNotifier(skipRealCheck: true),
+      ),
       postProvider.overrideWith((ref) => PostNotifier(
             ref,
             auth: auth,
@@ -96,6 +102,9 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final auth = MockFirebaseAuth(signedIn: false);
     final container = ProviderContainer(overrides: [
+      internetConnectionProvider.overrideWith(
+        (ref) => InternetConnectionNotifier(skipRealCheck: true),
+      ),
       postProvider.overrideWith((ref) => PostNotifier(
             ref,
             auth: auth,
