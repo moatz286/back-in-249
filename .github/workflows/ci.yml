@@ -85,6 +85,11 @@ jobs:
         run: flutter pub get
 
       - name: Build release AAB
+        # R8 under AGP 9 needs far more than the 1280 MB heap that
+        # android/gradle.properties keeps for low-RAM local machines; a
+        # command-line -D property overrides that file.
+        env:
+          GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
         run: flutter build appbundle --release
 
       # ── Upload to Play Store internal track ─────────────────────────────────
