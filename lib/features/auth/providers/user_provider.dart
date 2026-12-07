@@ -13,6 +13,7 @@ import 'package:back_in_249/features/auth/providers/auth_provider.dart';
 import 'package:back_in_249/data/local/database_provider.dart';
 import 'package:back_in_249/features/notifications/services/notifications_channels.dart';
 import 'package:back_in_249/core/navigation/pages_provider.dart';
+import 'package:back_in_249/features/feed/services/images_preloader.dart' show RootKey;
 
 // Define the state for UserProvider
 
@@ -511,33 +512,43 @@ Future<void> signInWithGoogle(String handler, WidgetRef ref,
     }
   }
 
+  /// Signs the user out.
+  ///
+  /// The screen that triggered this (a bottom sheet, Settings, ...) is torn
+  /// down as soon as auth state changes, so everything needing [ref] is
+  /// grabbed first. The root MaterialApp swaps its `home` in place on sign-out,
+  /// which leaves any route stacked above it on top of the login screen -- so
+  /// those routes are popped up front. Nothing here waits on the network: it
+  /// used to run a Firestore query before signing out (making logout fail
+  /// offline) and awaited a slow, timeout-less HTTP call afterwards (leaving
+  /// the sheet on screen for as long as the server took to answer).
   Future<void> signOut(WidgetRef ref) async {
+    final pageController = ref.read(pageControllerProvider.notifier);
+    final postNotifier = ref.read(postProvider.notifier);
+    final currentUserId = _auth.currentUser?.uid;
+
+    // Close bottom sheets, dialogs and pushed pages (Settings, ...) at once.
+    RootKey.navigatorKey.currentState?.popUntil((route) => route.isFirst);
+
     try {
-      final currentUserId = _auth.currentUser?.uid;
       if (currentUserId != null) {
-        // Get the user's valid post IDs from Firestore
-        final postsSnapshot = await _firestore
-            .collection('posts')
-            .where('userId', isEqualTo: currentUserId)
-            .get();
+        // Stop pushing to this device. Fire-and-forget with a cap: logout must
+        // not depend on the notifications server being awake.
+        unawaited(NotificationsServices.deleteFCMTokenFromServer(currentUserId)
+            .timeout(const Duration(seconds: 15))
+            .catchError(
+                (Object e) => debugPrint('FCM token cleanup failed: $e')));
 
-        final validPostIds = postsSnapshot.docs.map((doc) => doc.id).toList();
-
-        // Clean up local database
-        await _dbHelper.cleanUpPosts(validPostIds);
+        // Keep only this user's own cached posts (local lookup, no network).
+        await _dbHelper.cleanUpPosts(_dbHelper.cachedPostIdsForUser(currentUserId));
       }
-      ref.read(pageControllerProvider.notifier).setPage(0);
-
-      ref
-          .read(pageControllerProvider.notifier)
-          .reset(); // Reset the PageController
-      await _auth.signOut();
-      if (currentUserId != null) {
-        await NotificationsServices.deleteFCMTokenFromServer(currentUserId);
-      }
+      pageController.setPage(0);
+      pageController.reset(); // Reset the PageController
+      postNotifier.reset();
       clearCache();
+
+      await _auth.signOut();
       state = UserState();
-      ref.read(postProvider.notifier).reset();
     } catch (e) {
       state = state.copyWith(errorMessage: 'Error during logout: $e');
     }

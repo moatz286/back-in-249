@@ -101,9 +101,8 @@ class SettingsPage extends ConsumerWidget {
             ),
             ListTile(
               onTap: () async {
-                if (context.mounted) {
-                  await ref.read(userProvider.notifier).signOut(ref);
-                }
+                // signOut() pops this page and returns to the login screen.
+                await ref.read(userProvider.notifier).signOut(ref);
               },
               leading:
                   const Icon(Icons.exit_to_app_outlined, color: Colors.red),

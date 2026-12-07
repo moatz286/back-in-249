@@ -120,11 +120,8 @@ void showOptionsMenu(BuildContext context, WidgetRef ref, String uid) {
                 ),
                 ListTile(
                   onTap: () async {
-                    if (context.mounted) {
-                      await ref.read(userProvider.notifier).signOut(ref);
-                      if (!context.mounted) return;
-                      Navigator.of(context).pop();
-                    }
+                    // signOut() closes this sheet (and any pushed pages) itself.
+                    await ref.read(userProvider.notifier).signOut(ref);
                   },
                   leading:
                       const Icon(Icons.exit_to_app_outlined, color: Colors.red),

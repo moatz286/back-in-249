@@ -134,6 +134,14 @@ class DatabaseHelper {
         .toList();
   }
 
+  /// Ids of the cached posts written by [userId] (local only).
+  List<String> cachedPostIdsForUser(String userId) =>
+      Hive.box<PostModel>(postsBox)
+          .values
+          .where((p) => p.userId == userId)
+          .map((p) => p.id)
+          .toList();
+
   /// The cached copy of [postId], or null. Unlike [readPosts] this has no
   /// side effects (no Firestore reads to backfill author info).
   PostModel? getCachedPost(String postId) =>
