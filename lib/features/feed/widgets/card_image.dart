@@ -1,171 +1,167 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:zoom_pinch_overlay/zoom_pinch_overlay.dart';
 import 'package:back_in_249/core/widgets/post_image_fallback.dart';
 
-/// Fixed height for a post's image area, matched against
-/// `ShimmerPostCard`'s 280px placeholder (slightly taller) so the real post
-/// doesn't visibly jump in size once it replaces the shimmer.
-const double kPostImageHeight = 300;
+/// Width / height of a post's image area in portrait (square) and landscape.
+///
+/// The area is sized from the width it is given instead of a fixed pixel
+/// height, so it is the same shape on every screen and never overflows. Every
+/// post's image area is identical in size whatever the photo's own shape --
+/// photos are cropped to fill it (`BoxFit.cover`).
+const double kPostImageAspectPortrait = 1.0;
+const double kPostImageAspectLandscape = 16 / 9;
 
-Widget cardImage(
-    BuildContext context, double width, double height, List<String> images, String location) {
-  final imageWidth = width - 20;
-  final theme = Theme.of(context);
-  // final isDarkMode = ref.rethemeProvider
-  return images.length == 1
-      ? Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(15),
-            child: Stack(
-              children: [
-                SizedBox(
-                  // Was `CachedNetworkImage(imageUrl: images[0]).height`,
-                  // which reads the `height` *constructor parameter* of a
-                  // freshly-built widget that was never passed one -- always
-                  // null, so this box sized itself to each photo's own
-                  // aspect ratio via BoxFit.fitHeight below. That made every
-                  // post card a different height and didn't match
-                  // ShimmerPostCard's fixed placeholder, causing a visible
-                  // layout jump once the real image loaded in.
-                  height: kPostImageHeight,
-                  child: Stack(
-                    alignment: Alignment.bottomLeft,
-                    children: [
-                      ZoomOverlay(
-                        twoTouchOnly: true,
-                        child: CachedNetworkImage(
-                          fit: BoxFit.cover,
-                          errorWidget: (context, url, error) =>
-                              PostImageFallback(
-                            width: imageWidth,
-                            height: kPostImageHeight,
-                            isError: true,
-                          ),
-                          placeholder: (contextImage, url) =>
-                              PostImageFallback(
-                            width: imageWidth,
-                            height: kPostImageHeight,
-                          ),
-                          imageUrl: images[0],
-                          width: width,
-                          height: kPostImageHeight,
+/// The images of one post: a single photo, or a swipeable gallery with a page
+/// counter and dots. The location (if any) sits on a soft gradient at the
+/// bottom-left.
+class PostImages extends StatefulWidget {
+  final List<String> images;
+  final String location;
+
+  const PostImages({super.key, required this.images, required this.location});
+
+  @override
+  State<PostImages> createState() => _PostImagesState();
+}
+
+class _PostImagesState extends State<PostImages> {
+  int _page = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+    final images = widget.images;
+    final many = images.length > 1;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: AspectRatio(
+          aspectRatio:
+              isLandscape ? kPostImageAspectLandscape : kPostImageAspectPortrait,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (images.isEmpty)
+                const PostImageFallback(isError: true)
+              else if (many)
+                PageView.builder(
+                  itemCount: images.length,
+                  onPageChanged: (i) => setState(() => _page = i),
+                  itemBuilder: (_, i) => _photo(images[i]),
+                )
+              else
+                _photo(images.first),
+              // Bottom shade so the location stays readable on any photo.
+              if (widget.location.isNotEmpty)
+                const Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: 90,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Colors.transparent, Colors.black54],
                         ),
                       ),
-                      location.isEmpty ? const SizedBox() : Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Container(
-                                padding: const EdgeInsets.all(4.0),
-                                color: Colors.black12,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                  children: [
-                                     Icon(Icons.location_on_outlined, color: Colors.white.withValues(alpha:0.7),),
-                                    Text(location,style: TextStyle(color: Colors.white.withValues(alpha:0.8), fontWeight: FontWeight.w600),),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      )
-                    ],
+                    ),
                   ),
                 ),
-              ],
-            ),
-          ),
-        )
-      :  CarouselSlider(
-      items: images
-          .map(
-            (item) => SizedBox(
-              height: kPostImageHeight,
-              width: width,    // Set to full screen width
-              child: Stack(
-                alignment: Alignment.topRight,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(15),
-                      child: Stack(
-                        alignment: Alignment.bottomLeft,
-                        children: [
-                          CachedNetworkImage(
-                            placeholder: (context, url) => PostImageFallback(
-                              width: imageWidth,
-                              height: kPostImageHeight,
-                            ),
-                            errorWidget: (context, url, error) =>
-                                PostImageFallback(
-                              width: imageWidth,
-                              height: kPostImageHeight,
-                              isError: true,
-                            ),
-                            imageUrl: item,
-                            fit: BoxFit.cover, // Fill the area without distortion
-                            width: width,      // Ensures width is filled
-                            height: kPostImageHeight,
-                          ),
-                          location.isEmpty ? const SizedBox() : Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Container(
-                                padding: const EdgeInsets.all(4.0),
-                                color: Colors.white12,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                  children: [
-                                     Icon(Icons.location_on_outlined, color: theme.appBarTheme.backgroundColor,),
-                                    Text(location,style: TextStyle(color: theme.cardColor, fontWeight: FontWeight.w600),),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      )
-                        ],
+              if (widget.location.isNotEmpty)
+                Positioned(
+                  left: 12,
+                  bottom: 10,
+                  right: many ? 90 : 12,
+                  child: IgnorePointer(child: _locationLabel(widget.location)),
+                ),
+              if (many) ...[
+                Positioned(
+                  top: 10,
+                  right: 10,
+                  child: IgnorePointer(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.black45,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        '${_page + 1}/${images.length}',
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600),
                       ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.black38,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Text(
-                          "${images.indexOf(item) + 1}/${images.length}",
-                          style: const TextStyle(color: Colors.white, fontSize: 14),
-                        ),
-                      ),
-                    ),
-                  )
-                ],
-              ),
-            ),
-          )
-          .toList(),
-      options: CarouselOptions(
-        height: kPostImageHeight,
-        autoPlay: false,
-        enableInfiniteScroll: false,
-        padEnds: false,
-        viewportFraction: 1,
+                ),
+                Positioned(
+                  right: 12,
+                  bottom: 14,
+                  child: IgnorePointer(child: _dots(images.length)),
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
+  }
+
+  Widget _photo(String url) => ZoomOverlay(
+        twoTouchOnly: true,
+        child: CachedNetworkImage(
+          imageUrl: url,
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+          placeholder: (_, __) => const PostImageFallback(),
+          errorWidget: (_, __, ___) => const PostImageFallback(isError: true),
+        ),
+      );
+
+  Widget _locationLabel(String location) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.location_on, color: Colors.white, size: 18),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              location,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+                shadows: [Shadow(blurRadius: 4, color: Colors.black54)],
+              ),
+            ),
+          ),
+        ],
+      );
+
+  Widget _dots(int count) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < count && i < 8; i++)
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              margin: const EdgeInsets.symmetric(horizontal: 2),
+              width: i == _page ? 14 : 6,
+              height: 6,
+              decoration: BoxDecoration(
+                color: i == _page ? Colors.white : Colors.white54,
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+        ],
+      );
 }

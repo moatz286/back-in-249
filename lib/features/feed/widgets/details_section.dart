@@ -5,7 +5,6 @@ import 'package:expandable_text/expandable_text.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:back_in_249/core/theme/theme_provider.dart';
 
 class DetailsSection extends ConsumerStatefulWidget {
   final PostModel post;
@@ -38,29 +37,14 @@ class _DetailsSectionState extends ConsumerState<DetailsSection> {
     final localizations = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final textColor = theme.textTheme.bodyLarge!.color;
-    final themeState = ref.watch(themeProvider);
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
         final post = widget.post;
 
     return Container(
-      key: UniqueKey(),
       width: double.infinity,
       padding: EdgeInsets.symmetric(
-          horizontal: isLandscape ? 20 : 10, vertical: isLandscape ? 16 : 8),
-      decoration: BoxDecoration(
-        color: themeState.isDarkMode
-            ? theme.appBarTheme.backgroundColor
-            : theme.scaffoldBackgroundColor,
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha:0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+          horizontal: isLandscape ? 20 : 14, vertical: isLandscape ? 12 : 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -107,8 +91,6 @@ class _DetailsSectionState extends ConsumerState<DetailsSection> {
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          const Divider(),
         ],
       ),
     );
