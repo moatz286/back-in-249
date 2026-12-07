@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -156,6 +159,22 @@ class PostNotifier extends StateNotifier<PostState> {
     }
   }
 
+  /// Applies a reaction change to the matching post in place (feed state and
+  /// local cache). Replaces refetching the whole feed after every reaction.
+  /// A no-op if the post isn't in the feed (e.g. opened from a link).
+  void applyReaction(
+      String postId, Map<String, dynamic> emojis, int totalReactions) {
+    final index = state.postsFromFollowers.indexWhere((p) => p.id == postId);
+    if (index == -1) return;
+
+    final updated = state.postsFromFollowers[index]
+        .copyWith(emojis: emojis, totalReactions: totalReactions);
+    final posts = [...state.postsFromFollowers]..[index] = updated;
+    state = state.copyWith(postsFromFollowers: posts);
+    unawaited(_repository.updateCachedPost(updated).catchError(
+        (Object e) => debugPrint('Could not cache reaction update: $e')));
+  }
+
   /// Message from the last failed operation ('' if none).
   String get lastError => state.errorMessage;
 
@@ -193,7 +212,9 @@ class PostNotifier extends StateNotifier<PostState> {
       await _repository.editPost(post, hasInternet: hasInternet);
       state = state.copyWith(
         postsFromFollowers: [
-          for (final p in state.postsFromFollowers) p.id == post.id ? post : p
+          for (final p in state.postsFromFollowers) p.id == post.id
+              ? p.copyWith(caption: post.caption, location: post.location)
+              : p
         ],
       );
       return true;

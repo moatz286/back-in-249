@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:back_in_249/models/post.dart';
 import 'package:back_in_249/features/feed/providers/post_provider.dart';
 import 'package:back_in_249/features/profile/pages/profile.dart';
-import 'package:back_in_249/core/theme/theme_provider.dart';
 import 'package:back_in_249/features/profile/providers/user_relations_provider.dart';
 import 'package:back_in_249/core/widgets/report.dart';
 import 'package:back_in_249/core/widgets/user_avatar.dart';
@@ -17,12 +16,17 @@ class CardHeader extends ConsumerWidget {
   final String profilePicUrl;
   final String bio;
 
+  /// Called after the post's caption/location was saved, so the card showing
+  /// it can update immediately.
+  final void Function(PostModel edited)? onEdited;
+
   const CardHeader({
     super.key,
     required this.post,
     required this.userName,
     required this.profilePicUrl,
     required this.bio,
+    this.onEdited,
   });
 
   String capitalizeName(String name) {
@@ -37,29 +41,13 @@ class CardHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
     final postProviderNotifier = ref.read(postProvider.notifier);
-    final themeState = ref.watch(themeProvider);
     final localizations = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 
     return Container(
       padding:
-          EdgeInsets.symmetric(vertical: 8, horizontal: isLandscape ? 16 : 4),
-      decoration: BoxDecoration(
-        color: themeState.isDarkMode
-            ? theme.appBarTheme.backgroundColor
-            : theme.scaffoldBackgroundColor,
-        borderRadius: BorderRadius.circular(15),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: themeState.isDarkMode ? 0.3 : 0.1),
-            blurRadius: 10,
-            spreadRadius: 2,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+          EdgeInsets.symmetric(vertical: 4, horizontal: isLandscape ? 16 : 8),
       child: Row(
         children: [
           InkWell(
@@ -73,10 +61,10 @@ class CardHeader extends ConsumerWidget {
             child: UserAvatar(
               profilePicUrl: profilePicUrl,
               name: userName,
-              radius: isLandscape ? 40 : 30,
+              radius: isLandscape ? 34 : 22,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 4),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(left: 8),
@@ -87,17 +75,19 @@ class CardHeader extends ConsumerWidget {
                   Text(
                     capitalizeName(userName),
                     style: TextStyle(
-                      fontSize: isLandscape ? 22 : 18,
-                      fontWeight: FontWeight.w600,
+                      fontSize: isLandscape ? 20 : 16,
+                      fontWeight: FontWeight.w700,
                       color: Theme.of(context).textTheme.bodyLarge!.color,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 2),
                   Text(
                     bio.isEmpty ? localizations!.label_no_bio : bio,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: isLandscape ? 14 : 12,
-                      color: Theme.of(context).textTheme.bodyLarge!.color,
+                      color: Theme.of(context).textTheme.bodyLarge!.color?.withValues(alpha: 0.65),
                     ),
                   ),
                 ],
@@ -207,11 +197,13 @@ class CardHeader extends ConsumerWidget {
         ],
       ),
     );
-    controller.dispose();
+    // Not disposed here: the dialog is still animating out and its TextField
+    // would use a disposed controller (the crash). It is garbage-collected.
 
     if (newCaption == null || newCaption == post.caption) return;
-    final saved =
-        await postProviderNotifier.editPost(post.copyWith(caption: newCaption));
+    final edited = post.copyWith(caption: newCaption);
+    final saved = await postProviderNotifier.editPost(edited);
+    if (saved) onEdited?.call(edited);
     if (!saved && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

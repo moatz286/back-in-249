@@ -94,6 +94,9 @@ class PostRepository {
     return await _cleanImagelessPosts(remotePosts);
   }
 
+  /// Writes one post back to the local cache (e.g. after its reactions change).
+  Future<void> updateCachedPost(PostModel post) => _dbHelper.updatePost(post);
+
   /// Makes the local cache mirror [posts] (the latest full server result):
   /// cached posts no longer on the server -- deleted, or from someone since
   /// unfollowed -- are dropped, except posts created offline that haven't been

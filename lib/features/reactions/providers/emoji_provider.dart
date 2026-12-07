@@ -6,26 +6,17 @@ import 'dart:async';
 import 'package:back_in_249/data/local/database_helper.dart';
 import 'package:back_in_249/features/notifications/services/notifications_channels.dart';
 import 'package:back_in_249/core/connectivity/internet_connection_provider.dart';
+import 'package:back_in_249/features/reactions/reaction_math.dart';
 
-// Define the state for EmojisProvider
+// State for EmojisProvider. Per-post reaction data lives on the post itself
+// (PostModel.emojis); this only reports background errors.
 class EmojisState {
-  final Map<String, int> postEmojis; // Changed to Map<String, int> to track counts
   final String errorMessage;
 
-  EmojisState({
-    required this.postEmojis,
-    this.errorMessage = '',
-  });
+  EmojisState({this.errorMessage = ''});
 
-  EmojisState copyWith({
-    Map<String, int>? postEmojis,
-    String? errorMessage,
-  }) {
-    return EmojisState(
-      postEmojis: postEmojis ?? this.postEmojis,
-      errorMessage: errorMessage ?? this.errorMessage,
-    );
-  }
+  EmojisState copyWith({String? errorMessage}) =>
+      EmojisState(errorMessage: errorMessage ?? this.errorMessage);
 }
 
 // Create a StateNotifier for EmojisProvider
@@ -39,7 +30,7 @@ class EmojisNotifier extends StateNotifier<EmojisState> {
   EmojisNotifier(this._ref,
       {FirebaseFirestore? firestore, bool listenForConnectivity = true})
       : _firestoreOverride = firestore,
-        super(EmojisState(postEmojis: {})) {
+        super(EmojisState()) {
     if (listenForConnectivity) {
       _listenForConnectionChanges();
     }
@@ -56,62 +47,33 @@ class EmojisNotifier extends StateNotifier<EmojisState> {
     });
   }
 
-  Future<void> initializeReactionsForUser(String userId) async {
-    try {
-      // This method might need rethinking based on your data structure
-      // For now, we'll keep it empty or implement based on your needs
-      state = state.copyWith(postEmojis: {});
-    } catch (error) {
-      _setError("Error initializing reactions: $error");
+  /// Applies [userId]'s tap on [emoji] to the post and returns the result.
+  ///
+  /// Throws if it can't be saved, so the caller can revert its optimistic UI
+  /// (this used to swallow errors, leaving a reaction on screen that was never
+  /// stored). Online it is a single transaction -- it used to be three reads
+  /// plus the transaction -- and the owner notification is sent in the
+  /// background so a slow notifications server can't hold the reaction up.
+  ///
+  /// [currentEmojis] is the caller's copy of the post's reactions; it is only
+  /// used offline, where there is no server copy to read.
+  Future<ReactionResult> toggleReaction({
+    required String postId,
+    required String postCreatorId,
+    required String userId,
+    required String emoji,
+    required Map<String, dynamic> currentEmojis,
+  }) async {
+    final hasInternet = _ref.read(internetConnectionProvider);
+    if (!hasInternet) {
+      return _toggleOffline(postId, userId, emoji, currentEmojis);
     }
-  }
 
-  Future<Map<String, List<String>>> getUserReactions(String postId) async {
-    // This returns user IDs for each emoji - you might want to reconsider this structure
-    try {
-      final doc = await _firestore.collection('posts').doc(postId).get();
-      if (doc.exists) {
-        final data = doc.data();
-        final emojis = data?['emojis'] as Map<String, dynamic>? ?? {};
-        
-        // Convert to the expected format
-        final result = <String, List<String>>{};
-        emojis.forEach((emoji, emojiData) {
-          if (emojiData is Map<String, dynamic>) {
-            final userIds = emojiData['userIds'] as List<dynamic>? ?? [];
-            result[emoji] = userIds.map((id) => id.toString()).toList();
-          }
-        });
-        
-        return result;
-      }
-      return {};
-    } catch (error) {
-      _setError("Error getting user reactions: $error");
-      return {};
+    final result = await _toggleOnline(postId, userId, emoji);
+    if (result.isNewReaction && userId != postCreatorId) {
+      unawaited(_sendNotification(postCreatorId, userId, postId));
     }
-  }
-
-  Future<void> toggleReaction(
-      String postId, String postCreatorId, String userId, String emoji) async {
-    bool hasInternet = _ref.read(internetConnectionProvider);
-    state = state.copyWith(errorMessage: '');
-
-    try {
-      // Get current user reaction from Firestore (not local database)
-      final currentEmoji = await getCurrentUserEmojiForPost(postId, userId);
-
-      if (!hasInternet) {
-        await _handleOfflineReaction(postId, userId, emoji, currentEmoji);
-      } else {
-        await _handleOnlineReaction(
-            postId, postCreatorId, userId, emoji, currentEmoji);
-      }
-
-      await fetchPostReactions(postId);
-    } catch (error) {
-      _setError("Error toggling reaction: ${error.toString()}");
-    }
+    return result;
   }
 
   Future<void> syncLocalReactionsWithFirestore() async {
@@ -126,136 +88,34 @@ class EmojisNotifier extends StateNotifier<EmojisState> {
   }
 }
 
-  // Fixed this method to properly fetch and count reactions
-  Future<Map<String, int>> fetchPostReactions(String postId) async {
-    try {
-      final doc = await _firestore.collection('posts').doc(postId).get();
-      if (!doc.exists) return {};
-
-      final data = doc.data();
-      final emojis = data?['emojis'] as Map<String, dynamic>? ?? {};
-      
-      // Count reactions for each emoji
-      final emojiCounts = <String, int>{};
-      emojis.forEach((emoji, emojiData) {
-        if (emojiData is Map<String, dynamic>) {
-          final userIds = emojiData['userIds'] as List<dynamic>? ?? [];
-          emojiCounts[emoji] = userIds.length;
-        }
-      });
-
-      state = state.copyWith(postEmojis: emojiCounts);
-      return emojiCounts;
-    } catch (error) {
-      _setError("Error fetching post reactions: $error");
-      return {};
+  Future<ReactionResult> _toggleOffline(String postId, String userId,
+      String emoji, Map<String, dynamic> currentEmojis) async {
+    final result = toggleReactionIn(currentEmojis, userId, emoji);
+    if (result.userEmoji.isEmpty) {
+      // The offline queue only records "set my reaction to X", so it can't
+      // express removing one. (It used to queue the same emoji again, which
+      // re-added the reaction when it synced.)
+      throw StateError('You are offline. Reactions can only be removed online.');
     }
+    await databaseHelper.addReaction(postId, userId, result.userEmoji);
+    return result;
   }
 
-  // Fixed this method to properly get the current user's emoji
-  Future<String?> getCurrentUserEmojiForPost(String postId, String userId) async {
-    try {
-      final doc = await _firestore.collection('posts').doc(postId).get();
-      if (!doc.exists) return null;
-
-      final data = doc.data();
-      final emojis = data?['emojis'] as Map<String, dynamic>? ?? {};
-      
-      // Find which emoji this user has reacted with
-      for (final entry in emojis.entries) {
-        final emojiData = entry.value as Map<String, dynamic>? ?? {};
-        final userIds = emojiData['userIds'] as List<dynamic>? ?? [];
-        
-        if (userIds.contains(userId)) {
-          return entry.key;
-        }
-      }
-      
-      return null;
-    } catch (error) {
-      _setError("Error getting user emoji: $error");
-      return null;
-    }
-  }
-
-  // Helper Methods
-  Future<void> _handleOfflineReaction(
-      String postId, String userId, String emoji, String? currentEmoji) async {
-    // Store reaction locally for later sync
-    await databaseHelper.addReaction(postId, userId, emoji);
-    
-    // Update UI state immediately
-    final newCounts = Map<String, int>.from(state.postEmojis);
-    
-    // Remove from previous emoji if exists
-    if (currentEmoji != null && currentEmoji.isNotEmpty) {
-      newCounts[currentEmoji] = (newCounts[currentEmoji] ?? 1) - 1;
-      if (newCounts[currentEmoji] == 0) newCounts.remove(currentEmoji);
-    }
-    
-    // Add to new emoji
-    newCounts[emoji] = (newCounts[emoji] ?? 0) + 1;
-    
-    state = state.copyWith(postEmojis: newCounts);
-  }
-
-  Future<void> _handleOnlineReaction(String postId, String postCreatorId,
-      String userId, String emoji, String? currentEmoji) async {
+  Future<ReactionResult> _toggleOnline(
+      String postId, String userId, String emoji) {
     final postRef = _firestore.collection('posts').doc(postId);
-    
-    // Use a transaction to ensure data consistency
-    await _firestore.runTransaction((transaction) async {
-      final postSnapshot = await transaction.get(postRef);
-      if (!postSnapshot.exists) throw Exception("Post does not exist");
-      
-      final data = postSnapshot.data() as Map<String, dynamic>;
-      final emojis = Map<String, dynamic>.from(data['emojis'] ?? {});
-      int totalReactions = data['totalReactions'] ?? 0;
-      
-      // Remove user from previous emoji if exists
-      if (currentEmoji != null && currentEmoji.isNotEmpty) {
-        final currentEmojiData = Map<String, dynamic>.from(
-            emojis[currentEmoji] ?? {'userIds': []});
-        final currentUserIds = List<String>.from(currentEmojiData['userIds'] ?? []);
-        
-        if (currentUserIds.contains(userId)) {
-          currentUserIds.remove(userId);
-          currentEmojiData['userIds'] = currentUserIds;
-          emojis[currentEmoji] = currentEmojiData;
-          totalReactions--;
-          
-          // Remove emoji entry if no users left
-          if (currentUserIds.isEmpty) {
-            emojis.remove(currentEmoji);
-          }
-        }
-      }
-      
-      // Add user to new emoji if different from current
-      if (currentEmoji != emoji) {
-        final newEmojiData = Map<String, dynamic>.from(
-            emojis[emoji] ?? {'userIds': []});
-        final newUserIds = List<String>.from(newEmojiData['userIds'] ?? []);
-        
-        if (!newUserIds.contains(userId)) {
-          newUserIds.add(userId);
-          newEmojiData['userIds'] = newUserIds;
-          emojis[emoji] = newEmojiData;
-          totalReactions++;
-        }
-      }
-      
-      // Update the document
+    return _firestore.runTransaction<ReactionResult>((transaction) async {
+      final snapshot = await transaction.get(postRef);
+      if (!snapshot.exists) throw StateError('Post does not exist');
+
+      final stored = (snapshot.data()?['emojis'] as Map?)?.cast<String, dynamic>();
+      final result = toggleReactionIn(stored, userId, emoji);
       transaction.update(postRef, {
-        'emojis': emojis,
-        'totalReactions': totalReactions,
+        'emojis': result.emojis,
+        'totalReactions': result.total,
       });
+      return result;
     });
-    
-    // Send notification if it's a new reaction to someone else's post
-    if (currentEmoji != emoji && userId != postCreatorId) {
-      await _sendNotification(postCreatorId, userId, postId);
-    }
   }
 
   Future<void> _sendNotification(
@@ -263,11 +123,8 @@ class EmojisNotifier extends StateNotifier<EmojisState> {
     try {
       final userDoc = await _firestore.collection('users').doc(userId).get();
       if (!userDoc.exists) return;
-      
-      final userData = userDoc.data();
-      final userName = userData?['name'] ?? 'Someone';
-      
-      // Send notification to the post creator
+
+      final userName = userDoc.data()?['name'] ?? 'Someone';
       NotificationsServices.sendReactionNotification(
         senderId: userId,
         receiverId: postCreatorId,
@@ -281,9 +138,9 @@ class EmojisNotifier extends StateNotifier<EmojisState> {
 
   void _setError(String message) {
     state = state.copyWith(errorMessage: message);
-    // Clear error after 3 seconds
+    // Clear the error after 3 seconds (unless this notifier is gone by then).
     Timer(const Duration(seconds: 3), () {
-      state = state.copyWith(errorMessage: '');
+      if (mounted) state = state.copyWith(errorMessage: '');
     });
   }
 }

@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:back_in_249/features/reactions/providers/emoji_provider.dart';
+import 'package:back_in_249/features/reactions/reaction_math.dart';
 import 'package:back_in_249/core/theme/theme_provider.dart';
 // import '../../providers/emoji_provider.dart';
 import 'package:back_in_249/features/feed/providers/post_provider.dart';
@@ -33,8 +34,16 @@ class PostCard extends ConsumerStatefulWidget {
 
 class _PostCardState extends ConsumerState<PostCard> {
   bool isAnimating = false;
+
+  /// The post as this card shows it. Starts as [PostCard.post] and is updated
+  /// optimistically when the user reacts, then with the server's answer.
+  late PostModel _post;
+
+  /// The current user's reaction on this post ('' if none), derived from
+  /// [_post] -- no Firestore read. (Each card used to fetch its whole post
+  /// document just to find this, again on every theme/locale/keyboard change.)
   String selectedEmoji = '';
-  int localTotalReactions = 0;
+
   // Resolved lazily rather than in a field initializer, so this widget
   // doesn't require a signed-in Firebase user just to be constructed
   // (e.g. in tests), and doesn't crash if auth races to null.
@@ -43,38 +52,80 @@ class _PostCardState extends ConsumerState<PostCard> {
   @override
   void initState() {
     super.initState();
-    localTotalReactions = widget.post.totalReactions;
+    _syncFromWidget();
+    // Once, after the first frame (provider state can't change mid-build).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _checkIfBookmarked();
+    });
   }
 
-  Future<void> _fetchReactions() async {
-    try {
-      if (!mounted) return;
-      final emojisProviderNotifier = ref.read(emojisProvider.notifier);
-      final userId = currentUserId;
-      selectedEmoji = (await emojisProviderNotifier.getCurrentUserEmojiForPost(
-        widget.post.id,
-        userId,
-      )) ?? '';
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error fetching user reactions: $error")),
-      );
-    }
+  @override
+  void didUpdateWidget(PostCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A newer copy of the post arrived (feed refetch, reaction applied, ...).
+    if (!identical(oldWidget.post, widget.post)) _syncFromWidget();
+  }
+
+  void _syncFromWidget() {
+    _post = widget.post;
+    selectedEmoji = userEmojiIn(_post.emojis, currentUserId);
   }
 
   Future<void> _checkIfBookmarked() async {
-    if (!mounted) return;
     final bookmarkNotifier =
         ref.read(bookmarkProvider(widget.post.id).notifier);
     await bookmarkNotifier.checkIfBookmarked();
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _checkIfBookmarked();
-    _fetchReactions();
+  /// Handles a tap on [emoji] in the reaction sheet: updates the card
+  /// immediately, saves in the background, and reverts with a message if the
+  /// save fails (it used to stay on screen even though nothing was stored).
+  Future<void> _react(String emoji) async {
+    final userId = currentUserId;
+    if (userId.isEmpty) return;
+
+    final before = _post;
+    final previousSelected = selectedEmoji;
+    final optimistic = toggleReactionIn(before.emojis, userId, emoji);
+    setState(() {
+      _post = before.copyWith(
+          emojis: optimistic.emojis, totalReactions: optimistic.total);
+      selectedEmoji = optimistic.userEmoji;
+    });
+
+    // Everything needing `ref`/`context` is grabbed before the first await.
+    final messenger = ScaffoldMessenger.of(context);
+    final emojisNotifier = ref.read(emojisProvider.notifier);
+    final postNotifier = ref.read(postProvider.notifier);
+    try {
+      final result = await emojisNotifier.toggleReaction(
+        postId: before.id,
+        postCreatorId: before.userId,
+        userId: userId,
+        emoji: emoji,
+        currentEmojis: before.emojis,
+      );
+      // Keep the feed list and local cache in step -- no feed refetch needed.
+      postNotifier.applyReaction(before.id, result.emojis, result.total);
+      if (!mounted) return;
+      setState(() {
+        _post = _post.copyWith(emojis: result.emojis, totalReactions: result.total);
+        selectedEmoji = result.userEmoji;
+      });
+    } catch (error) {
+      debugPrint('Error updating reaction: $error');
+      if (mounted) {
+        setState(() {
+          _post = before;
+          selectedEmoji = previousSelected;
+        });
+      }
+      messenger.showSnackBar(SnackBar(
+        content: Text(error is StateError
+            ? error.message
+            : 'Failed to update reaction'),
+      ));
+    }
   }
 
   @override
@@ -83,49 +134,49 @@ class _PostCardState extends ConsumerState<PostCard> {
     final themeState = ref.watch(themeProvider);
     final theme = Theme.of(context);
 
+    final isDark = themeState.isDarkMode;
+
+    // One rounded card per post; header, image and details sit flat inside it.
     return Container(
-      color: themeState.isDarkMode
-          ? theme.appBarTheme.backgroundColor
-          : theme.cardColor,
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 1),
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+      padding: const EdgeInsets.only(top: 4, bottom: 6),
+      decoration: BoxDecoration(
+        color: isDark ? theme.appBarTheme.backgroundColor : Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
       child: Column(
         children: [
           _buildCardHeader(),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           _buildCardImage(context),
           _buildReactionButtons(bookmarkProviderNotifier),
-          DetailsSection(
-            post: widget.post
-          ),
-          const SizedBox(height: 40),
+          DetailsSection(post: _post),
         ],
       ),
     );
   }
 
   Widget _buildCardHeader() {
-    final postData = widget.post;
+    final postData = _post;
     return CardHeader(
       post: postData,
+      onEdited: (edited) => setState(() => _post =
+          _post.copyWith(caption: edited.caption, location: edited.location)),
       userName: postData.name,
       profilePicUrl: postData.profilePicUrl,
       bio: postData.bio,
     );
   }
 
-  Widget _buildCardImage(BuildContext context) {
-
-    // final isLandscape =
-    //     MediaQuery.of(context).orientation == Orientation.landscape;
-
-    return cardImage(
-      context,
-      widget.myWidth,
-      widget.myHeight  ,
-      widget.post.image,
-      widget.post.location,
-    );
-  }
+  Widget _buildCardImage(BuildContext context) =>
+      PostImages(images: _post.image, location: _post.location);
 
   Widget _buildReactionButtons(PostNotifier postProviderNotifier) {
     final theme = Theme.of(context);
@@ -144,11 +195,9 @@ class _PostCardState extends ConsumerState<PostCard> {
                 showModalBottomSheet(
                     context: context,
                     builder: (ctx) => ReactionSection(
-                          postId: widget.post.id,
-                          creatorId: widget.post.userId,
-                          userId: currentUserId,
-                          onEmojiSelected: updateSelectedEmoji,
-                          updateTotalReactions: updateTotalReactions,
+                          emojis: _post.emojis,
+                          selectedEmoji: selectedEmoji,
+                          onEmojiTap: _react,
                         ));
               },
               icon: selectedEmoji.isEmpty
@@ -209,20 +258,5 @@ class _PostCardState extends ConsumerState<PostCard> {
         );
       },
     );
-  }
-
-  void updateTotalReactions(bool isAdding) {
-    if (mounted) {
-      setState(() {
-        localTotalReactions += isAdding ? 1 : -1;
-      });
-    }
-  }
-
-  void updateSelectedEmoji(String emoji) {
-    if (!mounted) return;
-    setState(() {
-      selectedEmoji = emoji;
-    });
   }
 }
