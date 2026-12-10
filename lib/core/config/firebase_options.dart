@@ -57,12 +57,12 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyDNSzoGIm_6cfzuTZzo3jh2I5F-IAGQ5Dw',
-    appId: '1:36984846566:ios:5e2608d2a5e2198650a327',
+    appId: '1:36984846566:ios:eae6d1c473c92c3250a327',
     messagingSenderId: '36984846566',
     projectId: 'back-in-249',
     databaseURL: 'https://back-in-249-default-rtdb.firebaseio.com',
     storageBucket: 'back-in-249.appspot.com',
-    iosBundleId: 'com.example.backIn249',
+    iosBundleId: 'com.t2h2soft.backIn249',
   );
 
   static const FirebaseOptions web = FirebaseOptions(
