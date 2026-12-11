@@ -3,6 +3,20 @@
     python3 tool/wallpaper/build.py            # writes the PNG tiles
     python3 tool/wallpaper/build.py --sheet    # also writes a labelled contact sheet
 
+After changing the art, also regenerate the native splash screens, whose
+background is the top of the wallpaper (assets/splash/):
+
+    dart run flutter_native_splash:create
+
+then move the Android background out of the density-scaled folders, or
+Android blows it up about 3x on sharp screens (over 100 MB) at launch:
+
+    cd android/app/src/main/res
+    mkdir -p drawable-nodpi drawable-night-nodpi
+    mv drawable/background.png drawable-nodpi/
+    mv drawable-night/background.png drawable-night-nodpi/
+    rm -f drawable-v21/background.png drawable-night-v21/background.png
+
 Needs Python 3 and Node with Playwright (Chromium) to rasterise the SVG.
 
 The tile is 5 doodles across and 42 down, one doodle per cell, so all 210
@@ -32,6 +46,9 @@ OUT_DIR = os.path.join(ROOT, "assets", "images")
 COLS = 5
 ROWS = -(-len(DOODLES) // COLS)  # 42 rows for 210 doodles
 PARTS = 2          # the tile is saved as this many horizontal strips
+SPLASH_SCALE = 3   # the native splash background is drawn at 3x
+SPLASH_HEIGHT = 867  # 400 wide by 867 tall: the shape of a modern phone (430 x 932)
+SPLASH_DIR = os.path.join(ROOT, "assets", "splash")
 CELL = 80          # logical pixels per cell
 SCALE = 2          # PNG pixels per logical pixel
 STROKE = 3.2       # in the doodles' 100-unit box
@@ -262,6 +279,8 @@ def main():
             f.write('<html><body style="margin:0">' + tile_svg(theme) + "</body></html>")
         jobs.append({"src": src, "out": os.path.join(tmp, f"tile_{theme}.png"),
                      "w": w, "h": h, "scale": SCALE, "theme": theme})
+        jobs.append({"src": src, "out": os.path.join(tmp, f"splash_{theme}.png"),
+                     "w": w, "h": h, "scale": SPLASH_SCALE, "splash": theme})
     if "--sheet" in sys.argv:
         src = os.path.join(tmp, "sheet.html")
         with open(src, "w") as f:
@@ -272,6 +291,16 @@ def main():
         print("wrote contact sheet", out)
     render(jobs)
     for j in jobs:
+        if "splash" in j:
+            # The native splash background: the top of the tile, phone-shaped,
+            # so the splash flows straight into the loading screen, which
+            # starts at the same spot. Not bundled as a Flutter asset;
+            # flutter_native_splash copies it into the Android and iOS projects.
+            tile = Image.open(j["out"]).convert("RGB")
+            out = os.path.join(SPLASH_DIR, f"background_{j['splash']}.png")
+            os.makedirs(SPLASH_DIR, exist_ok=True)
+            tile.crop((0, 0, tile.width, round(SPLASH_HEIGHT * SPLASH_SCALE))).save(out, optimize=True)
+            print("wrote", out)
         if "theme" not in j:
             continue
         tile = Image.open(j["out"]).convert("RGB")
