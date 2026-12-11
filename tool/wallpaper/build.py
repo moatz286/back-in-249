@@ -5,8 +5,8 @@
 
 Needs Python 3 and Node with Playwright (Chromium) to rasterise the SVG.
 
-The tile is 5 doodles across and 20 down, one doodle per cell, so all 100
-appear once per tile. It is 400 x 1600 logical pixels (rendered at 2x), about
+The tile is 5 doodles across and 22 down, one doodle per cell, so all 110
+appear once per tile. It is 400 x 1760 logical pixels (rendered at 2x), about
 one phone wide, and repeats seamlessly in both directions: nothing crosses
 the tile edge. The feed scrolls it slowly behind the posts, so every doodle
 comes into view.
@@ -27,7 +27,8 @@ from doodles import DOODLES  # noqa: E402
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT_DIR = os.path.join(ROOT, "assets", "images")
 
-COLS, ROWS = 5, 20
+COLS = 5
+ROWS = -(-len(DOODLES) // COLS)  # 22 rows for 110 doodles
 CELL = 80          # logical pixels per cell
 SCALE = 2          # PNG pixels per logical pixel
 STROKE = 3.2       # in the doodles' 100-unit box
@@ -67,7 +68,7 @@ def layout():
     """Fixed, shuffled placement so neighbouring doodles differ in kind."""
     rng = random.Random(249)
     items = list(DOODLES)
-    assert len(items) == COLS * ROWS, f"need {COLS * ROWS} doodles, have {len(items)}"
+    assert len(items) == COLS * ROWS, f"need a multiple of {COLS} doodles, have {len(items)}"
     # Deal categories round-robin so two buildings rarely sit side by side.
     by_cat = {}
     for d in items:
@@ -102,7 +103,7 @@ def tile_svg(theme):
     rng = random.Random(1956)
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">',
              f'<rect width="{w}" height="{h}" fill="{bg}"/>',
-             f'<style>.f{{fill:{ink};stroke:none}}</style>']
+             f'<style>{FONT_CSS}.f{{fill:{ink};stroke:none}}</style>']
     for d, cx, cy, size, angle in layout():
         # A doodle near the left/right edge is drawn a second time one tile
         # over, so the wrap is seamless.
@@ -127,13 +128,18 @@ def sheet_html():
     for i, d in enumerate(DOODLES, 1):
         svg = (f'<svg viewBox="0 0 100 100" width="110" height="110" fill="none" stroke="#3a3a3a" '
                f'stroke-width="{STROKE}" stroke-linecap="round" stroke-linejoin="round">'
-               f'<style>.f{{fill:#3a3a3a;stroke:none}}</style>{d[5]}</svg>')
+               f'<style>{FONT_CSS}.f{{fill:#3a3a3a;stroke:none}}</style>{d[5]}</svg>')
         cells.append(f'<div class="c">{svg}<div class="n">{i}. {d[0]}</div></div>')
     return ('<html><body style="margin:0;background:#f4efe6;font:11px sans-serif">'
             '<style>.g{display:grid;grid-template-columns:repeat(10,130px);gap:6px;padding:10px}'
             '.c{background:#fff;border-radius:8px;text-align:center;padding:6px 2px}'
             '.n{height:28px;overflow:hidden}</style>'
             f'<div class="g">{"".join(cells)}</div></body></html>')
+
+
+FONT = os.path.join(HERE, "fonts", "NotoKufiArabic-Bold.woff2")
+FONT_CSS = (f"@font-face{{font-family:Kufi;src:url(file://{FONT}) format('woff2')}}"
+            ".ar{font-family:Kufi;font-weight:700}")
 
 
 RENDER_JS = r"""
@@ -144,6 +150,7 @@ const jobs = JSON.parse(process.argv[2]);
   for (const j of jobs) {
     const page = await browser.newPage({ viewport: { width: j.w, height: j.h }, deviceScaleFactor: j.scale });
     await page.goto('file://' + j.src);
+    await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: j.out, fullPage: true, omitBackground: false });
     await page.close();
   }
@@ -162,9 +169,10 @@ def render(jobs):
 
 CATALOG_INTRO = """# The Sudan doodle wallpaper
 
-The posts feed sits on a wallpaper of 100 line drawings from across Sudan:
+The posts feed sits on a wallpaper of 110 line drawings from across Sudan:
 ancient and modern landmarks, people who shaped the country, everyday customs
-and traditions, food, crafts and nature. It is one seamless tile that drifts
+and traditions, food, crafts and nature, and the events that marked its
+history, from Karari in 1898 to the December Revolution of 2018-2019. It is one seamless tile that drifts
 slowly behind the posts as you scroll, so every doodle comes into view.
 
 People are drawn as the thing each is best known for, not as faces, because
@@ -197,6 +205,11 @@ CATALOG_SOURCES = """
   https://en.wikipedia.org/wiki/Ali_Abd_al_Latif, https://en.wikipedia.org/wiki/Ismail_al-Azhari,
   https://en.wikipedia.org/wiki/Fatima_Ahmed_Ibrahim
 - Sport: https://en.wikipedia.org/wiki/Ismail_Ahmed_Ismail
+- Events: https://en.wikipedia.org/wiki/Sudanese_revolution (December 2018 in Atbara, the April 2019
+  sit-in, the slogans), https://en.wikipedia.org/wiki/1985_Sudanese_Revolution,
+  https://en.wikipedia.org/wiki/October_1964_Revolution_(Sudan), https://en.wikipedia.org/wiki/1970_African_Cup_of_Nations,
+  https://en.wikipedia.org/wiki/Battle_of_Omdurman
+- Arabic lettering: Noto Kufi Arabic (SIL Open Font License, see tool/wallpaper/fonts/OFL.txt)
 """
 
 

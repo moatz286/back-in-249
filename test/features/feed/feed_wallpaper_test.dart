@@ -32,14 +32,14 @@ void main() {
       offset.value = 1000;
       await tester.pump();
       expect(shift().dy, closeTo(-350, 0.01));
-      // Wraps after one tile (1600 px of drift).
-      offset.value = 1000 + 1600 / 0.35;
+      // Wraps after one tile (1760 px of drift).
+      offset.value = 1000 + 1760 / 0.35;
       await tester.pump();
       expect(shift().dy, closeTo(-350, 0.01));
       // iOS overscroll at the top gives a negative offset; still in range.
       offset.value = -40;
       await tester.pump();
-      expect(shift().dy, inInclusiveRange(-1600, 0));
+      expect(shift().dy, inInclusiveRange(-1760, 0));
       expect(tester.takeException(), isNull);
     });
   }

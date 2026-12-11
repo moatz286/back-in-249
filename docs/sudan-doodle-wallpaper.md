@@ -1,8 +1,9 @@
 # The Sudan doodle wallpaper
 
-The posts feed sits on a wallpaper of 100 line drawings from across Sudan:
+The posts feed sits on a wallpaper of 110 line drawings from across Sudan:
 ancient and modern landmarks, people who shaped the country, everyday customs
-and traditions, food, crafts and nature. It is one seamless tile that drifts
+and traditions, food, crafts and nature, and the events that marked its
+history, from Karari in 1898 to the December Revolution of 2018-2019. It is one seamless tile that drifts
 slowly behind the posts as you scroll, so every doodle comes into view.
 
 People are drawn as the thing each is best known for, not as faces, because
@@ -133,6 +134,21 @@ after editing `tool/wallpaper/doodles.py`.
 | 99 | Kerma black-topped beaker | فخار كرمة | Kerma, Northern State |
 | 100 | Woven palm baskets (gufa) | القفة والسلال | All of Sudan |
 
+## Events
+
+| # | Doodle | بالعربي | Region |
+|---|---|---|---|
+| 101 | Battle of Karari, 2 September 1898 | معركة كرري ١٨٩٨ | Karari, north of Omdurman |
+| 102 | Radio Omdurman: 'Huna Omdurman' (since 1940) | هنا أم درمان | Omdurman |
+| 103 | October Revolution, 21 October 1964 | ثورة أكتوبر ١٩٦٤ | Khartoum |
+| 104 | April Uprising, 6 April 1985 | انتفاضة أبريل ١٩٨٥ | Khartoum |
+| 105 | Sudan wins the Africa Cup of Nations, 1970 | كأس الأمم الأفريقية ١٩٧٠ | Khartoum |
+| 106 | December Revolution begins in Atbara, 19 December 2018 | ثورة ديسمبر ٢٠١٨ | Atbara, then all of Sudan |
+| 107 | 'Tasgut bas' (just fall, that's all) | تسقط بس | All of Sudan, 2018-2019 |
+| 108 | 'Freedom, peace and justice', the revolution's slogan | حرية سلام وعدالة | All of Sudan, 2018-2019 |
+| 109 | The sit-in at the army headquarters, 6 April 2019 | اعتصام القيادة العامة ٢٠١٩ | Khartoum |
+| 110 | The kandaka on the car roof, April 2019 | الكنداكة فوق السيارة | Khartoum |
+
 ## Sources
 
 - UNESCO World Heritage sites in Sudan (Meroe, Jebel Barkal and the Napatan
@@ -154,3 +170,8 @@ after editing `tool/wallpaper/doodles.py`.
   https://en.wikipedia.org/wiki/Ali_Abd_al_Latif, https://en.wikipedia.org/wiki/Ismail_al-Azhari,
   https://en.wikipedia.org/wiki/Fatima_Ahmed_Ibrahim
 - Sport: https://en.wikipedia.org/wiki/Ismail_Ahmed_Ismail
+- Events: https://en.wikipedia.org/wiki/Sudanese_revolution (December 2018 in Atbara, the April 2019
+  sit-in, the slogans), https://en.wikipedia.org/wiki/1985_Sudanese_Revolution,
+  https://en.wikipedia.org/wiki/October_1964_Revolution_(Sudan), https://en.wikipedia.org/wiki/1970_African_Cup_of_Nations,
+  https://en.wikipedia.org/wiki/Battle_of_Omdurman
+- Arabic lettering: Noto Kufi Arabic (SIL Open Font License, see tool/wallpaper/fonts/OFL.txt)

@@ -17,6 +17,10 @@ PLACES = "Places & buildings"
 PEOPLE = "People"
 CUSTOMS = "Customs & traditions"
 NATURE = "Food, crafts & nature"
+EVENTS = "Events"
+
+# Arabic text inside a doodle: filled, in the bundled Noto Kufi Arabic.
+AR = 'class="f ar" text-anchor="middle" direction="rtl"'
 
 DOODLES = [
     # ------------------------------------------------------------------
@@ -409,6 +413,51 @@ DOODLES = [
     ("baskets", "Woven palm baskets (gufa)", "القفة والسلال", NATURE, "All of Sudan",
      '<path d="M22 44H78L70 86H30ZM22 44Q50 20 78 44"/><path d="M24 56H76M26 68H74M28 80H72"/>'
      '<path d="M34 44L38 86M50 44V86M66 44L62 86"/>'),
+    # ------------------------------------------------------------------
+    # Events
+    # ------------------------------------------------------------------
+    ("karari_1898", "Battle of Karari, 2 September 1898", "معركة كرري ١٨٩٨", EVENTS, "Karari, north of Omdurman",
+     '<path d="M30 90V12M30 6L26 14H34ZM30 18H78L70 34L78 50H30"/>'
+     f'<text x="52" y="40" font-size="13" {AR}>كرري</text>'
+     '<text x="58" y="76" font-size="12" font-family="sans-serif" class="f">1898</text>'),
+    ("huna_omdurman", "Radio Omdurman: 'Huna Omdurman' (since 1940)", "هنا أم درمان", EVENTS, "Omdurman",
+     '<path d="M50 16L38 70H62ZM44 44H56M41 57H59M50 16L44 44L59 57L38 70"/><circle cx="50" cy="12" r="3"/>'
+     '<path d="M36 16Q30 22 36 30M64 16Q70 22 64 30M28 10Q18 22 28 36M72 10Q82 22 72 36"/>'
+     f'<text x="50" y="90" font-size="13" {AR}>هنا أم درمان</text>'),
+    ("october_1964", "October Revolution, 21 October 1964", "ثورة أكتوبر ١٩٦٤", EVENTS, "Khartoum",
+     '<rect x="16" y="20" width="58" height="66" rx="4"/><path d="M28 14V26M62 14V26M16 34H74"/>'
+     '<text x="45" y="64" font-size="26" font-family="sans-serif" text-anchor="middle" class="f">21</text>'
+     f'<text x="45" y="80" font-size="10" {AR}>أكتوبر 1964</text>'
+     '<path d="M72 30Q90 22 92 6Q76 8 72 30ZM72 30L86 14"/>'),
+    ("april_1985", "April Uprising, 6 April 1985", "انتفاضة أبريل ١٩٨٥", EVENTS, "Khartoum",
+     '<path d="M14 18V90M86 18V90M14 22Q50 30 86 22V46Q50 54 14 46Z"/>'
+     f'<text x="50" y="43" font-size="12" {AR}>أبريل 1985</text>'
+     '<circle cx="28" cy="66" r="5"/><circle cx="50" cy="64" r="5"/><circle cx="72" cy="66" r="5"/>'
+     '<path d="M20 86Q28 72 36 86M42 84Q50 70 58 84M64 86Q72 72 80 86"/>'),
+    ("afcon_1970", "Sudan wins the Africa Cup of Nations, 1970", "كأس الأمم الأفريقية ١٩٧٠", EVENTS, "Khartoum",
+     '<path d="M30 14H70V28Q70 50 50 54Q30 50 30 28ZM30 20Q16 20 18 32Q20 40 32 40M70 20Q84 20 82 32Q80 40 68 40"/>'
+     '<path d="M46 54V66H54V54M36 66H64V76H36ZM32 76H68V84H32Z"/>'
+     '<text x="50" y="36" font-size="11" font-family="sans-serif" text-anchor="middle" class="f">1970</text>'),
+    ("december_2018", "December Revolution begins in Atbara, 19 December 2018", "ثورة ديسمبر ٢٠١٨", EVENTS, "Atbara, then all of Sudan",
+     '<path d="M16 58Q16 28 50 28Q84 28 84 58ZM12 58H88M32 46L40 36M46 46L54 36M60 46L68 36"/>'
+     f'<text x="50" y="84" font-size="15" {AR}>19 ديسمبر</text>'),
+    ("tasgut_bas", "'Tasgut bas' (just fall, that's all)", "تسقط بس", EVENTS, "All of Sudan, 2018-2019",
+     '<rect x="6" y="22" width="66" height="56"/><path d="M6 36H72M6 64H72M24 22V36M50 22V36M36 64V78M60 64V78"/>'
+     f'<text x="39" y="56" font-size="12" {AR}>تسقط بس</text>'
+     '<path d="M78 46H90V88H78ZM80 46V40H88V46"/><circle class="f" cx="76" cy="32" r="1.2"/><circle class="f" cx="72" cy="36" r="1.2"/><circle class="f" cx="70" cy="28" r="1.2"/>'),
+    ("freedom_peace_justice", "'Freedom, peace and justice', the revolution's slogan", "حرية سلام وعدالة", EVENTS, "All of Sudan, 2018-2019",
+     '<rect x="14" y="8" width="72" height="56" rx="3"/><path d="M50 64V94M42 94H58"/>'
+     f'<text x="50" y="27" font-size="13" {AR}>حرية</text>'
+     f'<text x="50" y="43" font-size="13" {AR}>سلام</text>'
+     f'<text x="50" y="59" font-size="13" {AR}>وعدالة</text>'),
+    ("sit_in_2019", "The sit-in at the army headquarters, 6 April 2019", "اعتصام القيادة العامة ٢٠١٩", EVENTS, "Khartoum",
+     '<path d="M10 80L34 44L58 80ZM34 44V80M50 80L68 52L88 80M68 52V80M34 44V14M34 14Q44 10 54 14V28Q44 24 34 28"/>'
+     '<path d="M34 19Q44 15 54 19M34 23Q44 19 54 23M6 80H94"/>'
+     f'<text x="50" y="95" font-size="12" {AR}>6 أبريل</text>'),
+    ("kandaka", "The kandaka on the car roof, April 2019", "الكنداكة فوق السيارة", EVENTS, "Khartoum",
+     '<path d="M10 86V74Q12 66 22 66H30L38 58H66L74 66H84Q90 66 90 74V86Z"/><circle cx="26" cy="86" r="6"/><circle cx="74" cy="86" r="6"/>'
+     '<path d="M44 58Q42 40 46 30L44 20Q44 12 50 12Q56 12 56 20L54 30Q60 40 58 58Z"/><path d="M47 22Q47 28 50 28Q53 28 53 22M55 32L68 16M67 17L68 11"/>'
+     '<path d="M46 34Q52 44 57 46"/>'),
 ]
 
 
