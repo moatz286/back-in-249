@@ -63,3 +63,6 @@ lib/gen/
 
 # Kotlin Gradle plugin build-session files
 .kotlin/
+
+# Python bytecode from tool/ scripts
+__pycache__/

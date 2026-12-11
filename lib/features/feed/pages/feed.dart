@@ -6,6 +6,7 @@ import 'package:back_in_249/features/feed/providers/post_provider.dart';
 import 'package:back_in_249/core/theme/theme_provider.dart';
 import 'package:back_in_249/features/feed/widgets/post_card.dart';
 import 'package:back_in_249/features/feed/widgets/native_ad_card.dart';
+import 'package:back_in_249/features/feed/widgets/feed_wallpaper.dart';
 import 'package:back_in_249/core/widgets/shimmer_box.dart';
 import 'package:back_in_249/core/widgets/empty_state.dart';
 import 'package:back_in_249/core/widgets/error_state.dart';
@@ -23,14 +24,16 @@ class _FeedState extends ConsumerState<Feed>
     with AutomaticKeepAliveClientMixin {
   final ScrollController _scrollController = ScrollController();
 
+  /// Feed scroll position, which drives the wallpaper's parallax drift.
+  final ValueNotifier<double> _scrollOffset = ValueNotifier(0);
+
   @override
   void initState() {
     super.initState();
     // Fetch posts when the widget is initialized
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if(mounted) {
-
-      ref.read(postProvider.notifier).fetchPosts();
+      if (mounted) {
+        ref.read(postProvider.notifier).fetchPosts();
       }
     });
   }
@@ -40,25 +43,45 @@ class _FeedState extends ConsumerState<Feed>
     super.build(context);
     final postState = ref.watch(postProvider);
     final themeState = ref.watch(themeProvider);
-    final theme = Theme.of(context);
+
+    final isDark = themeState.isDarkMode;
 
     return Scaffold(
-      backgroundColor: themeState.isDarkMode
-          ? theme.appBarTheme.backgroundColor
-          : theme.scaffoldBackgroundColor,
-      body: RefreshIndicator.adaptive(
-        onRefresh: () async {
-          if (mounted) {
-            await ref.read(postProvider.notifier).fetchPosts();
-          }
-        },
-        child: SafeArea(
-          child: postState.isLoading && postState.postsFromFollowers.isEmpty
-              ? _buildLoadingIndicator()
-              : _buildPostList(postState),
+      backgroundColor:
+          isDark ? FeedWallpaper.darkBackground : FeedWallpaper.lightBackground,
+      body: FeedWallpaper(
+        isDark: isDark,
+        scrollOffset: _scrollOffset,
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (notification) {
+            if (notification.depth == 0 &&
+                notification.metrics.axis == Axis.vertical) {
+              _scrollOffset.value = notification.metrics.pixels;
+            }
+            return false;
+          },
+          child: RefreshIndicator.adaptive(
+            onRefresh: () async {
+              if (mounted) {
+                await ref.read(postProvider.notifier).fetchPosts();
+              }
+            },
+            child: SafeArea(
+              child: postState.isLoading && postState.postsFromFollowers.isEmpty
+                  ? _buildLoadingIndicator()
+                  : _buildPostList(postState),
+            ),
+          ),
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    _scrollOffset.dispose();
+    super.dispose();
   }
 
   Widget _buildLoadingIndicator() {
@@ -94,8 +117,8 @@ class _FeedState extends ConsumerState<Feed>
       controller: _scrollController,
       itemBuilder: (context, index) {
         final groupSize = adInterval + 1;
-        final isAdSlot = (index + 1) % groupSize == 0 &&
-            (index + 1) ~/ groupSize <= adCount;
+        final isAdSlot =
+            (index + 1) % groupSize == 0 && (index + 1) ~/ groupSize <= adCount;
         if (isAdSlot) {
           return NativeAdCard(key: ValueKey('ad_${index ~/ groupSize}'));
         }
