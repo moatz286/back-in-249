@@ -18,6 +18,7 @@ PEOPLE = "People"
 CUSTOMS = "Customs & traditions"
 NATURE = "Food, crafts & nature"
 EVENTS = "Events"
+MEMORY = "In memory · لن ننسى"
 
 # Arabic text inside a doodle: filled, in the bundled Noto Kufi Arabic.
 AR = 'class="f ar" text-anchor="middle" direction="rtl"'
@@ -785,6 +786,47 @@ DOODLES = [
      '<path d="M16 60V40L34 26L52 40V60M28 60V48H40V60M4 64Q10 60 16 64T28 64T40 64T52 64T64 64T76 64T88 64T100 64"/>'
      '<path d="M58 78Q76 86 94 78L90 86Q76 92 62 86Z"/><circle cx="72" cy="66" r="4"/><path d="M72 70V80M72 74L82 68M4 92Q10 88 16 92T28 92T40 92T52 92"/>'
      '<text x="34" y="18" font-size="10" font-family="sans-serif" text-anchor="middle" class="f">1988</text>'),
+    # ------------------------------------------------------------------
+    # In memory: we will not forget
+    # ------------------------------------------------------------------
+    ("june_3_2019", "3 June 2019: the sit-in massacre", "مجزرة فض الاعتصام، ٣ يونيو ٢٠١٩", MEMORY, "Khartoum",
+     '<path d="M6 62H94M14 62L36 30L58 62ZM36 30V62M70 62V40H80V62ZM75 40V37"/>'
+     '<path d="M75 34Q69 27 75 18Q81 27 75 34Z"/>'
+     f'<text x="50" y="86" font-size="13" {AR}>3 يونيو 2019</text>'),
+    ("martyrs_mural", "Glory to the martyrs: the sit-in murals", "المجد للشهداء", MEMORY, "Khartoum & across Sudan",
+     '<rect x="8" y="12" width="84" height="58" rx="2"/><circle cx="50" cy="32" r="8"/>'
+     '<path d="M50 24Q44 32 50 40Q56 32 50 24M50 40V62M50 50Q42 44 36 48M50 55Q58 49 64 53"/>'
+     f'<text x="50" y="90" font-size="12" {AR}>المجد للشهداء</text>'),
+    ("blue_for_sudan", "#BlueForSudan: the world turned blue in June 2019", "الأزرق من أجل السودان", MEMORY, "Worldwide",
+     '<circle cx="50" cy="40" r="28"/><path d="M50 56Q30 42 34 32Q38 24 46 28Q50 30 50 34Q50 30 54 28Q62 24 66 32Q70 42 50 56Z"/>'
+     '<text x="50" y="88" font-size="10" font-family="sans-serif" text-anchor="middle" class="f">#BlueForSudan</text>'),
+    ("september_2013", "The martyrs of September 2013", "شهداء سبتمبر ٢٠١٣", MEMORY, "Khartoum & across Sudan",
+     '<circle cx="36" cy="22" r="6"/><circle cx="50" cy="15" r="6"/><circle cx="64" cy="22" r="6"/>'
+     '<path d="M36 28L48 60M50 21V60M64 28L52 60M44 56Q36 50 40 62Q46 62 50 58Q54 62 60 62Q64 50 56 56M42 40Q36 38 34 42M58 40Q64 38 66 42"/>'
+     f'<text x="50" y="86" font-size="12" {AR}>سبتمبر 2013</text>'),
+    ("darfur", "Darfur: we remember", "دارفور", MEMORY, "Darfur",
+     '<path d="M6 70L28 44L42 58L58 36L94 70"/>'
+     '<path d="M28 26Q36 18 48 22L58 14Q62 12 62 18L58 24Q64 30 56 32Q46 36 36 32Q28 30 28 26ZM40 26Q46 16 54 14M62 18L70 16M66 16Q70 11 74 13"/>'
+     f'<text x="50" y="90" font-size="15" {AR}>دارفور</text>'),
+    ("old_halfa", "Old Wadi Halfa, drowned by the High Dam lake (1964)", "حلفا القديمة ١٩٦٤", MEMORY, "Wadi Halfa, Nubia",
+     '<path d="M60 56V18L63 12L66 18V56M18 56L28 44L38 56M70 56L78 48L86 56"/>'
+     '<path d="M4 56Q10 52 16 56T28 56T40 56T52 56T64 56T76 56T88 56T100 56M4 66Q10 62 16 66T28 66T40 66T52 66T64 66T76 66T88 66T100 66"/>'
+     f'<text x="50" y="90" font-size="11" {AR}>حلفا القديمة 1964</text>'),
+    ("south_sudan_2011", "9 July 2011: two countries, one heart and one Nile", "انفصال الجنوب ٢٠١١", MEMORY, "Sudan & South Sudan",
+     '<path d="M50 30Q40 14 26 20Q12 28 20 44L50 72L80 44Q88 28 74 20Q60 14 50 30Z"/>'
+     '<path d="M8 84Q18 78 28 84T48 84T68 84T88 84"/>'
+     '<text x="50" y="98" font-size="11" font-family="sans-serif" text-anchor="middle" class="f">2011</text>'),
+    ("war_2023_return", "Since 15 April 2023: the war, and the promise to return", "سنعود", MEMORY, "All of Sudan",
+     '<path d="M12 62V38L32 22L52 38V62ZM26 62V48H38V62M6 62H58"/>'
+     '<circle cx="74" cy="28" r="9"/><circle cx="74" cy="28" r="3"/><path d="M74 37V72M74 58H82M74 66H80"/>'
+     f'<text x="50" y="90" font-size="15" {AR}>سنعود</text>'),
+    ("displaced", "Everyone forced from home", "النازحون واللاجئون", MEMORY, "Inside Sudan and beyond",
+     '<rect x="14" y="44" width="40" height="30" rx="4"/><path d="M28 44V38H40V44M14 56H54M6 88H94"/>'
+     '<ellipse cx="66" cy="80" rx="2.6" ry="4" transform="rotate(20 66 80)"/><ellipse cx="76" cy="72" rx="2.6" ry="4" transform="rotate(20 76 72)"/><ellipse cx="72" cy="60" rx="2.6" ry="4" transform="rotate(20 72 60)"/><ellipse cx="82" cy="52" rx="2.6" ry="4" transform="rotate(20 82 52)"/><ellipse cx="78" cy="40" rx="2.6" ry="4" transform="rotate(20 78 40)"/><ellipse cx="88" cy="32" rx="2.6" ry="4" transform="rotate(20 88 32)"/>'),
+    ("takaya", "The takaya kitchens and Emergency Response Rooms", "التكايا وغرف الطوارئ", MEMORY, "Across Sudan during the war",
+     '<ellipse cx="50" cy="44" rx="32" ry="6"/><path d="M18 44Q20 74 50 76Q80 74 82 44M18 50H10M82 50H90M64 40L80 14"/>'
+     '<path d="M40 34Q36 28 40 22M52 34Q56 28 52 20M28 81H40M46 81H56M62 81H72"/>'
+     f'<text x="50" y="98" font-size="11" {AR}>التكايا</text>'),
 ]
 
 

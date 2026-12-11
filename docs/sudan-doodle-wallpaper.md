@@ -1,9 +1,10 @@
 # The Sudan doodle wallpaper
 
-The app sits on a wallpaper of 200 line drawings from across Sudan: ancient
+The app sits on a wallpaper of 210 line drawings from across Sudan: ancient
 and modern landmarks, people who shaped the country, everyday customs and
 traditions, food, crafts and nature, and the events that marked its history,
-from Karari in 1898 to the December Revolution of 2018-2019.
+from Karari in 1898 to the December Revolution of 2018-2019, and a section
+in memory of those Sudan has lost: we will not forget (لن ننسى).
 
 It appears behind the posts feed, a single post, the loading screens and the
 sign-in page. It is one seamless tile that drifts slowly behind the content
@@ -243,6 +244,21 @@ after editing `tool/wallpaper/doodles.py`.
 | 199 | SRSS-1, Sudan's first satellite, 2019 | القمر الصناعي السوداني الأول ٢٠١٩ | Launched November 2019 |
 | 200 | The 1988 flood, and the nafeer that met it | فيضان ١٩٨٨ والنفير | Khartoum |
 
+## In memory · لن ننسى
+
+| # | Doodle | بالعربي | Region |
+|---|---|---|---|
+| 201 | 3 June 2019: the sit-in massacre | مجزرة فض الاعتصام، ٣ يونيو ٢٠١٩ | Khartoum |
+| 202 | Glory to the martyrs: the sit-in murals | المجد للشهداء | Khartoum & across Sudan |
+| 203 | #BlueForSudan: the world turned blue in June 2019 | الأزرق من أجل السودان | Worldwide |
+| 204 | The martyrs of September 2013 | شهداء سبتمبر ٢٠١٣ | Khartoum & across Sudan |
+| 205 | Darfur: we remember | دارفور | Darfur |
+| 206 | Old Wadi Halfa, drowned by the High Dam lake (1964) | حلفا القديمة ١٩٦٤ | Wadi Halfa, Nubia |
+| 207 | 9 July 2011: two countries, one heart and one Nile | انفصال الجنوب ٢٠١١ | Sudan & South Sudan |
+| 208 | Since 15 April 2023: the war, and the promise to return | سنعود | All of Sudan |
+| 209 | Everyone forced from home | النازحون واللاجئون | Inside Sudan and beyond |
+| 210 | The takaya kitchens and Emergency Response Rooms | التكايا وغرف الطوارئ | Across Sudan during the war |
+
 ## Sources
 
 - UNESCO World Heritage sites in Sudan (Meroe, Jebel Barkal and the Napatan
@@ -268,4 +284,8 @@ after editing `tool/wallpaper/doodles.py`.
   sit-in, the slogans), https://en.wikipedia.org/wiki/1985_Sudanese_Revolution,
   https://en.wikipedia.org/wiki/October_1964_Revolution_(Sudan), https://en.wikipedia.org/wiki/1970_African_Cup_of_Nations,
   https://en.wikipedia.org/wiki/Battle_of_Omdurman
+- In memory: https://en.wikipedia.org/wiki/Khartoum_massacre (3 June 2019),
+  https://en.wikipedia.org/wiki/2013_Sudanese_protests, https://en.wikipedia.org/wiki/War_in_Darfur,
+  https://en.wikipedia.org/wiki/Wadi_Halfa (the old town under Lake Nubia), https://en.wikipedia.org/wiki/South_Sudan,
+  https://en.wikipedia.org/wiki/Sudanese_civil_war_(2023%E2%80%93present), https://en.wikipedia.org/wiki/Emergency_Response_Rooms
 - Arabic lettering: Noto Kufi Arabic (SIL Open Font License, see tool/wallpaper/fonts/OFL.txt)

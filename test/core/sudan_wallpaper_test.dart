@@ -37,8 +37,8 @@ void main() {
       await tester.pump();
       expect(_shift(tester), closeTo(-350, 0.01));
 
-      // Wraps after one full tile (3200 px of drift).
-      controller.jumpTo(1000 + 3200 / 0.35);
+      // Wraps after one full tile (3360 px of drift).
+      controller.jumpTo(1000 + 3360 / 0.35);
       await tester.pump();
       expect(_shift(tester), closeTo(-350, 0.01));
       expect(tester.takeException(), isNull);

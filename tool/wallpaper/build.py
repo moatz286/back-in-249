@@ -5,10 +5,10 @@
 
 Needs Python 3 and Node with Playwright (Chromium) to rasterise the SVG.
 
-The tile is 5 doodles across and 40 down, one doodle per cell, so all 200
-appear once per tile. It is 400 x 3200 logical pixels (rendered at 2x), about
+The tile is 5 doodles across and 42 down, one doodle per cell, so all 210
+appear once per tile. It is 400 x 3360 logical pixels (rendered at 2x), about
 one phone wide, and repeats seamlessly in both directions. It is saved as two
-halves, sudan_wallpaper_<theme>_1.png and _2.png (800 x 3200 px each), so no
+halves, sudan_wallpaper_<theme>_1.png and _2.png (800 x 3360 px each), so no
 single image is taller than older phones' GPUs can hold; the app stacks them
 1, 2, 1, 2, ... The wallpaper drifts slowly behind the content, so every
 doodle comes into view.
@@ -30,7 +30,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT_DIR = os.path.join(ROOT, "assets", "images")
 
 COLS = 5
-ROWS = -(-len(DOODLES) // COLS)  # 40 rows for 200 doodles
+ROWS = -(-len(DOODLES) // COLS)  # 42 rows for 210 doodles
 PARTS = 2          # the tile is saved as this many horizontal strips
 CELL = 80          # logical pixels per cell
 SCALE = 2          # PNG pixels per logical pixel
@@ -172,10 +172,11 @@ def render(jobs):
 
 CATALOG_INTRO = """# The Sudan doodle wallpaper
 
-The app sits on a wallpaper of 200 line drawings from across Sudan: ancient
+The app sits on a wallpaper of 210 line drawings from across Sudan: ancient
 and modern landmarks, people who shaped the country, everyday customs and
 traditions, food, crafts and nature, and the events that marked its history,
-from Karari in 1898 to the December Revolution of 2018-2019.
+from Karari in 1898 to the December Revolution of 2018-2019, and a section
+in memory of those Sudan has lost: we will not forget (لن ننسى).
 
 It appears behind the posts feed, a single post, the loading screens and the
 sign-in page. It is one seamless tile that drifts slowly behind the content
@@ -216,6 +217,10 @@ CATALOG_SOURCES = """
   sit-in, the slogans), https://en.wikipedia.org/wiki/1985_Sudanese_Revolution,
   https://en.wikipedia.org/wiki/October_1964_Revolution_(Sudan), https://en.wikipedia.org/wiki/1970_African_Cup_of_Nations,
   https://en.wikipedia.org/wiki/Battle_of_Omdurman
+- In memory: https://en.wikipedia.org/wiki/Khartoum_massacre (3 June 2019),
+  https://en.wikipedia.org/wiki/2013_Sudanese_protests, https://en.wikipedia.org/wiki/War_in_Darfur,
+  https://en.wikipedia.org/wiki/Wadi_Halfa (the old town under Lake Nubia), https://en.wikipedia.org/wiki/South_Sudan,
+  https://en.wikipedia.org/wiki/Sudanese_civil_war_(2023%E2%80%93present), https://en.wikipedia.org/wiki/Emergency_Response_Rooms
 - Arabic lettering: Noto Kufi Arabic (SIL Open Font License, see tool/wallpaper/fonts/OFL.txt)
 """
 
