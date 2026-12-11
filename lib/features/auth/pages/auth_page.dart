@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:back_in_249/core/widgets/sudan_wallpaper.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:back_in_249/features/auth/providers/auth_provider.dart';
@@ -16,23 +17,23 @@ class AuthPage extends ConsumerStatefulWidget {
 class _AuthPageState extends ConsumerState<AuthPage> {
   @override
   Widget build(BuildContext context) {
-    final themeState = ref.watch(themeProvider);
-        final theme = Theme.of(context);
+    // Rebuild when the theme toggles; the wallpaper reads it from Theme.
+    ref.watch(themeProvider);
 
     final asyncAuth = ref.watch(authStateChangesProvider);
 
     return Scaffold(
-      backgroundColor: themeState.isDarkMode ? theme.appBarTheme.backgroundColor : theme.cardColor,
-      body: SafeArea(
-        child: asyncAuth.when(
-          loading: () => const SizedBox(),
-          error: (e, st) => Center(child: Text('$e')),
-          data: (user) {
+      backgroundColor: SudanWallpaper.backgroundOf(context),
+      body: SudanWallpaper(
+        child: SafeArea(
+          child: asyncAuth.when(
+            loading: () => const SizedBox(),
+            error: (e, st) => Center(child: Text('$e')),
+            data: (user) {
               if (user == null) {
-                return Container(
+                return SizedBox(
                   width: double.infinity,
                   height: MediaQuery.of(context).size.height,
-                  color: theme.secondaryHeaderColor, // Use themed background color
                   child: Padding(
                     padding: const EdgeInsets.all(18.0),
                     child: SingleChildScrollView(
@@ -54,7 +55,10 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                               style: TextStyle(
                                 fontSize: 48,
                                 fontWeight: FontWeight.w800,
-                                color: Theme.of(context).textTheme.displayLarge?.color, // Use themed text color
+                                color: Theme.of(context)
+                                    .textTheme
+                                    .displayLarge
+                                    ?.color, // Use themed text color
                               ),
                             ),
                           ),
@@ -66,7 +70,8 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                 );
               }
               return const Home();
-          },
+            },
+          ),
         ),
       ),
     );

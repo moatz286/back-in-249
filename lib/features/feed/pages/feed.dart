@@ -6,7 +6,7 @@ import 'package:back_in_249/features/feed/providers/post_provider.dart';
 import 'package:back_in_249/core/theme/theme_provider.dart';
 import 'package:back_in_249/features/feed/widgets/post_card.dart';
 import 'package:back_in_249/features/feed/widgets/native_ad_card.dart';
-import 'package:back_in_249/features/feed/widgets/feed_wallpaper.dart';
+import 'package:back_in_249/core/widgets/sudan_wallpaper.dart';
 import 'package:back_in_249/core/widgets/shimmer_box.dart';
 import 'package:back_in_249/core/widgets/empty_state.dart';
 import 'package:back_in_249/core/widgets/error_state.dart';
@@ -24,9 +24,6 @@ class _FeedState extends ConsumerState<Feed>
     with AutomaticKeepAliveClientMixin {
   final ScrollController _scrollController = ScrollController();
 
-  /// Feed scroll position, which drives the wallpaper's parallax drift.
-  final ValueNotifier<double> _scrollOffset = ValueNotifier(0);
-
   @override
   void initState() {
     super.initState();
@@ -42,35 +39,22 @@ class _FeedState extends ConsumerState<Feed>
   Widget build(BuildContext context) {
     super.build(context);
     final postState = ref.watch(postProvider);
-    final themeState = ref.watch(themeProvider);
-
-    final isDark = themeState.isDarkMode;
+    // Rebuild when the theme toggles; the wallpaper reads it from Theme.
+    ref.watch(themeProvider);
 
     return Scaffold(
-      backgroundColor:
-          isDark ? FeedWallpaper.darkBackground : FeedWallpaper.lightBackground,
-      body: FeedWallpaper(
-        isDark: isDark,
-        scrollOffset: _scrollOffset,
-        child: NotificationListener<ScrollNotification>(
-          onNotification: (notification) {
-            if (notification.depth == 0 &&
-                notification.metrics.axis == Axis.vertical) {
-              _scrollOffset.value = notification.metrics.pixels;
+      backgroundColor: SudanWallpaper.backgroundOf(context),
+      body: SudanWallpaper(
+        child: RefreshIndicator.adaptive(
+          onRefresh: () async {
+            if (mounted) {
+              await ref.read(postProvider.notifier).fetchPosts();
             }
-            return false;
           },
-          child: RefreshIndicator.adaptive(
-            onRefresh: () async {
-              if (mounted) {
-                await ref.read(postProvider.notifier).fetchPosts();
-              }
-            },
-            child: SafeArea(
-              child: postState.isLoading && postState.postsFromFollowers.isEmpty
-                  ? _buildLoadingIndicator()
-                  : _buildPostList(postState),
-            ),
+          child: SafeArea(
+            child: postState.isLoading && postState.postsFromFollowers.isEmpty
+                ? _buildLoadingIndicator()
+                : _buildPostList(postState),
           ),
         ),
       ),
@@ -80,7 +64,6 @@ class _FeedState extends ConsumerState<Feed>
   @override
   void dispose() {
     _scrollController.dispose();
-    _scrollOffset.dispose();
     super.dispose();
   }
 

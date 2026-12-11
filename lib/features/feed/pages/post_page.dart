@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:back_in_249/models/post.dart';
 import 'package:back_in_249/features/feed/widgets/post_card.dart';
+import 'package:back_in_249/core/widgets/sudan_wallpaper.dart';
 
 class PostPage extends ConsumerStatefulWidget {
   final PostModel post;
@@ -36,15 +37,15 @@ class _PostScreenState extends ConsumerState<PostPage> {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 
     var size2 = MediaQuery.of(context).size;
     return Scaffold(
-        backgroundColor: theme.cardColor,
+        backgroundColor: SudanWallpaper.backgroundOf(context),
         appBar: AppBar(title: Text(localizations!.post)),
-        body: Column(
+        body: SudanWallpaper(
+            child: Column(
           children: [
             Expanded(
               child: ListView(
@@ -61,6 +62,6 @@ class _PostScreenState extends ConsumerState<PostPage> {
               ),
             ),
           ],
-        ));
+        )));
   }
 }

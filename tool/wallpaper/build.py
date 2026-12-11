@@ -5,11 +5,13 @@
 
 Needs Python 3 and Node with Playwright (Chromium) to rasterise the SVG.
 
-The tile is 5 doodles across and 22 down, one doodle per cell, so all 110
-appear once per tile. It is 400 x 1760 logical pixels (rendered at 2x), about
-one phone wide, and repeats seamlessly in both directions: nothing crosses
-the tile edge. The feed scrolls it slowly behind the posts, so every doodle
-comes into view.
+The tile is 5 doodles across and 40 down, one doodle per cell, so all 200
+appear once per tile. It is 400 x 3200 logical pixels (rendered at 2x), about
+one phone wide, and repeats seamlessly in both directions. It is saved as two
+halves, sudan_wallpaper_<theme>_1.png and _2.png (800 x 3200 px each), so no
+single image is taller than older phones' GPUs can hold; the app stacks them
+1, 2, 1, 2, ... The wallpaper drifts slowly behind the content, so every
+doodle comes into view.
 """
 
 import json
@@ -28,7 +30,8 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT_DIR = os.path.join(ROOT, "assets", "images")
 
 COLS = 5
-ROWS = -(-len(DOODLES) // COLS)  # 22 rows for 110 doodles
+ROWS = -(-len(DOODLES) // COLS)  # 40 rows for 200 doodles
+PARTS = 2          # the tile is saved as this many horizontal strips
 CELL = 80          # logical pixels per cell
 SCALE = 2          # PNG pixels per logical pixel
 STROKE = 3.2       # in the doodles' 100-unit box
@@ -169,11 +172,15 @@ def render(jobs):
 
 CATALOG_INTRO = """# The Sudan doodle wallpaper
 
-The posts feed sits on a wallpaper of 110 line drawings from across Sudan:
-ancient and modern landmarks, people who shaped the country, everyday customs
-and traditions, food, crafts and nature, and the events that marked its
-history, from Karari in 1898 to the December Revolution of 2018-2019. It is one seamless tile that drifts
-slowly behind the posts as you scroll, so every doodle comes into view.
+The app sits on a wallpaper of 200 line drawings from across Sudan: ancient
+and modern landmarks, people who shaped the country, everyday customs and
+traditions, food, crafts and nature, and the events that marked its history,
+from Karari in 1898 to the December Revolution of 2018-2019.
+
+It appears behind the posts feed, a single post, the loading screens and the
+sign-in page. It is one seamless tile that drifts slowly behind the content
+(with the scroll on the feed, on its own on the loading screen), so every
+doodle comes into view.
 
 People are drawn as the thing each is best known for, not as faces, because
 a face cannot be recognised at doodle size. Present-day political and military
@@ -237,16 +244,19 @@ def write_catalog():
 
 
 def main():
+    from PIL import Image
+
     write_catalog()
     tmp = tempfile.mkdtemp()
     jobs = []
     w, h = COLS * CELL, ROWS * CELL
+    assert ROWS % PARTS == 0
     for theme in THEMES:
         src = os.path.join(tmp, f"tile_{theme}.html")
         with open(src, "w") as f:
             f.write('<html><body style="margin:0">' + tile_svg(theme) + "</body></html>")
-        jobs.append({"src": src, "out": os.path.join(OUT_DIR, f"feed_wallpaper_{theme}.png"),
-                     "w": w, "h": h, "scale": SCALE})
+        jobs.append({"src": src, "out": os.path.join(tmp, f"tile_{theme}.png"),
+                     "w": w, "h": h, "scale": SCALE, "theme": theme})
     if "--sheet" in sys.argv:
         src = os.path.join(tmp, "sheet.html")
         with open(src, "w") as f:
@@ -254,11 +264,17 @@ def main():
         out = sys.argv[sys.argv.index("--sheet") + 1] if len(sys.argv) > sys.argv.index("--sheet") + 1 \
             else os.path.join(tmp, "sheet.png")
         jobs.append({"src": src, "out": out, "w": 1380, "h": 800, "scale": 1})
-        print("contact sheet:", out)
+        print("wrote contact sheet", out)
     render(jobs)
     for j in jobs:
-        print("wrote", j["out"])
-
+        if "theme" not in j:
+            continue
+        tile = Image.open(j["out"]).convert("RGB")
+        strip = tile.height // PARTS
+        for i in range(PARTS):
+            out = os.path.join(OUT_DIR, f"sudan_wallpaper_{j['theme']}_{i + 1}.png")
+            tile.crop((0, i * strip, tile.width, (i + 1) * strip)).save(out, optimize=True)
+            print("wrote", out)
 
 if __name__ == "__main__":
     main()

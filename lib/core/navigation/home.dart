@@ -1,4 +1,5 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:back_in_249/core/widgets/sudan_wallpaper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -210,7 +211,13 @@ class _HomeScreenState extends ConsumerState<Home> {
     final theme = Theme.of(context);
 
     if (uid2 == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
+      return Scaffold(
+        backgroundColor: SudanWallpaper.backgroundOf(context),
+        body: const SudanWallpaper(
+          animate: true,
+          child: Center(child: CircularProgressIndicator.adaptive()),
+        ),
+      );
     }
 
     final String name = user?.name ?? 'User';

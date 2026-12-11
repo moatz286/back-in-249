@@ -37,6 +37,7 @@ import 'package:back_in_249/features/feed/services/images_preloader.dart';
 import 'package:back_in_249/features/feed/services/posts_preloader.dart';
 import 'package:back_in_249/core/theme/theme.dart';
 import 'package:back_in_249/core/widgets/loading.dart';
+import 'package:back_in_249/core/widgets/sudan_wallpaper.dart';
 import 'package:back_in_249/core/widgets/sudan_quotes.dart';
 
 final initialPostsProvider = FutureProvider<List<PostModel>>((ref) async {
@@ -325,21 +326,32 @@ class _MyAppState extends ConsumerState<MyApp> {
   }
 
   Widget _buildLoadingScreen(BuildContext context) {
+    // Built for MaterialApp's home from this State's context, which sits
+    // above MaterialApp; the Builder gives a context that sees the app theme
+    // (dark mode included).
+    return Builder(builder: _loadingScreen);
+  }
+
+  Widget _loadingScreen(BuildContext context) {
     final theme = Theme.of(context);
-    return SafeArea(
-      child: Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const LoadingIndicator(),
-              const SizedBox(height: 28),
-              RotatingSudanQuote(
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontStyle: FontStyle.italic,
+    return Scaffold(
+      backgroundColor: SudanWallpaper.backgroundOf(context),
+      body: SudanWallpaper(
+        animate: true,
+        child: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const LoadingIndicator(),
+                const SizedBox(height: 28),
+                RotatingSudanQuote(
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontStyle: FontStyle.italic,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
