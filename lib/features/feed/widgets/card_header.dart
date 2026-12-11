@@ -1,3 +1,4 @@
+import 'package:back_in_249/core/widgets/adaptive.dart';
 import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -105,7 +106,7 @@ class CardHeader extends ConsumerWidget {
               );
             },
             icon: Icon(
-              Icons.more_vert,
+              Icons.adaptive.more,
               color: Theme.of(context).textTheme.bodyLarge!.color,
             ),
           ),
@@ -174,9 +175,9 @@ class CardHeader extends ConsumerWidget {
     AppLocalizations localizations,
   ) async {
     final controller = TextEditingController(text: post.caption);
-    final newCaption = await showDialog<String>(
+    final newCaption = await showAdaptiveDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => AlertDialog.adaptive(
         title: Text(localizations.label_edit),
         content: TextField(
           controller: controller,
@@ -185,11 +186,11 @@ class CardHeader extends ConsumerWidget {
           textCapitalization: TextCapitalization.sentences,
         ),
         actions: [
-          TextButton(
+          AdaptiveDialogAction(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(localizations.label_cancel),
           ),
-          TextButton(
+          AdaptiveDialogAction(
             onPressed: () =>
                 Navigator.of(dialogContext).pop(controller.text.trim()),
             child: Text(localizations.label_save),
@@ -291,31 +292,26 @@ class CardHeader extends ConsumerWidget {
     PostNotifier postProviderNotifier, 
     AppLocalizations localizations
   ) {
-    showDialog(
+    showAdaptiveDialog(
       context: context,
       builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+        return AlertDialog.adaptive(
           title: Text(localizations.label_delete_post),
           content: Text(localizations.label_are_you_sure),
           actions: [
-            TextButton(
+            AdaptiveDialogAction(
               onPressed: () {
                 Navigator.of(context).pop();
               },
               child: Text(localizations.label_cancel),
             ),
-            TextButton(
+            AdaptiveDialogAction(
+              destructive: true,
               onPressed: () async {
                 Navigator.of(context).pop(); // Close confirmation dialog first
                 await _deletePost(context, postProviderNotifier, localizations);
               },
-              child: Text(
-                localizations.label_delete,
-                style: const TextStyle(color: Colors.redAccent),
-              ),
+              child: Text(localizations.label_delete),
             ),
           ],
         );

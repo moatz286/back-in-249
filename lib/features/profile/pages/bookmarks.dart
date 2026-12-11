@@ -75,7 +75,7 @@ class _BookmarksState extends ConsumerState<Bookmarks> {
             );
           }
 
-          return RefreshIndicator(
+          return RefreshIndicator.adaptive(
             onRefresh: () async => _reload(),
             child: Padding(
               padding: const EdgeInsets.all(4),

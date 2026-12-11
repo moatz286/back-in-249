@@ -109,7 +109,7 @@ class _UserSuggestionsPageState extends ConsumerState<UserSuggestionsPage> {
         automaticallyImplyLeading: false,
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator.adaptive())
           : _errorMessage != null
               ? ErrorStateWidget(
                   message: _errorMessage!,

@@ -357,7 +357,7 @@ class EditProfilePageState extends ConsumerState<EditProfilePage> {
         appBar: AppBar(
           title: Text(AppLocalizations.of(context)!.editProfile),
         ),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const Center(child: CircularProgressIndicator.adaptive()),
       );
     }
 

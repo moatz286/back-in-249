@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'package:back_in_249/core/localization/app_localizations.dart';
@@ -15,7 +14,6 @@ import 'package:back_in_249/core/navigation/pages_provider.dart';
 import 'package:back_in_249/features/feed/providers/post_provider.dart';
 import 'package:back_in_249/core/theme/theme_provider.dart';
 import 'package:back_in_249/features/feed/services/deep_link_service.dart';
-import 'package:back_in_249/core/widgets/banner_ad_widget.dart';
 import 'package:back_in_249/core/widgets/user_avatar.dart';
 import 'package:back_in_249/features/settings/pages/about_app.dart';
 import 'package:back_in_249/features/notifications/pages/notifications.dart';
@@ -212,7 +210,7 @@ class _HomeScreenState extends ConsumerState<Home> {
     final theme = Theme.of(context);
 
     if (uid2 == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
     }
 
     final String name = user?.name ?? 'User';
@@ -256,7 +254,6 @@ class _HomeScreenState extends ConsumerState<Home> {
                     Expanded(
                       child: _buildPageView(uid2),
                     ),
-                    _buildAdWidget(context),
                   ],
                 ),
               ),
@@ -276,14 +273,7 @@ class _HomeScreenState extends ConsumerState<Home> {
       drawer: _buildDrawer(
           theme, name, email, picture, localizations, uid2, themeState),
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: _buildPageView(uid2),
-            ),
-            _buildAdWidget(context),
-          ],
-        ),
+        child: _buildPageView(uid2),
       ),
       // Show bottom navigation bar for mobile browsers, tablet browsers, and native apps
       bottomNavigationBar: _isDesktopBrowser 
@@ -318,15 +308,6 @@ class _HomeScreenState extends ConsumerState<Home> {
           userId: uid2,
         ),
       ],
-    );
-  }
-
-  Widget _buildAdWidget(BuildContext context) {
-    return Consumer(
-      builder: (context, ref, child) {
-        final adWidget = getPlatformAdWidget(context);
-        return adWidget ?? const SizedBox.shrink();
-      },
     );
   }
 
@@ -395,7 +376,7 @@ class _HomeScreenState extends ConsumerState<Home> {
                     themeState.isDarkMode ? Icons.light_mode : Icons.nightlight,
                     color: Colors.white,
                   ),
-                  leading: Switch(
+                  leading: Switch.adaptive(
                     value: themeState.isDarkMode,
                     inactiveThumbColor: theme.appBarTheme.backgroundColor,
                     onChanged: (value) {
@@ -634,18 +615,6 @@ class _HomeScreenState extends ConsumerState<Home> {
             child: _buildDrawerContent(theme, localizations, uid2, themeState),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget? getPlatformAdWidget(BuildContext context) {
-    if (kIsWeb) {
-      return null;
-    }
-    return MyBannerAdWidget(
-      adSize: AdSize(
-        width: MediaQuery.of(context).size.width.toInt(),
-        height: 40,
       ),
     );
   }

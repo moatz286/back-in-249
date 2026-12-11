@@ -105,7 +105,7 @@ class NotificationPermissionRequestState extends ConsumerState<NotificationPermi
           ),
           const SizedBox(height: 16),
           if (_isLoading)
-            CircularProgressIndicator()
+            CircularProgressIndicator.adaptive()
           else
             ElevatedButton(
               onPressed: _requestPermission,

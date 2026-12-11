@@ -284,16 +284,18 @@ class _AuthFormState extends ConsumerState<AuthForm> {
                     ? _loading
                         ? Padding(
                             padding: const EdgeInsets.all(8.0),
-                            child: CircularProgressIndicator(
-                              color: Theme.of(context).primaryColor,
+                            child: CircularProgressIndicator.adaptive(
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                  Theme.of(context).primaryColor),
                             ),
                           )
                         : Text(AppLocalizations.of(context)!.sign_up, style: kMyTextStyle)
                     : _loading
                         ? Padding(
                             padding: const EdgeInsets.all(8.0),
-                            child: CircularProgressIndicator(
-                              color: Theme.of(context).primaryColor,
+                            child: CircularProgressIndicator.adaptive(
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                  Theme.of(context).primaryColor),
                             ),
                           )
                         : Text(AppLocalizations.of(context)!.sign_in, style: kMyTextStyle),

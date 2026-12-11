@@ -140,13 +140,13 @@ class _ProfileState extends ConsumerState<ProfilePage>
                 IconButton(
                   onPressed: () => showOptionsMenu(
                       context, ref, currentUser),
-                  icon: const Icon(Icons.more_vert_outlined),
+                  icon: Icon(Icons.adaptive.more),
                 ),
               ],
             )
           else ...[
             IconButton(
-              icon: const Icon(Icons.more_vert_outlined),
+              icon: Icon(Icons.adaptive.more),
               onPressed: () {
                 showOptionsMenu2(context, ref, _userId, profileState);
               },
@@ -262,7 +262,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
                 Center(child: Text(localizations!.userDetailsNotAvailable));
           }
 
-          return RefreshIndicator(
+          return RefreshIndicator.adaptive(
             onRefresh: () async {
               if (mounted) {
                 await profileProviderNotifier.refreshProfile();

@@ -10,10 +10,8 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 /// IMPORTANT: [androidAdUnitId]/[iosAdUnitId] are Google's *test* native ad
 /// unit IDs -- they always serve a placeholder ad and never earn revenue.
 /// Replace them with real native ad unit IDs created in the AdMob console
-/// (the existing banner ad already has its own real unit:
-/// `ca-app-pub-2404850250749919/5482951143` in banner_ad_widget.dart --
-/// native ads need a *separate* unit ID of their own, created as a
-/// "Native advanced" ad unit under the same app).
+/// (native ads need their own unit ID, created as a "Native advanced" ad
+/// unit under the same AdMob app).
 class NativeAdCard extends StatefulWidget {
   static const String androidAdUnitId =
       'ca-app-pub-3940256099942544/2247696110'; // Google test unit

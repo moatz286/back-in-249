@@ -52,7 +52,7 @@ class SettingsPage extends ConsumerWidget {
               trailing: const Icon(Icons.delete_outline_sharp, color: Colors.redAccent,),
               onTap: () {},
             ),
-            SwitchListTile(
+            SwitchListTile.adaptive(
               activeThumbColor:
                   theme.colorScheme.primary, // Color when the switch is on
               inactiveThumbColor: themeState.isDarkMode

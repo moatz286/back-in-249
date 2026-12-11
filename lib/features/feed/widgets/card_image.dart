@@ -1,15 +1,21 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:zoom_pinch_overlay/zoom_pinch_overlay.dart';
 import 'package:back_in_249/core/widgets/post_image_fallback.dart';
 
-/// Width / height of a post's image area in portrait (square) and landscape.
+/// Width / height of a post's image area in portrait and landscape.
 ///
 /// The area is sized from the width it is given instead of a fixed pixel
 /// height, so it is the same shape on every screen and never overflows. Every
-/// post's image area is identical in size whatever the photo's own shape --
-/// photos are cropped to fill it (`BoxFit.cover`).
-const double kPostImageAspectPortrait = 1.0;
+/// post's image area is identical in size whatever the photo's own shape. The
+/// whole photo is always shown (`BoxFit.contain`); any spare space is filled
+/// with a blurred copy of the photo, so nothing is cropped.
+///
+/// 4:5 is the tallest shape that still keeps the feed scrollable, and it fits
+/// typical portrait phone photos (3:4) almost edge to edge.
+const double kPostImageAspectPortrait = 4 / 5;
 const double kPostImageAspectLandscape = 16 / 9;
 
 /// The images of one post: a single photo, or a swipeable gallery with a page
@@ -116,16 +122,37 @@ class _PostImagesState extends State<PostImages> {
     );
   }
 
-  Widget _photo(String url) => ZoomOverlay(
-        twoTouchOnly: true,
-        child: CachedNetworkImage(
-          imageUrl: url,
-          fit: BoxFit.cover,
-          width: double.infinity,
-          height: double.infinity,
-          placeholder: (_, __) => const PostImageFallback(),
-          errorWidget: (_, __, ___) => const PostImageFallback(isError: true),
-        ),
+  Widget _photo(String url) => Stack(
+        fit: StackFit.expand,
+        children: [
+          // Blurred copy of the photo fills the space the photo itself
+          // doesn't, instead of plain bars.
+          RepaintBoundary(
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+              child: CachedNetworkImage(
+                imageUrl: url,
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: double.infinity,
+                memCacheWidth: 96,
+                placeholder: (_, __) => const PostImageFallback(),
+                errorWidget: (_, __, ___) =>
+                    const PostImageFallback(isError: true),
+              ),
+            ),
+          ),
+          ZoomOverlay(
+            twoTouchOnly: true,
+            child: CachedNetworkImage(
+              imageUrl: url,
+              fit: BoxFit.contain,
+              width: double.infinity,
+              height: double.infinity,
+              errorWidget: (_, __, ___) => const SizedBox.shrink(),
+            ),
+          ),
+        ],
       );
 
   Widget _locationLabel(String location) => Row(

@@ -215,7 +215,7 @@ class _PostCardState extends ConsumerState<PostCard> {
                 FirebaseHostingLinkService.sharePost(widget.post, context);
               },
               icon:
-                  Icon(Icons.share_outlined, color: iconColor, size: iconSize),
+                  Icon(Icons.adaptive.share, color: iconColor, size: iconSize),
             ),
             const Spacer(),
             IconButton(

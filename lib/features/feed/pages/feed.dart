@@ -46,7 +46,7 @@ class _FeedState extends ConsumerState<Feed>
       backgroundColor: themeState.isDarkMode
           ? theme.appBarTheme.backgroundColor
           : theme.scaffoldBackgroundColor,
-      body: RefreshIndicator(
+      body: RefreshIndicator.adaptive(
         onRefresh: () async {
           if (mounted) {
             await ref.read(postProvider.notifier).fetchPosts();

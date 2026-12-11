@@ -1,3 +1,4 @@
+import 'package:back_in_249/core/widgets/adaptive.dart';
 import 'package:flutter/material.dart';
 import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -121,7 +122,7 @@ class NotificationsPage extends ConsumerWidget {
           ),
         ),
         Expanded(
-          child: RefreshIndicator(
+          child: RefreshIndicator.adaptive(
             onRefresh: () => ref
                 .read(notificationProvider(receiverId).notifier)
                 .fetchNotifications(receiverId),
@@ -247,22 +248,20 @@ class NotificationsPage extends ConsumerWidget {
     WidgetRef ref,
     AppLocalizations localizations,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAdaptiveDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => AlertDialog.adaptive(
         title: Text(localizations.clearAllNotificationsTitle),
         content: Text(localizations.clearAllNotificationsMessage),
         actions: [
-          TextButton(
+          AdaptiveDialogAction(
             onPressed: () => Navigator.of(ctx).pop(false),
             child: Text(localizations.label_cancel),
           ),
-          TextButton(
+          AdaptiveDialogAction(
+            destructive: true,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(
-              localizations.clearAll,
-              style: const TextStyle(color: Colors.redAccent),
-            ),
+            child: Text(localizations.clearAll),
           ),
         ],
       ),

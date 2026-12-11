@@ -195,7 +195,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
       return EmptyStateWidget(icon: Icons.search_off, title: message);
     }
 
-    return RefreshIndicator(
+    return RefreshIndicator.adaptive(
       onRefresh: () async =>
           ref.read(suggestedPostsProvider.notifier).refresh(),
       child: Padding(

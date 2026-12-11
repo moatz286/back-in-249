@@ -43,7 +43,7 @@ void showOptionsMenu(BuildContext context, WidgetRef ref, String uid) {
                   ),
                 ),
                 const SizedBox(height: 20),
-                SwitchListTile(
+                SwitchListTile.adaptive(
                   activeThumbColor:
                       theme.primaryColor, // Color when the switch is on
                   inactiveThumbColor: themeState.isDarkMode
