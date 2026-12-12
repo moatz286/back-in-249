@@ -66,3 +66,6 @@ lib/gen/
 
 # Python bytecode from tool/ scripts
 __pycache__/
+
+# Device test runs
+test-results/

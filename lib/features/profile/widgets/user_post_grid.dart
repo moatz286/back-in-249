@@ -21,7 +21,8 @@ class UserPostsGrid extends StatelessWidget {
     final reversedPosts = userPosts.reversed.toList();
 
     return GridView.builder(
-      physics: const ClampingScrollPhysics(),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.zero,
       itemCount: reversedPosts.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(

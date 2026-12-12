@@ -121,6 +121,20 @@ class _SearchPageState extends ConsumerState<SearchPage>
               decoration: InputDecoration(
                 hintText: localizations?.searchForUsers ?? 'Search for users',
                 hintStyle: TextStyle(color: theme.primaryColor),
+                prefixIcon: Icon(Icons.search, color: theme.primaryColor),
+                suffixIcon: _searchController.text.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          _debounceTimer?.cancel();
+                          _searchController.clear();
+                          setState(() => _isShowUsers = false);
+                        },
+                      ),
+                isDense: true,
+                contentPadding:
+                    const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
                 filled: true,
                 fillColor: theme.inputDecorationTheme.fillColor,
                 border: OutlineInputBorder(
@@ -129,6 +143,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
               ),
               onTap: () => _focusNode.requestFocus(),
               onChanged: (text) {
+                setState(() {}); // refresh the clear button
                 if (text.isEmpty) {
                   // Cancel any pending debounced search from a keystroke
                   // typed just before this clear -- otherwise it fires
@@ -355,6 +370,13 @@ class _SearchPageState extends ConsumerState<SearchPage>
 
   Widget _buildUserList(
       UserDiscoveryState userState, ThemeData theme, ThemeState themeState) {
+    if (userState.isLoading && userState.searchResults.isEmpty) {
+      return const Center(child: CircularProgressIndicator.adaptive());
+    }
+    if (userState.searchResults.isEmpty) {
+      return const EmptyStateWidget(
+          icon: Icons.person_search_outlined, title: 'No users found');
+    }
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(16.0),

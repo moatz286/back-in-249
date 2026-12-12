@@ -55,8 +55,14 @@ class SuggestedPostsNotifier extends StateNotifier<SuggestedPostsState> {
   FirebaseFirestore get _firestore =>
       _firestoreOverride ??= FirebaseFirestore.instance;
   FirebaseAuth get _auth => _authOverride ??= FirebaseAuth.instance;
-  static const int _pageSize = 20;
-  DocumentSnapshot? _lastDoc;
+  // First screen shows up to 100 posts; later pages are smaller.
+  static const int _initialSize = 100;
+  static const int _pageSize = 50;
+  // Firestore whereIn supports at most 30 values, so public users are split
+  // into chunks that are queried in parallel, each with its own cursor.
+  static const int _chunkSize = 30;
+  final Map<int, DocumentSnapshot> _cursors = {};
+  final Set<int> _exhausted = {};
   List<String>? _cachedPublicUserIds;
 
   Future<List<String>> _getPublicUserIds() async {
@@ -65,7 +71,7 @@ class SuggestedPostsNotifier extends StateNotifier<SuggestedPostsState> {
     final snapshot = await _firestore
         .collection('users')
         .where('isPrivate', isEqualTo: false)
-        .limit(100)
+        .limit(120)
         .get();
     _cachedPublicUserIds = snapshot.docs
         .map((doc) => doc.id)
@@ -77,14 +83,15 @@ class SuggestedPostsNotifier extends StateNotifier<SuggestedPostsState> {
   Future<void> loadInitial() async {
     if (!mounted) return;
     state = state.copyWith(isLoading: true, posts: [], error: null);
-    _lastDoc = null;
+    _cursors.clear();
+    _exhausted.clear();
     try {
       final posts = await _fetchPage();
       if (!mounted) return;
       state = state.copyWith(
         posts: posts,
         isLoading: false,
-        hasMore: posts.length >= _pageSize,
+        hasMore: _exhausted.length < _chunkCount,
       );
     } catch (e) {
       if (!mounted) return;
@@ -100,9 +107,9 @@ class SuggestedPostsNotifier extends StateNotifier<SuggestedPostsState> {
       final posts = await _fetchPage();
       if (!mounted) return;
       state = state.copyWith(
-        posts: [...state.posts, ...posts],
+        posts: _merge(state.posts, posts),
         isLoadingMore: false,
-        hasMore: posts.length >= _pageSize,
+        hasMore: posts.isNotEmpty && _exhausted.length < _chunkCount,
       );
     } catch (e) {
       if (!mounted) return;
@@ -129,33 +136,64 @@ class SuggestedPostsNotifier extends StateNotifier<SuggestedPostsState> {
     loadInitial();
   }
 
+  int get _chunkCount {
+    final n = _cachedPublicUserIds?.length ?? 0;
+    return (n / _chunkSize).ceil();
+  }
+
+  List<PostModel> _merge(List<PostModel> a, List<PostModel> b) {
+    final seen = a.map((p) => p.id).toSet();
+    return [...a, ...b.where((p) => seen.add(p.id))];
+  }
+
   Future<List<PostModel>> _fetchPage() async {
     if (_auth.currentUser == null) return [];
     final publicUserIds = await _getPublicUserIds();
     if (publicUserIds.isEmpty) return [];
 
-    // Firestore whereIn supports a maximum of 30 items per query
-    final queryIds = publicUserIds.take(30).toList();
-    final orderField =
-        state.sortMode == PostSortMode.trending ? 'totalReactions' : 'timestamp';
-
-    Query<Map<String, dynamic>> query = _firestore
-        .collection('posts')
-        .where('userId', whereIn: queryIds)
-        .orderBy(orderField, descending: true)
-        .limit(_pageSize);
-
-    if (_lastDoc != null) {
-      query = query.startAfterDocument(_lastDoc!);
+    final isInitial = _cursors.isEmpty && _exhausted.isEmpty;
+    final total = isInitial ? _initialSize : _pageSize;
+    final chunks = <List<String>>[];
+    for (var i = 0; i < publicUserIds.length; i += _chunkSize) {
+      chunks.add(publicUserIds.sublist(
+          i, (i + _chunkSize).clamp(0, publicUserIds.length)));
     }
+    final trending = state.sortMode == PostSortMode.trending;
+    final orderField = trending ? 'totalReactions' : 'timestamp';
 
-    final snapshot = await query.get();
-    if (snapshot.docs.isNotEmpty) _lastDoc = snapshot.docs.last;
+    final results = await Future.wait([
+      for (var i = 0; i < chunks.length; i++)
+        if (!_exhausted.contains(i)) _fetchChunk(i, chunks[i], orderField, total),
+    ]);
 
-    return snapshot.docs
-        .map((doc) => PostModel.fromDoc(doc.id, doc.data()))
-        .where((p) => p.image.isNotEmpty)
-        .toList();
+    final all = results.expand((r) => r).toList();
+    all.sort((a, b) => trending
+        ? b.totalReactions.compareTo(a.totalReactions)
+        : b.timestamp.compareTo(a.timestamp));
+    return all.where((p) => p.image.isNotEmpty).toList();
+  }
+
+  Future<List<PostModel>> _fetchChunk(
+      int index, List<String> ids, String orderField, int limit) async {
+    try {
+      Query<Map<String, dynamic>> query = _firestore
+          .collection('posts')
+          .where('userId', whereIn: ids)
+          .orderBy(orderField, descending: true)
+          .limit(limit);
+      final cursor = _cursors[index];
+      if (cursor != null) query = query.startAfterDocument(cursor);
+      final snapshot = await query.get();
+      if (snapshot.docs.isNotEmpty) _cursors[index] = snapshot.docs.last;
+      if (snapshot.docs.length < limit) _exhausted.add(index);
+      return snapshot.docs
+          .map((doc) => PostModel.fromDoc(doc.id, doc.data()))
+          .toList();
+    } catch (_) {
+      // One failing chunk shouldn't blank the whole grid.
+      _exhausted.add(index);
+      return [];
+    }
   }
 }
 

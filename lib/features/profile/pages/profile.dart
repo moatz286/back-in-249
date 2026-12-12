@@ -88,32 +88,40 @@ class _ProfileState extends ConsumerState<ProfilePage>
           ? theme.appBarTheme.backgroundColor
           : theme.scaffoldBackgroundColor,
       appBar: AppBar(
+        // A visible menu button: with system gesture navigation the
+        // left-edge swipe that opens the drawer is the OS back gesture.
         leading: currentUser == _userId &&
-                isPrivate == true
+                (Scaffold.maybeOf(context)?.hasDrawer ?? false)
             ? IconButton(
-                icon: followRequests.isNotEmpty
-                    ? Badge(
-                        label: Text(
-                          followRequests.length.toString(),
-                          style: const TextStyle(color: Colors.white),
-                        ),
-                        child: const Icon(Icons.notifications),
-                      )
-                    : const Icon(Icons.notifications),
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          FollowRequestsPage(userId: currentUser),
-                    ),
-                  );
-                },
+                tooltip: 'Menu',
+                icon: const Icon(Icons.menu),
+                onPressed: () => Scaffold.maybeOf(context)?.openDrawer(),
               )
             : null,
         actions: [
           if (currentUser == _userId)
             Row(
               children: [
+                if (isPrivate)
+                  IconButton(
+                    icon: followRequests.isNotEmpty
+                        ? Badge(
+                            label: Text(
+                              followRequests.length.toString(),
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                            child: const Icon(Icons.notifications),
+                          )
+                        : const Icon(Icons.notifications),
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              FollowRequestsPage(userId: currentUser),
+                        ),
+                      );
+                    },
+                  ),
                 IconButton(
                   onPressed: () {
                     Navigator.of(context).push(
@@ -167,8 +175,8 @@ class _ProfileState extends ConsumerState<ProfilePage>
             Text(
               profileState.userDetails != null
                   ? AppDirection.isRTL(context)
-                      ? "${handler.length > 8 ? handler.substring(0,6) : handler}@"
-                      : "@${handler.length > 8 ? handler.substring(0,6) : handler}"
+                      ? "$handler@"
+                      : "@$handler"
                   : localizations!.profile,
               style: theme.textTheme.titleLarge
                   ?.copyWith(color: Colors.white, fontSize: 16),
@@ -190,10 +198,8 @@ class _ProfileState extends ConsumerState<ProfilePage>
       body: isBlocked
           ? blockWidget(localizations, theme, context, profileState, profileProviderNotifier,_userId,
               userProviderNotifier)
-          : SizedBox(
-              height: MediaQuery.of(context).size.height - 50,
-              child: _buildProfileBody(profileState, profileProviderNotifier,
-                  userProviderNotifier, name, isPrivate, localizations, theme)),
+          : _buildProfileBody(profileState, profileProviderNotifier,
+              userProviderNotifier, name, isPrivate, localizations, theme),
     );
   }
 
@@ -269,6 +275,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
               }
             },
             child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               children: [
                 Padding(
                   padding: const EdgeInsets.all(8.0),
@@ -335,13 +342,10 @@ class _ProfileState extends ConsumerState<ProfilePage>
       );
     }
 
-    return SizedBox(
-      height: availableHeight * 0.5,
-      child: UserPostsGrid(
-        userPosts: profileState.userPosts,
-        availableHeight: availableHeight * 0.6,
-        userId: _userId,
-      ),
+    return UserPostsGrid(
+      userPosts: profileState.userPosts,
+      availableHeight: availableHeight,
+      userId: _userId,
     );
   }
 

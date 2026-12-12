@@ -16,6 +16,7 @@ import 'package:back_in_249/features/feed/providers/post_provider.dart';
 import 'package:back_in_249/core/theme/theme_provider.dart';
 import 'package:back_in_249/features/feed/services/deep_link_service.dart';
 import 'package:back_in_249/core/widgets/user_avatar.dart';
+import 'package:back_in_249/core/utils/app_version.dart';
 import 'package:back_in_249/features/settings/pages/about_app.dart';
 import 'package:back_in_249/features/notifications/pages/notifications.dart';
 import 'package:back_in_249/features/feed/pages/feed.dart';
@@ -82,10 +83,12 @@ class _HomeScreenState extends ConsumerState<Home> {
       leading: Icon(icon, color: iconColor ?? theme.textTheme.bodyLarge?.color),
       title: Text(title, style: theme.textTheme.bodyLarge),
       onTap: () {
-        onTap();
+        // Close the drawer first: popping after onTap() would pop the page
+        // it just pushed (About, Settings, ...) instead of the drawer.
         if (!_isDesktopBrowser) {
           Navigator.pop(context);
         }
+        onTap();
       },
     );
   }
@@ -400,7 +403,8 @@ class _HomeScreenState extends ConsumerState<Home> {
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: Text(
-              localizations.appVersion("1.1.3"),
+              localizations.appVersion(
+                ref.watch(appVersionProvider).value ?? ""),
               style: TextStyle(
                   fontSize: 14, color: theme.textTheme.bodyLarge?.color),
             ),

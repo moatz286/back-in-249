@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:back_in_249/core/theme/theme_provider.dart';
+import 'package:back_in_249/core/utils/app_version.dart';
 
 class AboutAppPage extends ConsumerStatefulWidget {
   const AboutAppPage({super.key});
@@ -23,21 +24,17 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
   }
 
   void _launchURL() async {
-    const url = 'https://back-in-249.web.app';
-    if (await canLaunchUrl(url as Uri)) {
-      await launchUrl(url as Uri);
-    } else {
-      throw 'Could not launch $url';
+    final url = Uri.parse('https://back-in-249.web.app');
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
     }
   }
 
   void _openPlayStoreRating() async {
-    const playStoreUrl =
-        'https://play.google.com/store/apps/details?id=com.t2h2soft.back_in_249';
-    if (await canLaunchUrl(playStoreUrl as Uri)) {
-      await launchUrl(playStoreUrl as Uri);
-    } else {
-      throw 'Could not launch $playStoreUrl';
+    final playStoreUrl = Uri.parse(
+        'https://play.google.com/store/apps/details?id=com.t2h2soft.back_in_249');
+    if (await canLaunchUrl(playStoreUrl)) {
+      await launchUrl(playStoreUrl, mode: LaunchMode.externalApplication);
     }
   }
 
@@ -80,7 +77,7 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                "Version: 1.2.3",
+                "Version: ${ref.watch(appVersionProvider).value ?? ''}",
                 style: TextStyle(
                   color: themeState.isDarkMode
                       ? Colors.black87

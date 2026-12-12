@@ -167,7 +167,13 @@ class NotificationsServices {
 
     final InitializationSettings settings = InitializationSettings(
       android: androidSettings,
-      // Add iOS settings if needed
+      // Without Darwin settings flutter_local_notifications throws on iOS.
+      // Permission is requested separately through Firebase Messaging.
+      iOS: DarwinInitializationSettings(
+        requestAlertPermission: false,
+        requestBadgePermission: false,
+        requestSoundPermission: false,
+      ),
     );
 
     await _localNotificationsPlugin.initialize(settings);

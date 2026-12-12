@@ -40,6 +40,12 @@ class _ProfileHeaderState extends ConsumerState<ProfileHeader> {
     _isFollowing = widget.isFollowing;
   }
 
+  @override
+  void didUpdateWidget(ProfileHeader old) {
+    super.didUpdateWidget(old);
+    if (old.isFollowing != widget.isFollowing) _isFollowing = widget.isFollowing;
+  }
+
   String capitalizeName(String name) {
     return name.split(' ').map((word) {
       return word.isEmpty
@@ -128,14 +134,19 @@ class _ProfileHeaderState extends ConsumerState<ProfileHeader> {
                       : theme.primaryColor),
             ),
           ),
-          Text(widget.userDetails['bio'],style: theme.textTheme.headlineSmall!.copyWith(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-                  color: themeState.isDarkMode
-                      ? Colors.white
-                      : theme.primaryColor),
-                      ),
-          const SizedBox(width: 15),
+          if ((widget.userDetails['bio'] as String?)?.trim().isNotEmpty ?? false)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                (widget.userDetails['bio'] as String).trim(),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                    fontSize: 14,
+                    color: themeState.isDarkMode
+                        ? Colors.white70
+                        : theme.primaryColor),
+              ),
+            ),
           buildFollowCounts(widget.userDetails, context),
           // Only show the follow/unfollow button if we are not looking at the current user's profile
           if (widget.currentUserId != null &&
@@ -143,21 +154,34 @@ class _ProfileHeaderState extends ConsumerState<ProfileHeader> {
             if (isPrivate && !_isFollowing)
               const SizedBox() // Do nothing (no button)
             else
-              ElevatedButton(
-                onPressed: _toggleFollow,
-                child: Text(
-                  _isFollowing
-                      ? localizations!.unfollow
-                      : isPrivate
-                          ? localizations!.sendRequest
-                          : localizations!.follow,
-                  style: TextStyle(
-                    color: _isFollowing
-                        ? Colors.redAccent
-                        : Theme.of(context).primaryColor,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                  ),
+              Padding(
+                padding: const EdgeInsets.only(top: 4, bottom: 8),
+                child: SizedBox(
+                  width: 180,
+                  child: _isFollowing
+                      ? OutlinedButton(
+                          onPressed: _toggleFollow,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.redAccent,
+                            side: const BorderSide(color: Colors.redAccent),
+                          ),
+                          child: Text(localizations!.unfollow,
+                              style: const TextStyle(
+                                  fontSize: 15, fontWeight: FontWeight.w800)),
+                        )
+                      : ElevatedButton(
+                          onPressed: _toggleFollow,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: theme.primaryColor,
+                            foregroundColor: Colors.white,
+                          ),
+                          child: Text(
+                              isPrivate
+                                  ? localizations!.sendRequest
+                                  : localizations!.follow,
+                              style: const TextStyle(
+                                  fontSize: 15, fontWeight: FontWeight.w800)),
+                        ),
                 ),
               ),
           ],
