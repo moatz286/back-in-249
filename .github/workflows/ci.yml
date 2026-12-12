@@ -71,13 +71,14 @@ jobs:
       #   STORE_PASSWORD  → keystore password
       #   KEY_ALIAS       → key alias inside the keystore
       #   KEY_PASSWORD    → key password
+      # storeFile is resolved relative to android/app, where build.gradle lives.
       - name: Create key.properties
         run: |
           cat > android/key.properties <<EOF
           storePassword=${{ secrets.STORE_PASSWORD }}
           keyPassword=${{ secrets.KEY_PASSWORD }}
           keyAlias=${{ secrets.KEY_ALIAS }}
-          storeFile=app/release.jks
+          storeFile=release.jks
           EOF
 
       - name: Accept Android SDK licenses
