@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:back_in_249/features/feed/providers/post_provider.dart';
@@ -339,7 +340,9 @@ Future<void> signInWithGoogle(String handler, WidgetRef ref,
         // Show success message
         if (context != null && context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Signed in successfully!')),
+            SnackBar(
+                content:
+                    Text(AppLocalizations.of(context)!.signedInSuccess)),
           );
         }
       } else {
@@ -354,7 +357,9 @@ Future<void> signInWithGoogle(String handler, WidgetRef ref,
       debugPrint('General error during Google sign-in: $e');
       if (context != null && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Sign-in failed: ${e.toString()}')),
+          SnackBar(
+              content: Text(
+                  '${AppLocalizations.of(context)!.signInFailed}: ${e.toString()}')),
         );
       }
     }

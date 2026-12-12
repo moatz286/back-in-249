@@ -276,23 +276,31 @@ class _MyAppState extends ConsumerState<MyApp> {
         debugShowCheckedModeBanner: false,
         home: asyncAuth.when(
           loading: () => _buildLoadingScreen(context),
-          error: (e, st) => Scaffold(
-            body: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text('Authentication Error', style: TextStyle(fontSize: 18)),
-                  Text('$e', style: TextStyle(fontSize: 14, color: Colors.red)),
-                  const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: () {
-                      ref.invalidate(authStateChangesProvider);
-                    },
-                    child: Text('Retry'),
+          error: (e, st) => Builder(
+            builder: (ctx) {
+              final l = AppLocalizations.of(ctx);
+              return Scaffold(
+                body: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(l?.authError ?? 'Authentication error',
+                          style: const TextStyle(fontSize: 18)),
+                      Text('$e',
+                          style:
+                              const TextStyle(fontSize: 14, color: Colors.red)),
+                      const SizedBox(height: 20),
+                      ElevatedButton(
+                        onPressed: () {
+                          ref.invalidate(authStateChangesProvider);
+                        },
+                        child: Text(l?.retry ?? 'Retry'),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
+                ),
+              );
+            },
           ),
           data: (user) {
             if (user == null) {

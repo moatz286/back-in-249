@@ -1,3 +1,4 @@
+import 'package:back_in_249/core/widgets/web_max_width.dart';
 import 'package:flutter/material.dart';
 import 'package:back_in_249/core/widgets/sudan_wallpaper.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,39 +32,42 @@ class _AuthPageState extends ConsumerState<AuthPage> {
             error: (e, st) => Center(child: Text('$e')),
             data: (user) {
               if (user == null) {
-                return SizedBox(
-                  width: double.infinity,
-                  height: MediaQuery.of(context).size.height,
-                  child: Padding(
-                    padding: const EdgeInsets.all(18.0),
-                    child: SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          ShaderMask(
-                            blendMode: BlendMode.srcIn,
-                            shaderCallback: (Rect bounds) {
-                              return const LinearGradient(
-                                colors: [
-                                  Colors.red,
-                                  Colors.black,
-                                  Colors.green,
-                                ],
-                              ).createShader(bounds);
-                            },
-                            child: Text(
-                              '249',
-                              style: TextStyle(
-                                fontSize: 48,
-                                fontWeight: FontWeight.w800,
-                                color: Theme.of(context)
-                                    .textTheme
-                                    .displayLarge
-                                    ?.color, // Use themed text color
+                return WebMaxWidth(
+                  maxWidth: 480,
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: MediaQuery.of(context).size.height,
+                    child: Padding(
+                      padding: const EdgeInsets.all(18.0),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            ShaderMask(
+                              blendMode: BlendMode.srcIn,
+                              shaderCallback: (Rect bounds) {
+                                return const LinearGradient(
+                                  colors: [
+                                    Colors.red,
+                                    Colors.black,
+                                    Colors.green,
+                                  ],
+                                ).createShader(bounds);
+                              },
+                              child: Text(
+                                '249',
+                                style: TextStyle(
+                                  fontSize: 48,
+                                  fontWeight: FontWeight.w800,
+                                  color: Theme.of(context)
+                                      .textTheme
+                                      .displayLarge
+                                      ?.color, // Use themed text color
+                                ),
                               ),
                             ),
-                          ),
-                          const AuthForm(),
-                        ],
+                            const AuthForm(),
+                          ],
+                        ),
                       ),
                     ),
                   ),

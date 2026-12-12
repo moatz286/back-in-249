@@ -1,3 +1,4 @@
+import 'package:back_in_249/core/widgets/web_max_width.dart';
 import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -95,89 +96,95 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
 
-    return Scaffold(
-      body: SafeArea(
-        child: SizedBox(
-          width: screenWidth,
-          child: Stack(
-            children: [
-              PageView(
-                controller: _pageController,
-                onPageChanged: _onPageChanged,
-                children: const [
-                  SlideItem(
-                    title: "Back in +249",
-                    description: "Bring back our awesome memories in Sudan!",
-                    image: "assets/images/image5.png",
+    return WebMaxWidth(
+        maxWidth: 520,
+        child: Scaffold(
+          body: SafeArea(
+            child: SizedBox(
+              width: screenWidth,
+              child: Stack(
+                children: [
+                  PageView(
+                    controller: _pageController,
+                    onPageChanged: _onPageChanged,
+                    children: [
+                      SlideItem(
+                        title: AppLocalizations.of(context)!.welcomeTitle1,
+                        description: AppLocalizations.of(context)!.welcomeDesc1,
+                        image: "assets/images/image5.png",
+                      ),
+                      SlideItem(
+                        title: AppLocalizations.of(context)!.welcomeTitle2,
+                        description: AppLocalizations.of(context)!.welcomeDesc2,
+                        image: "assets/images/image3.png",
+                      ),
+                      SlideItem(
+                        title: AppLocalizations.of(context)!.welcomeTitle3,
+                        description: AppLocalizations.of(context)!.welcomeDesc3,
+                        image: "assets/images/image7.png",
+                      ),
+                    ],
                   ),
-                  SlideItem(
-                    title: "Connect with your friends",
-                    description: "Follow your friends to share your beautiful moments & memories.",
-                    image: "assets/images/image3.png",
+
+                  // Skip button on top right
+                  PositionedDirectional(
+                    top: 16,
+                    end: 16,
+                    child: TextButton(
+                      onPressed: _navigateToAuth,
+                      child: Text(
+                        AppLocalizations.of(context)?.skip ?? 'Skip',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          shadows: [
+                            Shadow(color: Colors.black54, blurRadius: 8)
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                  SlideItem(
-                    title: "Get Started Now",
-                    description: "Sign up to take a trip down in the memories lane.",
-                    image: "assets/images/image7.png",
+
+                  // Dot indicator at bottom
+                  Positioned(
+                    bottom: 80,
+                    left: 0,
+                    right: 0,
+                    child: _buildDotIndicator(context),
                   ),
                 ],
               ),
-
-              // Skip button on top right
-              Positioned(
-                top: 16,
-                right: 16,
-                child: TextButton(
-                  onPressed: _navigateToAuth,
-                  child: Text(
-                    AppLocalizations.of(context)?.skip ?? 'Skip',
-                    style: TextStyle(
-                      color: Theme.of(context).primaryColor,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-
-              // Dot indicator at bottom
-              Positioned(
-                bottom: 80,
-                left: 0,
-                right: 0,
-                child: _buildDotIndicator(context),
-              ),
-            ],
-          ),
-        ),
-      ),
-      floatingActionButton: _currentPage == 2
-          ? FloatingActionButton(
-              backgroundColor: Theme.of(context).primaryColor,
-              onPressed: _navigateToAuth,
-              child: _isLoading
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator.adaptive(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                      ),
-                    )
-                  : const Icon(Icons.navigate_next),
-            )
-          : FloatingActionButton(
-              backgroundColor: Theme.of(context).primaryColor,
-              onPressed: () {
-                if (_pageController.hasClients) {
-                  _pageController.nextPage(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeInOut,
-                  );
-                }
-              },
-              child: const Icon(Icons.navigate_next),
             ),
-    );
+          ),
+          floatingActionButton: _currentPage == 2
+              ? FloatingActionButton(
+                  backgroundColor: Theme.of(context).primaryColor,
+                  onPressed: _navigateToAuth,
+                  child: _isLoading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator.adaptive(
+                            strokeWidth: 2,
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      : const Icon(Icons.navigate_next),
+                )
+              : FloatingActionButton(
+                  backgroundColor: Theme.of(context).primaryColor,
+                  onPressed: () {
+                    if (_pageController.hasClients) {
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                      );
+                    }
+                  },
+                  child: const Icon(Icons.navigate_next),
+                ),
+        ));
   }
 
   Widget _buildDotIndicator(BuildContext context) {
@@ -194,9 +201,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             width: _currentPage == index ? 24 : 12,
             height: 12,
             decoration: BoxDecoration(
-              color: _currentPage == index
-                  ? Theme.of(context).primaryColor
-                  : Colors.grey[300],
+              color: _currentPage == index ? Colors.white : Colors.white38,
               borderRadius: BorderRadius.circular(6),
             ),
           ),

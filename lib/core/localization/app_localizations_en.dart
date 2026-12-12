@@ -453,4 +453,159 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get posts => 'posts';
+
+  @override
+  String get filter => 'Filter';
+
+  @override
+  String get filterByLocation => 'Location';
+
+  @override
+  String get filterByDate => 'Date range';
+
+  @override
+  String get clearFilters => 'Clear';
+
+  @override
+  String get applyFilters => 'Apply';
+
+  @override
+  String get noPostsMatchFilter => 'No memories match your filter';
+
+  @override
+  String get memoryMap => 'Memory map';
+
+  @override
+  String get pickOnMap => 'Pin on map';
+
+  @override
+  String get pinnedOnMap => 'Pinned on map';
+
+  @override
+  String get confirmLocation => 'Use this location';
+
+  @override
+  String get tapMapToPin => 'Tap the map to drop a pin';
+
+  @override
+  String get noPinnedMemories =>
+      'No pinned memories yet. Drop a pin when you post.';
+
+  @override
+  String get searchUsersTab => 'Users';
+
+  @override
+  String get searchPostsTab => 'Posts';
+
+  @override
+  String get searchForPosts => 'Search memories by place or caption';
+
+  @override
+  String get aboutTitle => 'About Back in 249';
+
+  @override
+  String get versionLabel => 'Version';
+
+  @override
+  String get aboutDescriptionTitle => 'Our story';
+
+  @override
+  String get aboutDescription =>
+      'Back in 249 is where Sudan\'s memories live. Share your photos, see moments from every corner of the country, and reconnect with the people and places you miss.';
+
+  @override
+  String get aboutFeaturesTitle => 'What you get';
+
+  @override
+  String get aboutFeatures =>
+      '• Share your photos and memories\n• Stay close to family and friends\n• Discover memories from all over Sudan\n• Search and filter by place and date, and see memories on a map\n• Notifications so you never miss a thing';
+
+  @override
+  String get aboutCreditsTitle => 'Made with love';
+
+  @override
+  String get aboutCredits => 'Made with love for Sudan.\nIn memory · لن ننسى';
+
+  @override
+  String get aboutSupport => 'Support';
+
+  @override
+  String get aboutWebsite => 'Website';
+
+  @override
+  String get aboutEmailCopied => 'Email copied!';
+
+  @override
+  String get aboutFeedbackTitle => 'Your feedback';
+
+  @override
+  String get aboutRatedThanks => 'Thank you for rating us!';
+
+  @override
+  String get aboutRatePlay => 'Rate us on Play Store';
+
+  @override
+  String get aboutThanks =>
+      'Thank you for using Back in 249! We appreciate your support.';
+
+  @override
+  String get welcomeTitle1 => 'Take me back to Sudan';
+
+  @override
+  String get welcomeDesc1 => 'Bring back our beautiful memories of Sudan.';
+
+  @override
+  String get welcomeTitle2 => 'Stay close to your people';
+
+  @override
+  String get welcomeDesc2 =>
+      'Follow family and friends and share your lovely moments with them.';
+
+  @override
+  String get welcomeTitle3 => 'Let\'s get started';
+
+  @override
+  String get welcomeDesc3 => 'Sign up and take a trip down memory lane.';
+
+  @override
+  String get searchTrending => 'Trending';
+
+  @override
+  String get searchRecent => 'Recent';
+
+  @override
+  String get noUsersFound => 'No users found';
+
+  @override
+  String get authError => 'Authentication error';
+
+  @override
+  String get cannotSharePost => 'Cannot share this post';
+
+  @override
+  String get errorSharing => 'Error while sharing';
+
+  @override
+  String get signedInSuccess => 'Signed in successfully!';
+
+  @override
+  String get signInFailed => 'Sign-in failed';
+
+  @override
+  String get chooseImages => 'Choose images';
+
+  @override
+  String get userNotAuthenticated => 'Please sign in first';
+
+  @override
+  String get userNotRegistered => 'This account is not registered yet';
+
+  @override
+  String get noImagesUploaded => 'No images were uploaded';
+
+  @override
+  String get failedToPickImages => 'Could not pick images';
+
+  @override
+  String get enableNotifications => 'Enable notifications';
 }

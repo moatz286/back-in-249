@@ -1,3 +1,4 @@
+import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,7 +20,7 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
   void _copyEmailToClipboard(BuildContext context) {
     Clipboard.setData(const ClipboardData(text: "back.in.249@gmail.com"));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text("Email copied to clipboard!")),
+      SnackBar(content: Text(AppLocalizations.of(context)!.aboutEmailCopied)),
     );
   }
 
@@ -44,8 +45,7 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-            "Thank you for your feedback! You rated: $_selectedRating stars"),
+        content: Text(AppLocalizations.of(context)!.aboutRatedThanks),
       ),
     );
   }
@@ -54,12 +54,13 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
   Widget build(BuildContext context) {
     final themeState = ref.watch(themeProvider);
     final theme = Theme.of(context);
+    final l = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: themeState.isDarkMode
           ? theme.appBarTheme.backgroundColor
           : theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text("About Back in 249"),
+        title: Text(l.aboutTitle),
       ),
       body: SafeArea(
         child: Padding(
@@ -77,7 +78,7 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                "Version: ${ref.watch(appVersionProvider).value ?? ''}",
+                "${l.versionLabel}: ${ref.watch(appVersionProvider).value ?? ''}",
                 style: TextStyle(
                   color: themeState.isDarkMode
                       ? Colors.black87
@@ -88,7 +89,7 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
               const Divider(),
               const SizedBox(height: 16),
               Text(
-                "Description:",
+                l.aboutDescriptionTitle,
                 style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -98,8 +99,7 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                "Back in 249 is an innovative app designed to take you on a journey back in time. "
-                "Share different pictures, connect with fellow time travelers, and experience memories of Sudan like never before.",
+                l.aboutDescription,
                 style: TextStyle(
                     fontSize: 16,
                     color: themeState.isDarkMode
@@ -110,7 +110,7 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
               const Divider(),
               const SizedBox(height: 16),
               Text(
-                "Key Features:",
+                l.aboutFeaturesTitle,
                 style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -120,11 +120,7 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                "- Share Pictures and photos\n"
-                "- Connect with friends\n"
-                "- Share experiences\n"
-                "- Discover exeptinal memories \n"
-                "- Notifications and updates",
+                l.aboutFeatures,
                 style: TextStyle(
                     fontSize: 16,
                     color: themeState.isDarkMode
@@ -135,7 +131,7 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
               const Divider(),
               const SizedBox(height: 16),
               Text(
-                "Credits:",
+                l.aboutCreditsTitle,
                 style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -144,11 +140,7 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
                         : theme.primaryColor),
               ),
               Text(
-                "- Design:\n"
-                "- Connect with friends\n"
-                "- Share experiences\n"
-                "- Discover exeptinal memories \n"
-                "- Notifications and updates",
+                l.aboutCredits,
                 style: TextStyle(
                     fontSize: 16,
                     color: themeState.isDarkMode
@@ -158,9 +150,9 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
               const SizedBox(height: 8),
               GestureDetector(
                 onTap: () => _copyEmailToClipboard(context),
-                child: const Text(
-                  "Support: back.in.249@gmail.com",
-                  style: TextStyle(
+                child: Text(
+                  "${l.aboutSupport}: back.in.249@gmail.com",
+                  style: const TextStyle(
                     fontSize: 16,
                     color: Colors.blue,
                     decoration: TextDecoration.underline,
@@ -170,9 +162,9 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
               const SizedBox(height: 16),
               GestureDetector(
                 onTap: _launchURL,
-                child: const Text(
-                  "Website: www.back-in-249.com",
-                  style: TextStyle(
+                child: Text(
+                  "${l.aboutWebsite}: back-in-249.web.app",
+                  style: const TextStyle(
                       fontSize: 16,
                       color: Colors.blue,
                       decoration: TextDecoration.underline),
@@ -182,7 +174,7 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
               const Divider(),
               const SizedBox(height: 16),
               Text(
-                "Feedback:",
+                l.aboutFeedbackTitle,
                 style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -206,11 +198,11 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: _openPlayStoreRating,
-                child: const Text("Rate Us on Play Store"),
+                child: Text(l.aboutRatePlay),
               ),
               const SizedBox(height: 16),
               Text(
-                "Thank you for using Back in 249! We appreciate your support.",
+                l.aboutThanks,
                 style: TextStyle(
                     fontSize: 16,
                     fontStyle: FontStyle.italic,

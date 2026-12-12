@@ -455,4 +455,158 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get posts => 'المنشورات';
+
+  @override
+  String get filter => 'تصفية';
+
+  @override
+  String get filterByLocation => 'المكان';
+
+  @override
+  String get filterByDate => 'الفترة الزمنية';
+
+  @override
+  String get clearFilters => 'مسح';
+
+  @override
+  String get applyFilters => 'تطبيق';
+
+  @override
+  String get noPostsMatchFilter => 'ما في ذكريات مطابقة للفلتر';
+
+  @override
+  String get memoryMap => 'خريطة الذكريات';
+
+  @override
+  String get pickOnMap => 'حدد على الخريطة';
+
+  @override
+  String get pinnedOnMap => 'تم التحديد على الخريطة';
+
+  @override
+  String get confirmLocation => 'استخدم هذا المكان';
+
+  @override
+  String get tapMapToPin => 'اضغط على الخريطة لتحديد المكان';
+
+  @override
+  String get noPinnedMemories =>
+      'ما في ذكريات محددة على الخريطة لسه. حدد مكان لما تنشر.';
+
+  @override
+  String get searchUsersTab => 'المستخدمون';
+
+  @override
+  String get searchPostsTab => 'المنشورات';
+
+  @override
+  String get searchForPosts => 'ابحث في الذكريات بالمكان أو التعليق';
+
+  @override
+  String get aboutTitle => 'عن Back in 249';
+
+  @override
+  String get versionLabel => 'الإصدار';
+
+  @override
+  String get aboutDescriptionTitle => 'الحكاية شنو؟';
+
+  @override
+  String get aboutDescription =>
+      'Back in 249 هو مكان ذكريات السودان. شارك صورك، وشوف لحظات من كل ركن في البلد، وارجع لأهلك وللأماكن البتشتاق ليها.';
+
+  @override
+  String get aboutFeaturesTitle => 'التطبيق بيدّيك شنو؟';
+
+  @override
+  String get aboutFeatures =>
+      '• شارك صورك وذكرياتك\n• ابقى قريب من أهلك وصحابك\n• اكتشف ذكريات من كل أنحاء السودان\n• دوّر وفلتر بالمكان والتاريخ، وشوف الذكريات على الخريطة\n• إشعارات تعرّفك بأي جديد';
+
+  @override
+  String get aboutCreditsTitle => 'اتعمل بحب';
+
+  @override
+  String get aboutCredits => 'اتعمل بحب للسودان.\nفي الذاكرة · لن ننسى';
+
+  @override
+  String get aboutSupport => 'الدعم';
+
+  @override
+  String get aboutWebsite => 'الموقع';
+
+  @override
+  String get aboutEmailCopied => 'تم نسخ الإيميل!';
+
+  @override
+  String get aboutFeedbackTitle => 'رأيك يهمنا';
+
+  @override
+  String get aboutRatedThanks => 'شكراً على تقييمك!';
+
+  @override
+  String get aboutRatePlay => 'قيّمنا في Play Store';
+
+  @override
+  String get aboutThanks =>
+      'شكراً ليكم على استخدام Back in 249، دعمكم هو الدافع لينا.';
+
+  @override
+  String get welcomeTitle1 => 'رجّعنا لسودان زمان';
+
+  @override
+  String get welcomeDesc1 => 'اتونس بذكريات بلدنا الحلوة.';
+
+  @override
+  String get welcomeTitle2 => 'ابقى قريب من ناسك';
+
+  @override
+  String get welcomeDesc2 => 'تابع أهلك وصحابك وشارك معاهم لحظاتك الحلوة.';
+
+  @override
+  String get welcomeTitle3 => 'يلا نبدأ';
+
+  @override
+  String get welcomeDesc3 => 'سجّل وارجع بالذاكرة لأيام زمان.';
+
+  @override
+  String get searchTrending => 'الأكتر تفاعل';
+
+  @override
+  String get searchRecent => 'الأحدث';
+
+  @override
+  String get noUsersFound => 'ما لقينا زول بالاسم ده';
+
+  @override
+  String get authError => 'في مشكلة في تسجيل الدخول';
+
+  @override
+  String get cannotSharePost => 'ما بتقدر تشارك البوست ده';
+
+  @override
+  String get errorSharing => 'حصلت مشكلة وقت المشاركة';
+
+  @override
+  String get signedInSuccess => 'تم تسجيل الدخول!';
+
+  @override
+  String get signInFailed => 'فشل تسجيل الدخول';
+
+  @override
+  String get chooseImages => 'اختار الصور';
+
+  @override
+  String get userNotAuthenticated => 'سجّل دخولك الأول';
+
+  @override
+  String get userNotRegistered => 'الحساب ده ما مسجّل لسه';
+
+  @override
+  String get noImagesUploaded => 'ما اتحملت أي صورة';
+
+  @override
+  String get failedToPickImages => 'ما قدرنا نختار الصور';
+
+  @override
+  String get enableNotifications => 'فعّل الإشعارات';
 }

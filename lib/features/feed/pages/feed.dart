@@ -1,3 +1,6 @@
+import 'package:back_in_249/models/post_filter.dart';
+import 'package:back_in_249/features/feed/widgets/post_filter_sheet.dart';
+import 'package:back_in_249/features/map/pages/memory_map_page.dart';
 import 'package:flutter/material.dart';
 import 'package:back_in_249/core/localization/app_localizations.dart';
 
@@ -41,6 +44,7 @@ class _FeedState extends ConsumerState<Feed>
     final postState = ref.watch(postProvider);
     // Rebuild when the theme toggles; the wallpaper reads it from Theme.
     ref.watch(themeProvider);
+    final filter = ref.watch(feedFilterProvider);
 
     return Scaffold(
       backgroundColor: SudanWallpaper.backgroundOf(context),
@@ -52,9 +56,17 @@ class _FeedState extends ConsumerState<Feed>
             }
           },
           child: SafeArea(
-            child: postState.isLoading && postState.postsFromFollowers.isEmpty
-                ? _buildLoadingIndicator()
-                : _buildPostList(postState),
+            child: Column(
+              children: [
+                _buildFilterBar(postState, filter),
+                Expanded(
+                  child: postState.isLoading &&
+                          postState.postsFromFollowers.isEmpty
+                      ? _buildLoadingIndicator()
+                      : _buildPostList(postState, filter),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -75,7 +87,62 @@ class _FeedState extends ConsumerState<Feed>
     );
   }
 
-  Widget _buildPostList(PostState postState) {
+  Widget _buildFilterBar(PostState postState, PostFilter filter) {
+    final l = AppLocalizations.of(context)!;
+    void setFilter(PostFilter f) =>
+        ref.read(feedFilterProvider.notifier).state = f;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 4, 4, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  FilterChip(
+                    avatar: const Icon(Icons.tune, size: 18),
+                    label: Text(l.filter),
+                    selected: filter.isActive,
+                    onSelected: (_) => showPostFilterSheet(
+                      context,
+                      initial: filter,
+                      suggestions:
+                          commonLocations(postState.postsFromFollowers),
+                      onApply: setFilter,
+                    ),
+                  ),
+                  if (filter.location.trim().isNotEmpty) ...[
+                    const SizedBox(width: 8),
+                    InputChip(
+                      label: Text(filter.location.trim()),
+                      onDeleted: () => setFilter(filter.copyWith(location: '')),
+                    ),
+                  ],
+                  if (filter.range != null) ...[
+                    const SizedBox(width: 8),
+                    InputChip(
+                      label: Text(formatRange(filter.range!)),
+                      onDeleted: () =>
+                          setFilter(filter.copyWith(clearRange: true)),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: l.memoryMap,
+            icon: const Icon(Icons.map_outlined),
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const MemoryMapPage())),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPostList(PostState postState, PostFilter filter) {
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
 
@@ -90,8 +157,21 @@ class _FeedState extends ConsumerState<Feed>
     // for interval 8: posts 0-7, ad, posts 8-15, ad, ... -- no ad is shown
     // until there's a full group of posts first, and never after the very
     // last post if the final group is partial.
+    final posts = filter.apply(postState.postsFromFollowers);
+    if (posts.isEmpty) {
+      return EmptyStateWidget(
+        icon: Icons.filter_alt_off_outlined,
+        title: AppLocalizations.of(context)!.noPostsMatchFilter,
+        action: TextButton(
+          onPressed: () =>
+              ref.read(feedFilterProvider.notifier).state = const PostFilter(),
+          child: Text(AppLocalizations.of(context)!.clearFilters),
+        ),
+      );
+    }
+
     const adInterval = 8;
-    final postCount = postState.postsFromFollowers.length;
+    final postCount = posts.length;
     final adCount = postCount ~/ adInterval;
     final itemCount = postCount + adCount;
 
@@ -107,7 +187,7 @@ class _FeedState extends ConsumerState<Feed>
         }
 
         final postIndex = index - (index ~/ groupSize);
-        final post = postState.postsFromFollowers[postIndex];
+        final post = posts[postIndex];
         return PostCard(
           key: ValueKey(post.id),
           myHeight: height,

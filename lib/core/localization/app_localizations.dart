@@ -961,6 +961,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'posts'**
   String get posts;
+
+  /// No description provided for @filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filter;
+
+  /// No description provided for @filterByLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get filterByLocation;
+
+  /// No description provided for @filterByDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get filterByDate;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearFilters;
+
+  /// No description provided for @applyFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get applyFilters;
+
+  /// No description provided for @noPostsMatchFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'No memories match your filter'**
+  String get noPostsMatchFilter;
+
+  /// No description provided for @memoryMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory map'**
+  String get memoryMap;
+
+  /// No description provided for @pickOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin on map'**
+  String get pickOnMap;
+
+  /// No description provided for @pinnedOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned on map'**
+  String get pinnedOnMap;
+
+  /// No description provided for @confirmLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this location'**
+  String get confirmLocation;
+
+  /// No description provided for @tapMapToPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the map to drop a pin'**
+  String get tapMapToPin;
+
+  /// No description provided for @noPinnedMemories.
+  ///
+  /// In en, this message translates to:
+  /// **'No pinned memories yet. Drop a pin when you post.'**
+  String get noPinnedMemories;
+
+  /// No description provided for @searchUsersTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get searchUsersTab;
+
+  /// No description provided for @searchPostsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Posts'**
+  String get searchPostsTab;
+
+  /// No description provided for @searchForPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search memories by place or caption'**
+  String get searchForPosts;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About Back in 249'**
+  String get aboutTitle;
+
+  /// No description provided for @versionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get versionLabel;
+
+  /// No description provided for @aboutDescriptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Our story'**
+  String get aboutDescriptionTitle;
+
+  /// No description provided for @aboutDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Back in 249 is where Sudan\'s memories live. Share your photos, see moments from every corner of the country, and reconnect with the people and places you miss.'**
+  String get aboutDescription;
+
+  /// No description provided for @aboutFeaturesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What you get'**
+  String get aboutFeaturesTitle;
+
+  /// No description provided for @aboutFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'• Share your photos and memories\n• Stay close to family and friends\n• Discover memories from all over Sudan\n• Search and filter by place and date, and see memories on a map\n• Notifications so you never miss a thing'**
+  String get aboutFeatures;
+
+  /// No description provided for @aboutCreditsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Made with love'**
+  String get aboutCreditsTitle;
+
+  /// No description provided for @aboutCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Made with love for Sudan.\nIn memory · لن ننسى'**
+  String get aboutCredits;
+
+  /// No description provided for @aboutSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get aboutSupport;
+
+  /// No description provided for @aboutWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get aboutWebsite;
+
+  /// No description provided for @aboutEmailCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Email copied!'**
+  String get aboutEmailCopied;
+
+  /// No description provided for @aboutFeedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your feedback'**
+  String get aboutFeedbackTitle;
+
+  /// No description provided for @aboutRatedThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for rating us!'**
+  String get aboutRatedThanks;
+
+  /// No description provided for @aboutRatePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate us on Play Store'**
+  String get aboutRatePlay;
+
+  /// No description provided for @aboutThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for using Back in 249! We appreciate your support.'**
+  String get aboutThanks;
+
+  /// No description provided for @welcomeTitle1.
+  ///
+  /// In en, this message translates to:
+  /// **'Take me back to Sudan'**
+  String get welcomeTitle1;
+
+  /// No description provided for @welcomeDesc1.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back our beautiful memories of Sudan.'**
+  String get welcomeDesc1;
+
+  /// No description provided for @welcomeTitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay close to your people'**
+  String get welcomeTitle2;
+
+  /// No description provided for @welcomeDesc2.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow family and friends and share your lovely moments with them.'**
+  String get welcomeDesc2;
+
+  /// No description provided for @welcomeTitle3.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s get started'**
+  String get welcomeTitle3;
+
+  /// No description provided for @welcomeDesc3.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up and take a trip down memory lane.'**
+  String get welcomeDesc3;
+
+  /// No description provided for @searchTrending.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending'**
+  String get searchTrending;
+
+  /// No description provided for @searchRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get searchRecent;
+
+  /// No description provided for @noUsersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No users found'**
+  String get noUsersFound;
+
+  /// No description provided for @authError.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication error'**
+  String get authError;
+
+  /// No description provided for @cannotSharePost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot share this post'**
+  String get cannotSharePost;
+
+  /// No description provided for @errorSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Error while sharing'**
+  String get errorSharing;
+
+  /// No description provided for @signedInSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in successfully!'**
+  String get signedInSuccess;
+
+  /// No description provided for @signInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in failed'**
+  String get signInFailed;
+
+  /// No description provided for @chooseImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose images'**
+  String get chooseImages;
+
+  /// No description provided for @userNotAuthenticated.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in first'**
+  String get userNotAuthenticated;
+
+  /// No description provided for @userNotRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is not registered yet'**
+  String get userNotRegistered;
+
+  /// No description provided for @noImagesUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'No images were uploaded'**
+  String get noImagesUploaded;
+
+  /// No description provided for @failedToPickImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not pick images'**
+  String get failedToPickImages;
+
+  /// No description provided for @enableNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get enableNotifications;
 }
 
 class _AppLocalizationsDelegate

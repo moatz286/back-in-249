@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'package:latlong2/latlong.dart';
+import 'package:back_in_249/features/post_creation/pages/location_picker_page.dart';
 import 'package:back_in_249/features/post_creation/providers/album_provider.dart';
 import 'package:back_in_249/core/widgets/loading.dart';
 import 'package:flutter/foundation.dart';
@@ -9,7 +11,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:photo_manager/photo_manager.dart';
+import 'package:photo_manager/photo_manager.dart' hide LatLng;
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:uuid/uuid.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
@@ -31,6 +33,7 @@ class _PostState extends ConsumerState<AddPostPage> {
   final Uuid uuid = const Uuid();
   final TextEditingController _captionController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
+  LatLng? _pin;
   final ItemScrollController _albumScrollController = ItemScrollController();
   final ItemPositionsListener _albumPositionsListener =
       ItemPositionsListener.create();
@@ -111,8 +114,8 @@ class _PostState extends ConsumerState<AddPostPage> {
                                 bool isSelected =
                                     album == albumState.selectedAlbum;
                                 return Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 8.0),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8.0),
                                   child: ChoiceChip(
                                     label: Text(album.name),
                                     selected: isSelected,
@@ -131,8 +134,14 @@ class _PostState extends ConsumerState<AddPostPage> {
                             alignment: Alignment.topRight,
                             children: [
                               kIsWeb
-                                  ? _buildWebImagePicker(imagesProvider, themeState, theme)
-                                  : _buildMobileImageGrid(albumState, imageSelectorState, imagesProvider, themeState, theme),
+                                  ? _buildWebImagePicker(
+                                      imagesProvider, themeState, theme)
+                                  : _buildMobileImageGrid(
+                                      albumState,
+                                      imageSelectorState,
+                                      imagesProvider,
+                                      themeState,
+                                      theme),
                             ],
                           ),
                         ),
@@ -170,7 +179,8 @@ class _PostState extends ConsumerState<AddPostPage> {
     );
   }
 
-  Widget _buildWebImagePicker(ImageSelectorNotifier imagesProvider, ThemeState themeState, ThemeData theme) {
+  Widget _buildWebImagePicker(ImageSelectorNotifier imagesProvider,
+      ThemeState themeState, ThemeData theme) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -178,28 +188,36 @@ class _PostState extends ConsumerState<AddPostPage> {
           Icon(
             Icons.photo_library,
             size: 64,
-            color: themeState.isDarkMode ? theme.canvasColor : theme.appBarTheme.backgroundColor,
+            color: themeState.isDarkMode
+                ? theme.canvasColor
+                : theme.appBarTheme.backgroundColor,
           ),
           const SizedBox(height: 16),
           Text(
             'Select images from your device',
             style: TextStyle(
-              color: themeState.isDarkMode ? theme.canvasColor : theme.appBarTheme.backgroundColor,
+              color: themeState.isDarkMode
+                  ? theme.canvasColor
+                  : theme.appBarTheme.backgroundColor,
               fontSize: 18,
             ),
           ),
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: _pickImagesWeb,
-            child: const Text('Choose Images'),
+            child: Text(AppLocalizations.of(context)!.chooseImages),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildMobileImageGrid(AlbumState albumState, ImageSelectorState imageSelectorState,
-                              ImageSelectorNotifier imagesProvider, ThemeState themeState, ThemeData theme) {
+  Widget _buildMobileImageGrid(
+      AlbumState albumState,
+      ImageSelectorState imageSelectorState,
+      ImageSelectorNotifier imagesProvider,
+      ThemeState themeState,
+      ThemeData theme) {
     return GridView.builder(
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
@@ -217,19 +235,23 @@ class _PostState extends ConsumerState<AddPostPage> {
         bool isDisabled = imageSelectorState.isMaxImagesReached();
 
         return GestureDetector(
-          onTap: isDisabled ? null : () async {
-            var file = await asset.file;
-            if (file != null) {
-              imagesProvider.toggleImage(asset.id, XFile(file.path));
-            }
-          },
+          onTap: isDisabled
+              ? null
+              : () async {
+                  var file = await asset.file;
+                  if (file != null) {
+                    imagesProvider.toggleImage(asset.id, XFile(file.path));
+                  }
+                },
           child: Stack(
             alignment: Alignment.topLeft,
             children: [
               FutureBuilder<Uint8List?>(
                 future: _thumbnailCache[asset.id] != null
                     ? Future.value(_thumbnailCache[asset.id])
-                    : asset.thumbnailDataWithSize(const ThumbnailSize(200, 200)).then((data) {
+                    : asset
+                        .thumbnailDataWithSize(const ThumbnailSize(200, 200))
+                        .then((data) {
                         if (data != null) {
                           _thumbnailCache[asset.id] = data;
                         }
@@ -244,7 +266,9 @@ class _PostState extends ConsumerState<AddPostPage> {
                   return Opacity(
                     opacity: isDisabled ? 0.5 : 1.0,
                     child: Padding(
-                      padding: isSelected ? const EdgeInsets.all(8.0) : const EdgeInsets.all(0),
+                      padding: isSelected
+                          ? const EdgeInsets.all(8.0)
+                          : const EdgeInsets.all(0),
                       child: Image.memory(
                         thumbnail,
                         fit: BoxFit.cover,
@@ -260,7 +284,8 @@ class _PostState extends ConsumerState<AddPostPage> {
                       color: themeState.isDarkMode
                           ? theme.appBarTheme.backgroundColor
                           : theme.textTheme.bodyLarge?.color)
-                  : const Icon(Icons.radio_button_unchecked, color: Colors.white),
+                  : const Icon(Icons.radio_button_unchecked,
+                      color: Colors.white),
             ],
           ),
         );
@@ -287,7 +312,9 @@ class _PostState extends ConsumerState<AddPostPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to pick images: $e')),
+          SnackBar(
+              content: Text(
+                  '${AppLocalizations.of(context)!.failedToPickImages}: $e')),
         );
       }
     }
@@ -300,6 +327,7 @@ class _PostState extends ConsumerState<AddPostPage> {
     final imagesProvider = ref.read(imageSelectorProvider.notifier);
     final imageSelectorState = ref.read(imageSelectorProvider);
     if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
 
     setState(() {
       _loading = true;
@@ -310,7 +338,7 @@ class _PostState extends ConsumerState<AddPostPage> {
     try {
       final currentUser = FirebaseAuth.instance.currentUser;
       if (currentUser == null) {
-        _showSnackbar("User not authenticated");
+        _showSnackbar(l10n.userNotAuthenticated);
         return;
       }
 
@@ -321,7 +349,7 @@ class _PostState extends ConsumerState<AddPostPage> {
           .get();
 
       if (!userDoc.exists) {
-        _showSnackbar("User not registered");
+        _showSnackbar(l10n.userNotRegistered);
         return;
       }
 
@@ -344,7 +372,8 @@ class _PostState extends ConsumerState<AddPostPage> {
           ))!;
         }
 
-        String fileName = '${DateTime.now().millisecondsSinceEpoch}.${image.name.split('.').last}';
+        String fileName =
+            '${DateTime.now().millisecondsSinceEpoch}.${image.name.split('.').last}';
         TaskSnapshot uploadTask = await FirebaseStorage.instance
             .ref('images/posts/$fileName')
             .putData(imageData);
@@ -353,26 +382,27 @@ class _PostState extends ConsumerState<AddPostPage> {
       }
 
       if (downloadUrls.isEmpty) {
-        _showSnackbar("No images were uploaded");
+        _showSnackbar(l10n.noImagesUploaded);
         return;
       }
 
       // 3. Create post document
       final userData = userDoc.data() ?? {};
       final post = PostModel(
-        id: uuid.v4(),
-        userId: currentUser.uid,
-        image: downloadUrls,
-        caption: _captionController.text,
-        location: _locationController.text,
-        emojis: {},
-        timestamp: DateTime.now(),
-        totalReactions: 0,
-        name: userData['name'] ?? '',
-        handler: userData['handler'] ?? '',
-        profilePicUrl: userData['profilePicUrl'] ?? '',
-        bio: userData['bio'] ?? ''
-      );
+          id: uuid.v4(),
+          userId: currentUser.uid,
+          image: downloadUrls,
+          caption: _captionController.text,
+          location: _locationController.text,
+          latitude: _pin?.latitude,
+          longitude: _pin?.longitude,
+          emojis: {},
+          timestamp: DateTime.now(),
+          totalReactions: 0,
+          name: userData['name'] ?? '',
+          handler: userData['handler'] ?? '',
+          profilePicUrl: userData['profilePicUrl'] ?? '',
+          bio: userData['bio'] ?? '');
 
       // Add the post, and only report success if it actually saved.
       final postNotifier = ref.read(postProvider.notifier);
@@ -385,6 +415,7 @@ class _PostState extends ConsumerState<AddPostPage> {
       // Clear form and show success
       _captionController.clear();
       _locationController.clear();
+      _pin = null;
       imagesProvider.resetSelection();
 
       if (!mounted) return;
@@ -555,6 +586,38 @@ class _PostState extends ConsumerState<AddPostPage> {
                           AppLocalizations.of(context)!.location,
                           themeState,
                           theme),
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Wrap(
+                          spacing: 8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            OutlinedButton.icon(
+                              onPressed: () async {
+                                final picked = await Navigator.of(context)
+                                    .push<LatLng>(MaterialPageRoute(
+                                        builder: (_) =>
+                                            LocationPickerPage(initial: _pin)));
+                                if (picked != null && mounted) {
+                                  setState(() => _pin = picked);
+                                }
+                              },
+                              icon: const Icon(Icons.map_outlined),
+                              label:
+                                  Text(AppLocalizations.of(context)!.pickOnMap),
+                            ),
+                            if (_pin != null)
+                              InputChip(
+                                avatar: const Icon(Icons.location_pin,
+                                    color: Colors.red, size: 18),
+                                label: Text(
+                                    AppLocalizations.of(context)!.pinnedOnMap),
+                                onDeleted: () => setState(() => _pin = null),
+                              ),
+                          ],
+                        ),
+                      ),
                       const SizedBox(height: 16),
                       _buildTextField(
                           _captionController,

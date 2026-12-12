@@ -1,3 +1,4 @@
+import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -109,7 +110,7 @@ class NotificationPermissionRequestState extends ConsumerState<NotificationPermi
           else
             ElevatedButton(
               onPressed: _requestPermission,
-              child: const Text('Enable Notifications'),
+              child: Text(AppLocalizations.of(context)!.enableNotifications),
             ),
           if (_statusMessage.isNotEmpty)
             Padding(

@@ -1,3 +1,5 @@
+import 'package:back_in_249/features/map/pages/memory_map_page.dart';
+import 'package:back_in_249/core/widgets/web_max_width.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:back_in_249/core/widgets/sudan_wallpaper.dart';
 import 'package:flutter/material.dart';
@@ -238,7 +240,8 @@ class _HomeScreenState extends ConsumerState<Home> {
             children: [
               // Drawer section - 1/3 of screen width
               Container(
-                width: MediaQuery.of(context).size.width * 1 / 3,
+                width: (MediaQuery.of(context).size.width * 0.24)
+                    .clamp(260.0, 340.0),
                 decoration: BoxDecoration(
                   color: theme.appBarTheme.backgroundColor,
                   border: Border(right: BorderSide(color: theme.dividerColor)),
@@ -262,7 +265,10 @@ class _HomeScreenState extends ConsumerState<Home> {
                     _buildDesktopAppBar(
                         theme, themeState, localizations, name, picture),
                     Expanded(
-                      child: _buildPageView(uid2),
+                      child: WebMaxWidth(
+                        maxWidth: 760,
+                        child: _buildPageView(uid2),
+                      ),
                     ),
                   ],
                 ),
@@ -286,8 +292,8 @@ class _HomeScreenState extends ConsumerState<Home> {
         child: _buildPageView(uid2),
       ),
       // Show bottom navigation bar for mobile browsers, tablet browsers, and native apps
-      bottomNavigationBar: _isDesktopBrowser 
-          ? null 
+      bottomNavigationBar: _isDesktopBrowser
+          ? null
           : _buildBottomNavigationBar(pageControllerState, themeState, theme,
               disabledColor, pageControllerNotifier),
     );
@@ -332,6 +338,14 @@ class _HomeScreenState extends ConsumerState<Home> {
             onTap: () {
               Navigator.of(context).push(MaterialPageRoute(
                   builder: (context) => ProfilePage(userId: uid2)));
+            },
+          ),
+          _buildDrawerItem(
+            icon: Icons.map_outlined,
+            title: localizations.memoryMap,
+            onTap: () {
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (context) => const MemoryMapPage()));
             },
           ),
           _buildDrawerItem(
@@ -403,8 +417,8 @@ class _HomeScreenState extends ConsumerState<Home> {
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: Text(
-              localizations.appVersion(
-                ref.watch(appVersionProvider).value ?? ""),
+              localizations
+                  .appVersion(ref.watch(appVersionProvider).value ?? ""),
               style: TextStyle(
                   fontSize: 14, color: theme.textTheme.bodyLarge?.color),
             ),
@@ -429,8 +443,12 @@ class _HomeScreenState extends ConsumerState<Home> {
   }
 
   // Desktop-specific app bar
-  PreferredSizeWidget _buildDesktopAppBar(ThemeData theme, ThemeState themeState,
-      AppLocalizations localizations, String name, String picture) {
+  PreferredSizeWidget _buildDesktopAppBar(
+      ThemeData theme,
+      ThemeState themeState,
+      AppLocalizations localizations,
+      String name,
+      String picture) {
     return AppBar(
       backgroundColor: theme.appBarTheme.backgroundColor,
       elevation: 0,

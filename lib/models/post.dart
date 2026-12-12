@@ -7,41 +7,51 @@ part 'post.g.dart';
 class PostModel {
   @HiveField(0)
   final String id;
-  
+
   @HiveField(1)
   final String userId;
-  
+
   @HiveField(2)
   final DateTime timestamp;
-  
+
   @HiveField(3)
   final List<String> image;
-  
+
   @HiveField(4)
   final String location;
-  
+
   @HiveField(5)
   final String caption;
-  
+
   @HiveField(6)
   final Map<String, dynamic> emojis;
-  
+
   @HiveField(7)
   final int totalReactions;
 
   // New fields
   @HiveField(8)
   final String name;
-  
+
   @HiveField(9)
   final String handler;
-  
+
   @HiveField(10)
   final String profilePicUrl;
 
   // Added bio field
   @HiveField(11)
   final String bio;
+
+  /// Optional map pin (set when the author drops a pin in Add Post). Older
+  /// posts have none and simply don't appear on the map.
+  @HiveField(12)
+  final double? latitude;
+
+  @HiveField(13)
+  final double? longitude;
+
+  bool get hasCoordinates => latitude != null && longitude != null;
 
   PostModel({
     required this.id,
@@ -56,6 +66,8 @@ class PostModel {
     required this.handler,
     required this.profilePicUrl,
     required this.bio,
+    this.latitude,
+    this.longitude,
   });
 
   /// Builds a post from a Firestore document, always trusting the document id
@@ -79,6 +91,8 @@ class PostModel {
       'handler': handler,
       'profilePicUrl': profilePicUrl,
       'bio': bio,
+      if (latitude != null) 'latitude': latitude,
+      if (longitude != null) 'longitude': longitude,
     };
   }
 
@@ -86,7 +100,7 @@ class PostModel {
     return PostModel(
       id: map['id'] ?? map['postId'],
       userId: map['userId'],
-      timestamp:  map['timestamp'] is DateTime
+      timestamp: map['timestamp'] is DateTime
           ? map['timestamp']
           : (map['timestamp'] as Timestamp).toDate(),
       image: List<String>.from(map['image']),
@@ -98,6 +112,8 @@ class PostModel {
       handler: map['handler'] ?? '',
       profilePicUrl: map['profilePicUrl'] ?? '',
       bio: map['bio'] ?? '',
+      latitude: (map['latitude'] as num?)?.toDouble(),
+      longitude: (map['longitude'] as num?)?.toDouble(),
     );
   }
 
@@ -115,6 +131,8 @@ class PostModel {
     String? handler,
     String? profilePicUrl,
     String? bio,
+    double? latitude,
+    double? longitude,
   }) {
     return PostModel(
       id: id ?? this.id,
@@ -129,6 +147,8 @@ class PostModel {
       handler: handler ?? this.handler,
       profilePicUrl: profilePicUrl ?? this.profilePicUrl,
       bio: bio ?? this.bio,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
     );
   }
 }

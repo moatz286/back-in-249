@@ -1,3 +1,4 @@
+import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:app_links/app_links.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -37,8 +38,8 @@ class FirebaseHostingLinkService {
       final canShare = await _canSharePost(post);
       if (!canShare && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Cannot share this post'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context)!.cannotSharePost),
           ),
         );
         return;
@@ -61,7 +62,7 @@ class FirebaseHostingLinkService {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error sharing post: $error'),
+            content: Text('${AppLocalizations.of(context)!.errorSharing}: $error'),
           ),
         );
       }
@@ -85,7 +86,7 @@ class FirebaseHostingLinkService {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error sharing profile: $error'),
+            content: Text('${AppLocalizations.of(context)!.errorSharing}: $error'),
           ),
         );
       }
@@ -202,13 +203,15 @@ class FirebaseHostingLinkService {
       } else if (context.mounted) {
         // Show error if post not found
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Post not found')),
+          SnackBar(
+              content: Text(AppLocalizations.of(context)!.postNotFound)),
         );
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Error loading post')),
+          SnackBar(
+              content: Text(AppLocalizations.of(context)!.errorLoadingPost)),
         );
       }
     }

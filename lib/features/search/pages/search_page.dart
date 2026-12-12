@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:back_in_249/models/post_filter.dart';
+import 'package:back_in_249/features/feed/widgets/post_filter_sheet.dart';
+import 'package:back_in_249/features/map/pages/memory_map_page.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,6 +32,9 @@ class SearchPage extends ConsumerStatefulWidget {
 class _SearchPageState extends ConsumerState<SearchPage>
     with SingleTickerProviderStateMixin {
   bool _isShowUsers = false;
+  // false: the box searches people; true: it searches memories (place/caption).
+  bool _postsMode = false;
+  String _query = '';
   final FocusNode _focusNode = FocusNode();
   // Explicit controller instead of TextFormField's implicit internal one --
   // when _isShowUsers flips and the AppBar's bottom (TabBar) is added or
@@ -55,9 +61,8 @@ class _SearchPageState extends ConsumerState<SearchPage>
   void _onTabChanged() {
     if (_tabController.indexIsChanging) return;
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
-    final mode = _tabController.index == 0
-        ? PostSortMode.trending
-        : PostSortMode.recent;
+    final mode =
+        _tabController.index == 0 ? PostSortMode.trending : PostSortMode.recent;
     ref.read(suggestedPostsProvider.notifier).setSortMode(mode);
   }
 
@@ -113,13 +118,40 @@ class _SearchPageState extends ConsumerState<SearchPage>
         backgroundColor: theme.cardColor,
         appBar: AppBar(
           backgroundColor: theme.cardColor,
+          actions: [
+            IconButton(
+              tooltip: localizations?.filter ?? 'Filter',
+              icon: Icon(
+                Icons.tune,
+                color: ref.watch(searchFilterProvider).isActive
+                    ? theme.primaryColor
+                    : null,
+              ),
+              onPressed: () => showPostFilterSheet(
+                context,
+                initial: ref.read(searchFilterProvider),
+                suggestions:
+                    commonLocations(ref.read(suggestedPostsProvider).posts),
+                onApply: (f) =>
+                    ref.read(searchFilterProvider.notifier).state = f,
+              ),
+            ),
+            IconButton(
+              tooltip: localizations?.memoryMap ?? 'Map',
+              icon: const Icon(Icons.map_outlined),
+              onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const MemoryMapPage())),
+            ),
+          ],
           title: Padding(
             padding: const EdgeInsets.all(8),
             child: TextFormField(
               controller: _searchController,
               focusNode: _focusNode,
               decoration: InputDecoration(
-                hintText: localizations?.searchForUsers ?? 'Search for users',
+                hintText: _postsMode
+                    ? (localizations?.searchForPosts ?? 'Search memories')
+                    : (localizations?.searchForUsers ?? 'Search for users'),
                 hintStyle: TextStyle(color: theme.primaryColor),
                 prefixIcon: Icon(Icons.search, color: theme.primaryColor),
                 suffixIcon: _searchController.text.isEmpty
@@ -129,7 +161,10 @@ class _SearchPageState extends ConsumerState<SearchPage>
                         onPressed: () {
                           _debounceTimer?.cancel();
                           _searchController.clear();
-                          setState(() => _isShowUsers = false);
+                          setState(() {
+                            _query = '';
+                            _isShowUsers = false;
+                          });
                         },
                       ),
                 isDense: true,
@@ -143,7 +178,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
               ),
               onTap: () => _focusNode.requestFocus(),
               onChanged: (text) {
-                setState(() {}); // refresh the clear button
+                setState(() => _query = text); // refresh clear button + posts
                 if (text.isEmpty) {
                   // Cancel any pending debounced search from a keystroke
                   // typed just before this clear -- otherwise it fires
@@ -152,6 +187,9 @@ class _SearchPageState extends ConsumerState<SearchPage>
                   // longer in the (now empty-looking) field.
                   _debounceTimer?.cancel();
                   if (!mounted) return;
+                  setState(() => _isShowUsers = false);
+                } else if (_postsMode) {
+                  _debounceTimer?.cancel();
                   setState(() => _isShowUsers = false);
                 } else {
                   _debounceSearch(text);
@@ -173,9 +211,13 @@ class _SearchPageState extends ConsumerState<SearchPage>
               maintainAnimation: true,
               child: TabBar(
                 controller: _tabController,
-                tabs: const [
-                  Tab(icon: Icon(Icons.local_fire_department), text: 'Trending'),
-                  Tab(icon: Icon(Icons.access_time_outlined), text: 'Recent'),
+                tabs: [
+                  Tab(
+                      icon: const Icon(Icons.local_fire_department),
+                      text: localizations?.searchTrending ?? 'Trending'),
+                  Tab(
+                      icon: const Icon(Icons.access_time_outlined),
+                      text: localizations?.searchRecent ?? 'Recent'),
                 ],
                 indicatorColor: theme.primaryColor,
                 labelColor: theme.primaryColor,
@@ -184,9 +226,43 @@ class _SearchPageState extends ConsumerState<SearchPage>
             ),
           ),
         ),
-        body: _isShowUsers
-            ? _buildUserList(userState, theme, themeState)
-            : _buildPostGrid(theme, themeState),
+        body: Column(
+          children: [
+            if (_query.isNotEmpty) _buildModeToggle(localizations),
+            Expanded(
+              child: _isShowUsers
+                  ? _buildUserList(userState, theme, themeState)
+                  : _buildPostGrid(theme, themeState),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildModeToggle(AppLocalizations? l) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+      child: Row(
+        children: [
+          ChoiceChip(
+            label: Text(l?.searchUsersTab ?? 'Users'),
+            selected: !_postsMode,
+            onSelected: (_) {
+              setState(() => _postsMode = false);
+              if (_query.isNotEmpty) _debounceSearch(_query);
+            },
+          ),
+          const SizedBox(width: 8),
+          ChoiceChip(
+            label: Text(l?.searchPostsTab ?? 'Posts'),
+            selected: _postsMode,
+            onSelected: (_) => setState(() {
+              _postsMode = true;
+              _isShowUsers = false;
+            }),
+          ),
+        ],
       ),
     );
   }
@@ -197,6 +273,30 @@ class _SearchPageState extends ConsumerState<SearchPage>
     final state = ref.watch(suggestedPostsProvider);
 
     if (state.isLoading) return _buildShimmerGrid(themeState);
+
+    final filter = ref.watch(searchFilterProvider);
+    final q = _postsMode ? _query.trim().toLowerCase() : '';
+    final visible = filter.apply(state.posts).where((p) {
+      if (q.isEmpty) return true;
+      return p.location.toLowerCase().contains(q) ||
+          p.caption.toLowerCase().contains(q) ||
+          p.name.toLowerCase().contains(q) ||
+          p.handler.toLowerCase().contains(q);
+    }).toList();
+
+    if (state.posts.isNotEmpty && visible.isEmpty) {
+      return EmptyStateWidget(
+        icon: Icons.filter_alt_off_outlined,
+        title: AppLocalizations.of(context)!.noPostsMatchFilter,
+        action: filter.isActive
+            ? TextButton(
+                onPressed: () => ref.read(searchFilterProvider.notifier).state =
+                    const PostFilter(),
+                child: Text(AppLocalizations.of(context)!.clearFilters),
+              )
+            : null,
+      );
+    }
 
     if (state.posts.isEmpty) {
       final message =
@@ -221,18 +321,18 @@ class _SearchPageState extends ConsumerState<SearchPage>
           addAutomaticKeepAlives: false,
           addRepaintBoundaries: true,
           cacheExtent: 500,
-          gridDelegate:
-              const SliverSimpleGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2),
+          gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2),
           // Append 2 shimmer tiles at the bottom while paginating
-          itemCount: state.posts.length + (state.isLoadingMore ? 2 : 0),
+          itemCount: visible.length + (state.isLoadingMore ? 2 : 0),
           itemBuilder: (context, index) {
-            if (index >= state.posts.length) {
+            if (index >= visible.length) {
               return _ShimmerTile(
                 height: index.isEven ? 180 : 140,
                 isDark: themeState.isDarkMode,
               );
             }
-            return _buildPostTile(state.posts[index], themeState);
+            return _buildPostTile(visible[index], themeState);
           },
         ),
       ),
@@ -350,8 +450,8 @@ class _SearchPageState extends ConsumerState<SearchPage>
       padding: const EdgeInsets.all(4),
       child: MasonryGridView.builder(
         physics: const NeverScrollableScrollPhysics(),
-        gridDelegate:
-            const SliverSimpleGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2),
+        gridDelegate: const SliverSimpleGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2),
         itemCount: 10,
         itemBuilder: (_, i) => _ShimmerTile(
           height: i % 3 == 0 ? 200 : 150,
@@ -374,8 +474,10 @@ class _SearchPageState extends ConsumerState<SearchPage>
       return const Center(child: CircularProgressIndicator.adaptive());
     }
     if (userState.searchResults.isEmpty) {
-      return const EmptyStateWidget(
-          icon: Icons.person_search_outlined, title: 'No users found');
+      return EmptyStateWidget(
+          icon: Icons.person_search_outlined,
+          title:
+              AppLocalizations.of(context)?.noUsersFound ?? 'No users found');
     }
     return SafeArea(
       child: Padding(
