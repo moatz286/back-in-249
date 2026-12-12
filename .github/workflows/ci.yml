@@ -62,6 +62,23 @@ jobs:
       # ── Inject signing keystore ─────────────────────────────────────────────
       # Secret: KEYSTORE_BASE64 → base64-encoded back_in_249.jks
       # Run locally: base64 -w0 android/app/back_in_249.jks | xclip -sel clip
+      - name: Check signing and Play secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          missing=0
+          for name in KEYSTORE_BASE64 STORE_PASSWORD KEY_PASSWORD KEY_ALIAS PLAY_SERVICE_ACCOUNT_JSON; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Repository secret $name is not set"
+              missing=1
+            fi
+          done
+          exit $missing
+
       - name: Decode keystore
         run: |
           echo '${{ secrets.KEYSTORE_BASE64 }}' | base64 -d > android/app/release.jks
