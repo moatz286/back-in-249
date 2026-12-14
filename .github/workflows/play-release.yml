@@ -64,7 +64,7 @@ jobs:
             echo "storePassword=$SP"
             echo "keyPassword=$KP"
             echo "keyAlias=$KA"
-            echo "storeFile=app/release.jks"
+            echo "storeFile=release.jks"
           } > android/key.properties
 
       - name: Install dependencies
