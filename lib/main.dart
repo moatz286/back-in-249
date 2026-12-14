@@ -177,6 +177,10 @@ class MyApp extends ConsumerStatefulWidget {
 }
 
 class _MyAppState extends ConsumerState<MyApp> {
+  // Keeps ONE loading screen (animation + quote) alive across the auth check,
+  // welcome-page check and suggestions check instead of rebuilding it each time.
+  final GlobalKey _loadingScreenKey = GlobalKey();
+
   final String status = 'Initializing...';
   StreamSubscription<RemoteMessage>? _onMessageSubscription;
 
@@ -337,7 +341,10 @@ class _MyAppState extends ConsumerState<MyApp> {
     // Built for MaterialApp's home from this State's context, which sits
     // above MaterialApp; the Builder gives a context that sees the app theme
     // (dark mode included).
-    return Builder(builder: _loadingScreen);
+    return KeyedSubtree(
+      key: _loadingScreenKey,
+      child: Builder(builder: _loadingScreen),
+    );
   }
 
   Widget _loadingScreen(BuildContext context) {

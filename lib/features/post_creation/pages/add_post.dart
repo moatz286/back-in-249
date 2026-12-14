@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:latlong2/latlong.dart';
 import 'package:back_in_249/features/post_creation/pages/location_picker_page.dart';
+import 'package:back_in_249/features/post_creation/widgets/gallery_picker_sheet.dart';
 import 'package:back_in_249/features/post_creation/providers/album_provider.dart';
 import 'package:back_in_249/core/widgets/loading.dart';
 import 'package:flutter/foundation.dart';
@@ -11,10 +12,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:photo_manager/photo_manager.dart' hide LatLng;
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:uuid/uuid.dart';
-import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import 'package:back_in_249/core/navigation/home.dart';
 import 'package:back_in_249/features/post_creation/providers/image_selection_provider.dart';
@@ -34,12 +33,8 @@ class _PostState extends ConsumerState<AddPostPage> {
   final TextEditingController _captionController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
   LatLng? _pin;
-  final ItemScrollController _albumScrollController = ItemScrollController();
-  final ItemPositionsListener _albumPositionsListener =
-      ItemPositionsListener.create();
 
   bool _loading = false;
-  final Map<String, Uint8List> _thumbnailCache = {};
   FocusNode textFieldFocus = FocusNode();
   FocusNode textFieldFocus1 = FocusNode();
 
@@ -70,227 +65,8 @@ class _PostState extends ConsumerState<AddPostPage> {
       return;
     }
 
-    // Mobile implementation - show album picker
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (context) {
-        return Consumer(
-          builder: (context, ref, child) {
-            final imageSelectorState = ref.watch(imageSelectorProvider);
-            final imagesProvider = ref.read(imageSelectorProvider.notifier);
-            final albumState = ref.watch(albumProvider);
-            final albumNotifier = ref.read(albumProvider.notifier);
-
-            final themeState = ref.watch(themeProvider);
-            final theme = Theme.of(context);
-            final localizations = AppLocalizations.of(context);
-
-            // Sort albums to put Camera folder first
-            List<dynamic> sortedAlbums = [...albumState.albums];
-            if (!kIsWeb) {
-              sortedAlbums.sort((a, b) {
-                if (a.name.toLowerCase().contains('camera')) return -1;
-                if (b.name.toLowerCase().contains('camera')) return 1;
-                return 0;
-              });
-            }
-
-            return SizedBox(
-              height: MediaQuery.of(context).size.height * 0.8,
-              child: albumState.isAuth || kIsWeb
-                  ? Column(
-                      children: [
-                        if (!kIsWeb) // Hide album list on web
-                          SizedBox(
-                            height: 65,
-                            child: ScrollablePositionedList.builder(
-                              itemScrollController: _albumScrollController,
-                              itemPositionsListener: _albumPositionsListener,
-                              scrollDirection: Axis.horizontal,
-                              itemCount: sortedAlbums.length,
-                              itemBuilder: (context, index) {
-                                final album = sortedAlbums[index];
-                                bool isSelected =
-                                    album == albumState.selectedAlbum;
-                                return Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8.0),
-                                  child: ChoiceChip(
-                                    label: Text(album.name),
-                                    selected: isSelected,
-                                    onSelected: (selected) async {
-                                      if (selected && mounted) {
-                                        await albumNotifier.selectAlbum(album);
-                                      }
-                                    },
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        Expanded(
-                          child: Stack(
-                            alignment: Alignment.topRight,
-                            children: [
-                              kIsWeb
-                                  ? _buildWebImagePicker(
-                                      imagesProvider, themeState, theme)
-                                  : _buildMobileImageGrid(
-                                      albumState,
-                                      imageSelectorState,
-                                      imagesProvider,
-                                      themeState,
-                                      theme),
-                            ],
-                          ),
-                        ),
-                      ],
-                    )
-                  : SizedBox(
-                      width: double.infinity,
-                      child: Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(localizations!.albumPermissionDenied,
-                                style: TextStyle(
-                                  color: themeState.isDarkMode
-                                      ? theme.canvasColor
-                                      : theme.appBarTheme.backgroundColor,
-                                  fontSize: 18,
-                                )),
-                            IconButton(
-                                onPressed: () {
-                                  ref
-                                      .read(albumProvider.notifier)
-                                      .requestPermission();
-                                },
-                                icon: Icon(Icons.filter))
-                          ],
-                        ),
-                      ),
-                    ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildWebImagePicker(ImageSelectorNotifier imagesProvider,
-      ThemeState themeState, ThemeData theme) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.photo_library,
-            size: 64,
-            color: themeState.isDarkMode
-                ? theme.canvasColor
-                : theme.appBarTheme.backgroundColor,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'Select images from your device',
-            style: TextStyle(
-              color: themeState.isDarkMode
-                  ? theme.canvasColor
-                  : theme.appBarTheme.backgroundColor,
-              fontSize: 18,
-            ),
-          ),
-          const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: _pickImagesWeb,
-            child: Text(AppLocalizations.of(context)!.chooseImages),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMobileImageGrid(
-      AlbumState albumState,
-      ImageSelectorState imageSelectorState,
-      ImageSelectorNotifier imagesProvider,
-      ThemeState themeState,
-      ThemeData theme) {
-    return GridView.builder(
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        childAspectRatio: 1,
-        mainAxisSpacing: 4,
-        crossAxisSpacing: 4,
-      ),
-      itemCount: albumState.assets.length,
-      itemBuilder: (context, index) {
-        if (index >= albumState.assets.length) {
-          return Container();
-        }
-        final asset = albumState.assets[index];
-        bool isSelected = imageSelectorState.isImageSelected(asset.id);
-        bool isDisabled = imageSelectorState.isMaxImagesReached();
-
-        return GestureDetector(
-          onTap: isDisabled
-              ? null
-              : () async {
-                  var file = await asset.file;
-                  if (file != null) {
-                    imagesProvider.toggleImage(asset.id, XFile(file.path));
-                  }
-                },
-          child: Stack(
-            alignment: Alignment.topLeft,
-            children: [
-              FutureBuilder<Uint8List?>(
-                future: _thumbnailCache[asset.id] != null
-                    ? Future.value(_thumbnailCache[asset.id])
-                    : asset
-                        .thumbnailDataWithSize(const ThumbnailSize(200, 200))
-                        .then((data) {
-                        if (data != null) {
-                          _thumbnailCache[asset.id] = data;
-                        }
-                        return data;
-                      }),
-                builder: (context, snapshot) {
-                  if (snapshot.hasError || snapshot.data == null) {
-                    return Container(color: Colors.grey);
-                  }
-                  final thumbnail = snapshot.data!;
-
-                  return Opacity(
-                    opacity: isDisabled ? 0.5 : 1.0,
-                    child: Padding(
-                      padding: isSelected
-                          ? const EdgeInsets.all(8.0)
-                          : const EdgeInsets.all(0),
-                      child: Image.memory(
-                        thumbnail,
-                        fit: BoxFit.cover,
-                        width: double.infinity,
-                        height: double.infinity,
-                      ),
-                    ),
-                  );
-                },
-              ),
-              isSelected
-                  ? Icon(Icons.check_circle,
-                      color: themeState.isDarkMode
-                          ? theme.appBarTheme.backgroundColor
-                          : theme.textTheme.bodyLarge?.color)
-                  : const Icon(Icons.radio_button_unchecked,
-                      color: Colors.white),
-            ],
-          ),
-        );
-      },
-    );
+    // Mobile: paged gallery sheet (see gallery_picker_sheet.dart)
+    await showGalleryPicker(context);
   }
 
   Future<void> _pickImagesWeb() async {

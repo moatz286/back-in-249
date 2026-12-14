@@ -18,12 +18,17 @@ class PostState {
   final bool isBookmarked;
   final String errorMessage;
 
+  /// False until the first fetch has finished, so the feed can show its
+  /// loading skeleton instead of flashing the "no posts yet" message.
+  final bool hasLoaded;
+
   PostState({
     required this.postsFromFollowers,
     this.publicPosts = const [], // Initialize empty list
     this.isLoading = false,
     this.isBookmarked = false,
     this.errorMessage = '',
+    this.hasLoaded = false,
   });
 
   PostState copyWith({
@@ -32,6 +37,7 @@ class PostState {
     bool? isLoading,
     bool? isBookmarked,
     String? errorMessage,
+    bool? hasLoaded,
   }) {
     return PostState(
       postsFromFollowers: postsFromFollowers ?? this.postsFromFollowers,
@@ -39,6 +45,7 @@ class PostState {
       isLoading: isLoading ?? this.isLoading,
       isBookmarked: isBookmarked ?? this.isBookmarked,
       errorMessage: errorMessage ?? this.errorMessage,
+      hasLoaded: hasLoaded ?? this.hasLoaded,
     );
   }
 }
@@ -110,12 +117,20 @@ class PostNotifier extends StateNotifier<PostState> {
 
   Stream<List<PostModel>> watchPublicPosts() => _repository.watchPublicPosts();
 
-  Future<void> fetchPosts() async {
+  Future<void>? _inFlight;
+
+  /// Loads the feed. Concurrent callers (the notifier's own start-up fetch and
+  /// the Feed page's initState, a refresh, a reconnect sync...) share one
+  /// in-flight request instead of racing and re-rendering the feed twice.
+  Future<void> fetchPosts() =>
+      _inFlight ??= _fetchPosts().whenComplete(() => _inFlight = null);
+
+  Future<void> _fetchPosts() async {
     state = state.copyWith(isLoading: true, errorMessage: '');
     try {
       final User? firebaseUser = _auth.currentUser;
       if (firebaseUser == null) {
-        state = state.copyWith(isLoading: false);
+        state = state.copyWith(isLoading: false, hasLoaded: true);
         return;
       }
 
@@ -128,8 +143,11 @@ class PostNotifier extends StateNotifier<PostState> {
       // name/bio to flicker repeatedly.
       if (state.postsFromFollowers.isEmpty) {
         final cachedPosts = await _repository.readCachedPosts();
+        // Same newest-first order as the network result, so the feed doesn't
+        // visibly reshuffle when the fresh data arrives.
         final validCached =
-            cachedPosts.where((p) => p.image.isNotEmpty).toList();
+            cachedPosts.where((p) => p.image.isNotEmpty).toList()
+              ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
         if (validCached.isNotEmpty) {
           state = state.copyWith(postsFromFollowers: validCached);
         }
@@ -143,18 +161,19 @@ class PostNotifier extends StateNotifier<PostState> {
         if (validPosts != null) {
           await _repository.replaceCachedPosts(validPosts);
           state = state.copyWith(
-              postsFromFollowers: validPosts, isLoading: false);
+              postsFromFollowers: validPosts, isLoading: false, hasLoaded: true);
         } else {
-          state = state.copyWith(isLoading: false);
+          state = state.copyWith(isLoading: false, hasLoaded: true);
         }
       } else {
         // Offline: already showing cached data, just clear the loading flag.
-        state = state.copyWith(isLoading: false);
+        state = state.copyWith(isLoading: false, hasLoaded: true);
       }
     } catch (error) {
       state = state.copyWith(
         errorMessage: "Error fetching posts: ${error.toString()}",
         isLoading: false,
+        hasLoaded: true,
       );
     }
   }

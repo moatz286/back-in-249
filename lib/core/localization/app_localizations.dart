@@ -1261,6 +1261,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enable notifications'**
   String get enableNotifications;
+
+  /// No description provided for @shareCheckOutPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Check out this memory on Back in 249!'**
+  String get shareCheckOutPost;
+
+  /// No description provided for @shareByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'By'**
+  String get shareByLabel;
+
+  /// No description provided for @shareGetApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the app'**
+  String get shareGetApp;
+
+  /// No description provided for @shareProfileText.
+  ///
+  /// In en, this message translates to:
+  /// **'Check out {name}\'s profile on Back in 249!'**
+  String shareProfileText(String name);
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get updateAvailableTitle;
+
+  /// No description provided for @updateAvailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version of Back in 249 is ready with improvements and fixes.'**
+  String get updateAvailableBody;
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateNow;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
+
+  /// No description provided for @updateDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Update downloaded. Restart to finish.'**
+  String get updateDownloaded;
+
+  /// No description provided for @updateRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get updateRestart;
+
+  /// No description provided for @galleryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photos'**
+  String get galleryTitle;
+
+  /// No description provided for @galleryDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get galleryDone;
+
+  /// No description provided for @galleryAllowAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow photo access'**
+  String get galleryAllowAccess;
+
+  /// No description provided for @galleryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos here'**
+  String get galleryEmpty;
 }
 
 class _AppLocalizationsDelegate

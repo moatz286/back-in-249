@@ -60,7 +60,7 @@ class _FeedState extends ConsumerState<Feed>
               children: [
                 _buildFilterBar(postState, filter),
                 Expanded(
-                  child: postState.isLoading &&
+                  child: (postState.isLoading || !postState.hasLoaded) &&
                           postState.postsFromFollowers.isEmpty
                       ? _buildLoadingIndicator()
                       : _buildPostList(postState, filter),

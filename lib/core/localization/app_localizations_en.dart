@@ -608,4 +608,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enableNotifications => 'Enable notifications';
+
+  @override
+  String get shareCheckOutPost => 'Check out this memory on Back in 249!';
+
+  @override
+  String get shareByLabel => 'By';
+
+  @override
+  String get shareGetApp => 'Get the app';
+
+  @override
+  String shareProfileText(String name) {
+    return 'Check out $name\'s profile on Back in 249!';
+  }
+
+  @override
+  String get updateAvailableTitle => 'Update available';
+
+  @override
+  String get updateAvailableBody =>
+      'A new version of Back in 249 is ready with improvements and fixes.';
+
+  @override
+  String get updateNow => 'Update';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get updateDownloaded => 'Update downloaded. Restart to finish.';
+
+  @override
+  String get updateRestart => 'Restart';
+
+  @override
+  String get galleryTitle => 'Choose photos';
+
+  @override
+  String get galleryDone => 'Done';
+
+  @override
+  String get galleryAllowAccess => 'Allow photo access';
+
+  @override
+  String get galleryEmpty => 'No photos here';
 }

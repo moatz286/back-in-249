@@ -12,7 +12,7 @@ import 'package:back_in_249/features/profile/pages/profile.dart';
 
 class FirebaseHostingLinkService {
   static const String hostingDomain = 'mobile-back-in-249.web.app';
-  static const String appStoreId = '123456789';
+  static const String testFlightUrl = 'https://testflight.apple.com/join/9J1eTnfS';
   static const String playStoreId = 'com.t2h2soft.back_in_249';
   static final AppLinks _appLinks = AppLinks();
 
@@ -46,17 +46,20 @@ class FirebaseHostingLinkService {
       }
 
       final String hostingLink = generatePostLink(post.id);
-      final XFile postImage = XFile(post.image[0]);
-      final String shareText = 'Check out this post!\n'
-          'By: ${post.name}\n\n'
+      if (!context.mounted) return;
+      final l = AppLocalizations.of(context)!;
+      // The post link goes first so chat apps build their preview card from
+      // it (title + thumbnail come from the share page, not from this text).
+      final String shareText = '${l.shareCheckOutPost}\n'
+          '${l.shareByLabel}: ${post.name}\n\n'
           '$hostingLink\n\n'
-          'Download our app:\n'
-          'Android: https://play.google.com/store/apps/details?id=$playStoreId\n';
+          '${l.shareGetApp}:\n'
+          'Android: https://play.google.com/store/apps/details?id=$playStoreId\n'
+          'iPhone: $testFlightUrl';
 
       await SharePlus.instance.share(ShareParams(
         text: shareText,
-        subject: 'Amazing post from our app!',
-        previewThumbnail: postImage
+        subject: '${l.shareCheckOutPost} ${post.name}',
       ));
     } catch (error) {
       if (context.mounted) {
@@ -74,13 +77,16 @@ class FirebaseHostingLinkService {
       String userId, String userName, BuildContext context) async {
     try {
       final String profileLink = generateProfileLink(userId);
-      final String shareText = 'Check out $userName\'s profile!\n'
+      if (!context.mounted) return;
+      final l = AppLocalizations.of(context)!;
+      final String shareText = '${l.shareProfileText(userName)}\n'
           '$profileLink\n\n'
-          'Download our app:\n'
-          'Android: https://play.google.com/store/apps/details?id=$playStoreId\n';
+          '${l.shareGetApp}:\n'
+          'Android: https://play.google.com/store/apps/details?id=$playStoreId\n'
+          'iPhone: $testFlightUrl';
 
       await SharePlus.instance.share(
-        ShareParams(text: shareText, subject: 'Check out this profile!'),
+        ShareParams(text: shareText, subject: l.shareProfileText(userName)),
       );
     } catch (error) {
       if (context.mounted) {
@@ -97,6 +103,9 @@ class FirebaseHostingLinkService {
     try {
       final firestore = FirebaseFirestore.instance;
       final auth = FirebaseAuth.instance;
+
+      // You can always share your own posts.
+      if (auth.currentUser?.uid == post.userId) return true;
 
       final userDoc =
           await firestore.collection('users').doc(post.userId).get();
@@ -115,7 +124,9 @@ class FirebaseHostingLinkService {
 
       return following.contains(post.userId);
     } catch (e) {
-      return false;
+      // A flaky connection must not read as "private". The share page itself
+      // only ever reveals posts from public accounts, so allowing is safe.
+      return true;
     }
   }
 

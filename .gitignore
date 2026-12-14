@@ -69,3 +69,5 @@ __pycache__/
 
 # Device test runs
 test-results/
+
+functions/node_modules

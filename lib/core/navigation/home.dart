@@ -1,3 +1,5 @@
+import 'package:back_in_249/core/widgets/loading.dart';
+import 'package:back_in_249/core/services/app_update_service.dart';
 import 'package:back_in_249/features/map/pages/memory_map_page.dart';
 import 'package:back_in_249/core/widgets/web_max_width.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -45,6 +47,12 @@ class _HomeScreenState extends ConsumerState<Home> {
     _checkInitialConnection();
     _checkAndRequestNotificationPermission();
     FirebaseHostingLinkService.handleIncomingLinks(context);
+    // Once the feed has had a moment to load, quietly check for a newer build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(seconds: 4), () {
+        if (mounted) AppUpdateService.check(context);
+      });
+    });
   }
 
   Future<void> _checkInitialConnection() async {
@@ -220,7 +228,7 @@ class _HomeScreenState extends ConsumerState<Home> {
         backgroundColor: SudanWallpaper.backgroundOf(context),
         body: const SudanWallpaper(
           animate: true,
-          child: Center(child: CircularProgressIndicator.adaptive()),
+          child: Center(child: LoadingIndicator()),
         ),
       );
     }

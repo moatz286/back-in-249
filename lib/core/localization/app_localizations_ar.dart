@@ -609,4 +609,49 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enableNotifications => 'فعّل الإشعارات';
+
+  @override
+  String get shareCheckOutPost => 'شوف الذكرى دي في Back in 249!';
+
+  @override
+  String get shareByLabel => 'بواسطة';
+
+  @override
+  String get shareGetApp => 'حمّل التطبيق';
+
+  @override
+  String shareProfileText(String name) {
+    return 'شوف بروفايل $name في Back in 249!';
+  }
+
+  @override
+  String get updateAvailableTitle => 'في تحديث جديد';
+
+  @override
+  String get updateAvailableBody =>
+      'في نسخة جديدة من Back in 249 فيها تحسينات وإصلاحات.';
+
+  @override
+  String get updateNow => 'حدّث هسي';
+
+  @override
+  String get updateLater => 'بعدين';
+
+  @override
+  String get updateDownloaded => 'التحديث اتحمل. أعد التشغيل عشان يكتمل.';
+
+  @override
+  String get updateRestart => 'أعد التشغيل';
+
+  @override
+  String get galleryTitle => 'اختار الصور';
+
+  @override
+  String get galleryDone => 'تم';
+
+  @override
+  String get galleryAllowAccess => 'اسمح بالوصول للصور';
+
+  @override
+  String get galleryEmpty => 'ما في صور هنا';
 }

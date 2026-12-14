@@ -9,6 +9,8 @@ class AlbumState {
   final List<dynamic> assets; // Changed from AssetEntity
   final bool isLoading;
   final bool isAuth;
+  final bool isLoadingMore;
+  final bool hasMore;
 
   AlbumState({
     required this.albums,
@@ -16,6 +18,8 @@ class AlbumState {
     required this.assets,
     this.isLoading = false,
     this.isAuth = false,
+    this.isLoadingMore = false,
+    this.hasMore = true,
   });
 
   AlbumState copyWith({
@@ -24,6 +28,8 @@ class AlbumState {
     List<dynamic>? assets,
     bool? isLoading,
     bool? isAuth,
+    bool? isLoadingMore,
+    bool? hasMore,
   }) {
     return AlbumState(
       albums: albums ?? this.albums,
@@ -31,6 +37,8 @@ class AlbumState {
       assets: assets ?? this.assets,
       isLoading: isLoading ?? this.isLoading,
       isAuth: isAuth ?? this.isAuth,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+      hasMore: hasMore ?? this.hasMore,
     );
   }
 }
@@ -77,6 +85,12 @@ class AlbumNotifier extends StateNotifier<AlbumState> {
     state = state.copyWith(isLoading: true);
     try {
       final albums = await PhotoManager.getAssetPathList(type: RequestType.image);
+      albums.sort((a, b) {
+        int rank(AssetPathEntity e) => e.isAll
+            ? 0
+            : (e.name.toLowerCase().contains('camera') ? 1 : 2);
+        return rank(a).compareTo(rank(b));
+      });
       if (albums.isNotEmpty) {
         state = state.copyWith(
           albums: albums,
@@ -93,6 +107,12 @@ class AlbumNotifier extends StateNotifier<AlbumState> {
     }
   }
 
+  // Only a screenful or two of thumbnails is loaded up front; more arrive as
+  // the user scrolls. (It used to fetch up to 1000 assets in one go.)
+  static const int _pageSize = 60;
+  int _page = 0;
+  int _loadToken = 0; // drops results from an album the user already left
+
   Future<void> fetchAssets() async {
     if (kIsWeb) {
       // On web, we don't fetch assets from albums
@@ -102,16 +122,43 @@ class AlbumNotifier extends StateNotifier<AlbumState> {
 
     if (state.selectedAlbum == null) return;
 
-    state = state.copyWith(isLoading: true);
+    final token = ++_loadToken;
+    _page = 0;
+    state = state.copyWith(
+        isLoading: true, assets: [], hasMore: true, isLoadingMore: false);
     try {
-      final assets = await state.selectedAlbum!.getAssetListRange(start: 0, end: 1000);
+      final assets = await state.selectedAlbum!
+          .getAssetListPaged(page: 0, size: _pageSize);
+      if (token != _loadToken) return;
       state = state.copyWith(
         assets: assets,
         isLoading: false,
+        hasMore: assets.length >= _pageSize,
       );
     } catch (error) {
-      state = state.copyWith(isLoading: false);
+      if (token == _loadToken) state = state.copyWith(isLoading: false);
       rethrow;
+    }
+  }
+
+  Future<void> loadMore() async {
+    if (kIsWeb || state.selectedAlbum == null) return;
+    if (state.isLoading || state.isLoadingMore || !state.hasMore) return;
+
+    final token = _loadToken;
+    state = state.copyWith(isLoadingMore: true);
+    try {
+      final next = await state.selectedAlbum!
+          .getAssetListPaged(page: _page + 1, size: _pageSize);
+      if (token != _loadToken) return;
+      _page++;
+      state = state.copyWith(
+        assets: [...state.assets, ...next],
+        isLoadingMore: false,
+        hasMore: next.length >= _pageSize,
+      );
+    } catch (error) {
+      if (token == _loadToken) state = state.copyWith(isLoadingMore: false);
     }
   }
 
@@ -134,7 +181,8 @@ class AlbumNotifier extends StateNotifier<AlbumState> {
       // No album selection on web
       return;
     }
-    state = state.copyWith(selectedAlbum: album, isLoading: true);
+    if (identical(album, state.selectedAlbum)) return;
+    state = state.copyWith(selectedAlbum: album);
     await fetchAssets();
   }
 }
