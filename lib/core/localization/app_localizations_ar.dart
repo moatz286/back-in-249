@@ -654,4 +654,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get galleryEmpty => 'ما في صور هنا';
+
+  @override
+  String get noInternetBanner => 'لا يوجد اتصال بالإنترنت';
+
+  @override
+  String get backOnlineBanner => 'رجع الاتصال';
+
+  @override
+  String get noInternetSignIn =>
+      'ما في اتصال بالإنترنت. اتأكد من الواي فاي أو بيانات الموبايل وجرّب تاني.';
 }

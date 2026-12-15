@@ -77,7 +77,7 @@ class _AuthFormState extends ConsumerState<AuthForm> {
     final result = ref.read(internetConnectionProvider);
     if (!result) {
       if (context.mounted) {
-        showErrorMessage(context, 'No Internet Connection');
+        showErrorMessage(context, AppLocalizations.of(context)!.noInternetSignIn);
         if (!mounted) return;
         setState(() {
           _loading = false;

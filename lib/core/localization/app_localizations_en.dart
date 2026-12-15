@@ -653,4 +653,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get galleryEmpty => 'No photos here';
+
+  @override
+  String get noInternetBanner => 'No internet connection';
+
+  @override
+  String get backOnlineBanner => 'Back online';
+
+  @override
+  String get noInternetSignIn =>
+      'No internet connection. Check your Wi-Fi or mobile data and try again.';
 }

@@ -1,3 +1,4 @@
+import 'package:back_in_249/core/widgets/connectivity_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
@@ -8,7 +9,6 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
@@ -278,6 +278,8 @@ class _MyAppState extends ConsumerState<MyApp> {
         darkTheme: darkTheme,
         themeMode: themeState.isDarkMode ? ThemeMode.dark : ThemeMode.light,
         debugShowCheckedModeBanner: false,
+        builder: (context, child) =>
+            ConnectivityBanner(child: child ?? const SizedBox.shrink()),
         home: asyncAuth.when(
           loading: () => _buildLoadingScreen(context),
           error: (e, st) => Builder(
@@ -440,43 +442,9 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     await NotificationsServices.createNotificationChannels();
   }
 
-  // Show the notification
-  final notification = message.notification;
-  if (notification != null && !kIsWeb) {
-    String channelId = NotificationsServices.defaultChannel.id;
-    String channelName = NotificationsServices.defaultChannel.name;
-
-    if (message.data['type'] == 'follow_request') {
-      channelId = NotificationsServices.followRequestChannel.id;
-      channelName = NotificationsServices.followRequestChannel.name;
-    } else if (message.data['type'] == 'reaction') {
-      channelId = NotificationsServices.reactionChannel.id;
-      channelName = NotificationsServices.reactionChannel.name;
-    }
-
-    final AndroidNotificationDetails androidPlatformChannelSpecifics =
-        AndroidNotificationDetails(
-      channelId,
-      channelName,
-      channelDescription: 'Notification channel',
-      importance: Importance.max,
-      priority: Priority.high,
-    );
-
-    final NotificationDetails platformChannelSpecifics =
-        NotificationDetails(android: androidPlatformChannelSpecifics);
-
-    final FlutterLocalNotificationsPlugin notificationsPlugin =
-        FlutterLocalNotificationsPlugin();
-
-    await notificationsPlugin.show(
-      message.hashCode,
-      notification.title,
-      notification.body,
-      platformChannelSpecifics,
-      payload: message.data.toString(),
-    );
-  }
+  // Nothing to show here: Android already displays an FCM message that carries
+  // a `notification` payload while the app is in the background. Posting a
+  // local copy as well made every push appear twice.
 
   // Save to pending notifications if needed
   if (message.data['receiverId'] != null) {

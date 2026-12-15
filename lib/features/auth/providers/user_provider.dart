@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:back_in_249/core/connectivity/internet_connection_provider.dart';
 import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -300,6 +301,15 @@ class UserNotifier extends StateNotifier<UserState> {
 
 Future<void> signInWithGoogle(String handler, WidgetRef ref,
       {BuildContext? context}) async {
+    // Say so plainly when there's no connection, instead of letting Firebase
+    // fail with a vague "internal error".
+    if (!ref.read(internetConnectionProvider)) {
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(AppLocalizations.of(context)!.noInternetSignIn)));
+      }
+      return;
+    }
     try {
       UserCredential? userCredential;
 
@@ -410,10 +420,14 @@ Future<void> signInWithGoogle(String handler, WidgetRef ref,
           message = 'Only one sign-in request can be active at a time.';
           break;
         case 'network-request-failed':
-          message = 'Network error. Please check your internet connection.';
+          message = AppLocalizations.of(context)!.noInternetSignIn;
           break;
         default:
-          message = 'Sign-in failed: ${e.message}';
+          // Firebase reports a dropped connection mid-request as a vague
+          // "internal error" -- say it's the connection.
+          message = (e.message ?? '').toLowerCase().contains('internal error')
+              ? AppLocalizations.of(context)!.noInternetSignIn
+              : 'Sign-in failed: ${e.message}';
       }
 
       ScaffoldMessenger.of(context).showSnackBar(

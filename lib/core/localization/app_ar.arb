@@ -431,5 +431,11 @@
   "galleryAllowAccess": "اسمح بالوصول للصور",
   "@galleryAllowAccess": {},
   "galleryEmpty": "ما في صور هنا",
-  "@galleryEmpty": {}
+  "@galleryEmpty": {},
+  "noInternetBanner": "لا يوجد اتصال بالإنترنت",
+  "@noInternetBanner": {},
+  "backOnlineBanner": "رجع الاتصال",
+  "@backOnlineBanner": {},
+  "noInternetSignIn": "ما في اتصال بالإنترنت. اتأكد من الواي فاي أو بيانات الموبايل وجرّب تاني.",
+  "@noInternetSignIn": {}
 }

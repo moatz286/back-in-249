@@ -1345,6 +1345,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No photos here'**
   String get galleryEmpty;
+
+  /// No description provided for @noInternetBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get noInternetBanner;
+
+  /// No description provided for @backOnlineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Back online'**
+  String get backOnlineBanner;
+
+  /// No description provided for @noInternetSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Check your Wi-Fi or mobile data and try again.'**
+  String get noInternetSignIn;
 }
 
 class _AppLocalizationsDelegate

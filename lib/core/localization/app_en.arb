@@ -435,5 +435,11 @@
   "galleryAllowAccess": "Allow photo access",
   "@galleryAllowAccess": {},
   "galleryEmpty": "No photos here",
-  "@galleryEmpty": {}
+  "@galleryEmpty": {},
+  "noInternetBanner": "No internet connection",
+  "@noInternetBanner": {},
+  "backOnlineBanner": "Back online",
+  "@backOnlineBanner": {},
+  "noInternetSignIn": "No internet connection. Check your Wi-Fi or mobile data and try again.",
+  "@noInternetSignIn": {}
 }

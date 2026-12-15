@@ -65,6 +65,8 @@ async function notify({ type, senderId, receiverId, postId }) {
       await admin.messaging().send({
         token,
         notification: { title: c.title, body: c.body(name) },
+        // Use the app's own channel (sound/importance) for the system-shown push.
+        android: { notification: { channelId: c.channel } },
         data: {
           type, senderId, screen: c.screen, channel: c.channel,
           click_action: 'FLUTTER_NOTIFICATION_CLICK',
