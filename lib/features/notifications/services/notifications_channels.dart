@@ -69,11 +69,19 @@ class NotificationsServices {
       String? token = await _firebaseMessaging.getToken();
       if (token != null) {
         debugPrint('FCM Token: $token');
+        await _syncTokenToFirestore(token);
       }
 
-      // Handle token refreshes
+      // Keep the server's copy of the token current. It used to be saved only
+      // at sign-in, so a refreshed/reinstalled token left the stored one stale
+      // and pushes silently stopped.
       _firebaseMessaging.onTokenRefresh.listen((newToken) {
         debugPrint('FCM Token refreshed: $newToken');
+        _syncTokenToFirestore(newToken);
+      });
+      FirebaseAuth.instance.authStateChanges().listen((user) async {
+        if (user == null) return;
+        _syncTokenToFirestore(await getFCMToken());
       });
 
       if (kIsWeb) {
@@ -576,6 +584,24 @@ class NotificationsServices {
     } else {
       // For mobile, we can always try to request
       return true;
+    }
+  }
+
+  /// Writes this device's token straight to the signed-in user's document.
+  /// Best effort: never throws, and does nothing while signed out.
+  static Future<void> _syncTokenToFirestore(String? token) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || token == null || token.isEmpty) return;
+    try {
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .update({
+        'fcmToken': token,
+        'fcmTokenUpdated': FieldValue.serverTimestamp(),
+      });
+    } catch (e) {
+      debugPrint('Could not sync FCM token: $e');
     }
   }
 
