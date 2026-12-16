@@ -352,18 +352,6 @@ def flag_number(x, y, size, dark=False):
             f'{x - 2:.1f},{bottom + 2:.1f}" fill="{FLAG_GREEN}"/></g>')
 
 
-def zigzag(x, y, width, h=14, colours=(TERRACOTTA, GOLD, TEAL)):
-    """A strip of painted triangles, like the bands on a Nubian house."""
-    n = max(3, int(width // (h * 1.6)))
-    step = width / n
-    out = []
-    for i in range(n):
-        x0 = x + i * step
-        out.append(f'<polygon points="{x0:.1f},{y + h} {x0 + step / 2:.1f},{y} '
-                   f'{x0 + step:.1f},{y + h}" fill="{colours[i % len(colours)]}"/>')
-    return "".join(out)
-
-
 def tagline(x, y, size, dark=False, anchor="middle"):
     return text_el(TAGLINE_AR, size, x, y, GOLD if dark else "#A8661F", anchor)
 
@@ -375,8 +363,7 @@ def stacked_svg(dark=False, w=1000, h=1000, bg=None, look="light"):
     body = icon_group((w - ih) / 2, h * 0.04, ih, look=look)
     words, ww = wordmark(w / 2, h * 0.72, h * 0.13, dark, anchor="middle")
     body += words
-    body += zigzag(w / 2 - ww / 2, h * 0.765, ww, h=h * 0.022)
-    t, _ = tagline(w / 2, h * 0.90, h * 0.085, dark)
+    t, _ = tagline(w / 2, h * 0.86, h * 0.085, dark)
     return svg(w, h, body + t, bg)
 
 
@@ -385,10 +372,9 @@ def horizontal_svg(dark=False, h=200):
     mw = h
     gap = h * 0.12
     words, ww = wordmark(mw + gap, h * 0.56, h * 0.42, dark)
-    zz = zigzag(mw + gap, h * 0.63, ww, h=h * 0.06)
     t, tw = tagline(mw + gap + ww, h * 0.95, h * 0.24, dark, anchor="end")
     w = mw + gap + max(ww, tw) + 4
-    return svg(round(w), h, icon_group(0, 0, h, look="tile" if dark else "light") + words + zz + t)
+    return svg(round(w), h, icon_group(0, 0, h, look="tile" if dark else "light") + words + t)
 
 
 def mark_svg(h=760, look="light"):
@@ -583,15 +569,12 @@ def _write_ios_launch_contents():
 
 
 def og_svg(w=1200, h=630):
-    """The link-preview card: the icon and the words on the sand wall, with
-    a painted band top and bottom."""
-    body = zigzag(0, 0, w, h=22, colours=(TERRACOTTA, GOLD, TEAL))
-    body += zigzag(0, h - 22, w, h=22, colours=(TEAL, GOLD, TERRACOTTA))
+    """The link-preview card: the icon and the words on the sand wall."""
     ih = h * 0.66
-    body += icon_group(90, (h - ih) / 2, ih)
+    body = icon_group(90, (h - ih) / 2, ih)
     x = 90 + ih + 70
     words, ww = wordmark(x, h * 0.47, 104)
-    body += words + zigzag(x, h * 0.53, ww, h=18)
+    body += words
     t, _ = tagline(x + ww, h * 0.72, 64, anchor="end")
     return svg(w, h, body + t, bg="#EEE6D8")
 

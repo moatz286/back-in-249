@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:back_in_249/core/widgets/nubian_band.dart';
 
 /// Shared spacing scale, used instead of ad hoc numbers (4/8/10/12/16/18/20
 /// recurred independently across the app before this).
@@ -43,8 +42,6 @@ class BrandColors {
   /// Inactive icons on the sand background.
   static const muted = Color(0xFFA8977A);
 
-  /// The painted band along the bottom of every app bar.
-  static const band = [terracotta, gold, sand];
 }
 
 const _lightPrimary = BrandColors.teal;
@@ -61,7 +58,6 @@ final ThemeData lightTheme = ThemeData(
     backgroundColor: _lightAppBar,
     iconTheme: IconThemeData(color: Colors.white),
     titleTextStyle: TextStyle(color: Colors.white, fontSize: 20),
-    shape: NubianBandBorder(),
   ),
   textTheme: const TextTheme(
     bodyLarge: TextStyle(color: BrandColors.teal),
@@ -135,7 +131,6 @@ final ThemeData darkTheme = ThemeData(
     backgroundColor: _darkAppBar,
     iconTheme: IconThemeData(color: Colors.white),
     titleTextStyle: TextStyle(color: Colors.white, fontSize: 20),
-    shape: NubianBandBorder(),
   ),
   textTheme: const TextTheme(
     bodyLarge: TextStyle(color: Colors.white),

@@ -1,6 +1,5 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:back_in_249/core/widgets/sudan_wallpaper.dart';
-import 'package:back_in_249/core/widgets/nubian_band.dart';
 import 'package:back_in_249/core/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
@@ -635,7 +634,6 @@ class _HomeScreenState extends ConsumerState<Home> {
                   theme, name, email, picture, localizations)
               : _buildMobileNavigationHeader(
                   theme, name, email, picture, localizations),
-          if (!kIsWeb) const NubianBand(height: 8),
           Expanded(
             child: _buildDrawerContent(theme, localizations, uid2, themeState),
           ),

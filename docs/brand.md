@@ -66,12 +66,6 @@ website's logos, favicons and link-preview image.
 They are `BrandColors` in `lib/core/theme/theme.dart` and CSS variables in
 the website's `style/style.css`.
 
-## The Nubian band
-
-The strip of painted triangles (terracotta, gold, sand) under every app bar,
-under the drawer header, and along the website's navbar and footer:
-`NubianBand` / `NubianBandBorder` in `lib/core/widgets/nubian_band.dart`.
-
 ## Fonts
 
 Reem Kufi, SIL Open Font License (`tool/brand/fonts/OFL.txt`).

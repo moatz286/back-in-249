@@ -5,7 +5,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:back_in_249/core/theme/theme.dart';
 import 'package:back_in_249/core/theme/theme_provider.dart';
-import 'package:back_in_249/core/widgets/nubian_band.dart';
 
 class AboutAppPage extends ConsumerStatefulWidget {
   const AboutAppPage({super.key});
@@ -98,14 +97,6 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
                 ),
               ),
               const SizedBox(height: 12),
-              const NubianBand(
-                height: 8,
-                colors: [
-                  BrandColors.terracotta,
-                  BrandColors.gold,
-                  BrandColors.tealLight,
-                ],
-              ),
               const SizedBox(height: 16),
               Text(
                 "Back in 249",
