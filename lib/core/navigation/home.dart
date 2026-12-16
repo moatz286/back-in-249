@@ -703,6 +703,7 @@ class _HomeScreenState extends ConsumerState<Home> {
               : theme.scaffoldBackgroundColor,
           items: [
             _buildBottomNavItem(
+              semanticLabel: AppLocalizations.of(context)!.home,
               icon: Icons.home,
               isActive: pageControllerState.currentPage == 0,
               theme: theme,
@@ -710,6 +711,7 @@ class _HomeScreenState extends ConsumerState<Home> {
               disabledColor: disabledColor,
             ),
             _buildBottomNavItem(
+              semanticLabel: AppLocalizations.of(context)!.search,
               icon: Icons.search,
               isActive: pageControllerState.currentPage == 1,
               theme: theme,
@@ -717,6 +719,7 @@ class _HomeScreenState extends ConsumerState<Home> {
               disabledColor: disabledColor,
             ),
             _buildBottomNavItem(
+              semanticLabel: AppLocalizations.of(context)!.addPost,
               icon: Icons.add_circle,
               isActive: pageControllerState.currentPage == 2,
               theme: theme,
@@ -728,6 +731,7 @@ class _HomeScreenState extends ConsumerState<Home> {
                 children: [
                   Icon(
                     Icons.notifications,
+                    semanticLabel: AppLocalizations.of(context)!.notifications,
                     color: pageControllerState.currentPage == 3
                         ? (themeState.isDarkMode
                             ? theme.canvasColor
@@ -766,6 +770,7 @@ class _HomeScreenState extends ConsumerState<Home> {
               label: '',
             ),
             _buildBottomNavItem(
+              semanticLabel: AppLocalizations.of(context)!.profile,
               icon: Icons.person,
               isActive: pageControllerState.currentPage == 4,
               theme: theme,
@@ -782,6 +787,7 @@ class _HomeScreenState extends ConsumerState<Home> {
   }
 
   BottomNavigationBarItem _buildBottomNavItem({
+    required String semanticLabel,
     required IconData icon,
     required bool isActive,
     required ThemeData theme,
@@ -791,6 +797,7 @@ class _HomeScreenState extends ConsumerState<Home> {
     return BottomNavigationBarItem(
       icon: Icon(
         icon,
+        semanticLabel: semanticLabel,
         color: isActive
             ? (themeState.isDarkMode ? theme.canvasColor : theme.primaryColor)
             : (themeState.isDarkMode ? BrandColors.mutedDark : BrandColors.muted),
