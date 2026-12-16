@@ -723,8 +723,8 @@ class _HomeScreenState extends ConsumerState<Home> {
                             ? theme.canvasColor
                             : theme.primaryColor)
                         : (themeState.isDarkMode
-                            ? disabledColor
-                            : theme.cardColor),
+                            ? const Color(0xFF9DB8B1)
+                            : const Color(0xFF5F7A74)),
                   ),
                   if (unreadCount > 0)
                     PositionedDirectional(
