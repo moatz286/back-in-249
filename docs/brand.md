@@ -52,3 +52,11 @@ under the drawer header, and along the website's navbar and footer:
 ## Fonts
 
 Reem Kufi, SIL Open Font License (`tool/brand/fonts/OFL.txt`).
+
+## Previews
+
+- The logo, icon and splash: [brand/logo-preview.png](brand/logo-preview.png)
+- The website in Arabic: [brand/website-preview.png](brand/website-preview.png)
+- The alternative Khartoum skyline icon (`tool/brand/khartoum.py`,
+  `assets/brand/app_icon_khartoum.svg`), not in use yet:
+  [brand/khartoum-icon-preview.png](brand/khartoum-icon-preview.png)
