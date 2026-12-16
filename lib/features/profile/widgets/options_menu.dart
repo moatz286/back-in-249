@@ -124,7 +124,7 @@ void showOptionsMenu(BuildContext context, WidgetRef ref, String uid) {
                     await ref.read(userProvider.notifier).signOut(ref);
                   },
                   leading:
-                      const Icon(Icons.exit_to_app_outlined, color: Colors.red),
+                      const Icon(Icons.logout, color: Colors.red),
                   title: Text(
                     localizations.logout,
                     style: TextStyle(

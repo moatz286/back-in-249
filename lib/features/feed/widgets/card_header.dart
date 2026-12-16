@@ -1,6 +1,7 @@
 import 'package:back_in_249/core/widgets/adaptive.dart';
 import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:back_in_249/features/profile/providers/muted_users_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -148,6 +149,23 @@ class CardHeader extends ConsumerWidget {
           ],
           if (post.userId != currentUserId) ...[
             ListTile(
+              leading: const Icon(Icons.volume_off_outlined),
+              title: Text(localizations.muteUser),
+              onTap: () async {
+                Navigator.of(context).pop();
+                final messenger = ScaffoldMessenger.of(context);
+                final muted = ref.read(mutedUsersProvider.notifier);
+                await muted.mute(post.userId);
+                messenger.showSnackBar(SnackBar(
+                  content: Text(localizations.userMuted),
+                  action: SnackBarAction(
+                    label: localizations.undo,
+                    onPressed: () => muted.unmute(post.userId),
+                  ),
+                ));
+              },
+            ),
+            ListTile(
               leading: const Icon(Icons.block, color: Colors.orange),
               title: Text(localizations.label_block),
               onTap: () async {
@@ -156,7 +174,7 @@ class CardHeader extends ConsumerWidget {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.report, color: Colors.red),
+              leading: const Icon(Icons.flag_outlined, color: Colors.red),
               title: Text(localizations.label_report),
               onTap: () {
                 Navigator.of(context).pop();

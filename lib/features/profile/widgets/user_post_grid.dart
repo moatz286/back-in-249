@@ -53,6 +53,8 @@ class UserPostsGrid extends StatelessWidget {
               // Post thumbnail
               CachedNetworkImage(
                 imageUrl: images[0],
+                memCacheWidth: 400,
+                fadeInDuration: const Duration(milliseconds: 250),
                 placeholder: (_, __) => const PostImageFallback(),
                 fit: BoxFit.cover,
                 errorWidget: (_, __, ___) =>

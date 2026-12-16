@@ -110,9 +110,9 @@ class _ProfileState extends ConsumerState<ProfilePage>
                               followRequests.length.toString(),
                               style: const TextStyle(color: Colors.white),
                             ),
-                            child: const Icon(Icons.notifications),
+                            child: const Icon(Icons.how_to_reg_outlined),
                           )
-                        : const Icon(Icons.notifications),
+                        : const Icon(Icons.how_to_reg_outlined),
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
@@ -143,7 +143,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
                       ),
                     );
                   },
-                  icon: Icon(Icons.person_add_alt_outlined),
+                  icon: const Icon(Icons.group_add_outlined),
                 ),
                 IconButton(
                   onPressed: () => showOptionsMenu(
@@ -430,7 +430,7 @@ void showOptionsMenu2(
             },
           ),
           ListTile(
-            leading: const Icon(Icons.report),
+            leading: const Icon(Icons.flag_outlined),
             title: Text(localizations.label_report),
             onTap: () {
               Navigator.of(context).pop();

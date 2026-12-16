@@ -63,7 +63,7 @@ class _DetailsSectionState extends ConsumerState<DetailsSection> {
               ),
               const Spacer(),
               Text(
-                DateFormat.yMMMd().format(post.timestamp),
+                DateFormat.yMMMd().format(post.displayDate),
                 style: TextStyle(
                     fontSize: isLandscape ? 14 : 12,
                     fontWeight: FontWeight.w500,

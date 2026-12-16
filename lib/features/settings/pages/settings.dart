@@ -57,6 +57,14 @@ class SettingsPage extends ConsumerWidget {
               },
             ),
             ListTile(
+              title: Text(localizations.mutedAccounts),
+              trailing: const Icon(Icons.volume_off_outlined),
+              onTap: () {
+                Navigator.of(context).push(MaterialPageRoute(
+                    builder: (ctx) => const BlockedAccountsPage(muted: true)));
+              },
+            ),
+            ListTile(
               title: Text(localizations.delete_account),
               trailing: const Icon(Icons.delete_outline_sharp, color: Colors.redAccent,),
               onTap: () {},
@@ -114,7 +122,7 @@ class SettingsPage extends ConsumerWidget {
                 await ref.read(userProvider.notifier).signOut(ref);
               },
               leading:
-                  const Icon(Icons.exit_to_app_outlined, color: Colors.red),
+                  const Icon(Icons.logout, color: Colors.red),
               title: Text(
                 localizations.logout,
                 style: TextStyle(

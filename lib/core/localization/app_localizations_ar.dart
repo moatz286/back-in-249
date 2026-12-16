@@ -695,4 +695,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get seeAll => 'شوف الكل';
+
+  @override
+  String get photoDate => 'تاريخ الصورة';
+
+  @override
+  String get addPhotoDate => 'أضف تاريخ الصورة';
+
+  @override
+  String get filledFromPhoto => 'الموقع والتاريخ اتعبّوا من الصورة';
+
+  @override
+  String uploadingProgress(int current, int total) {
+    return 'جاري رفع الصورة $current من $total';
+  }
+
+  @override
+  String get uploadFailedRetry => 'ما قدرنا نكمّل النشر. صورك وكلامك محفوظين.';
+
+  @override
+  String get muteUser => 'كتم';
+
+  @override
+  String get unmute => 'إلغاء الكتم';
+
+  @override
+  String get userMuted => 'اتكتم. ما حتشوف بوستاتو في صفحتك.';
+
+  @override
+  String get mutedAccounts => 'الحسابات المكتومة';
+
+  @override
+  String get noMutedAccounts => 'ما كتمت أي زول.';
+
+  @override
+  String get undo => 'تراجع';
 }

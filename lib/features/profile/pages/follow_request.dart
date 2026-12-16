@@ -211,7 +211,7 @@ class _FollowRequestsPageState extends ConsumerState<FollowRequestsPage> {
                                 onRetry: fetchFollowRequests,
                               )
                             : EmptyStateWidget(
-                                icon: Icons.person_add_alt_outlined,
+                                icon: Icons.how_to_reg_outlined,
                                 title: localizations.noFollowRequests,
                               ))
                         : ListView.builder(

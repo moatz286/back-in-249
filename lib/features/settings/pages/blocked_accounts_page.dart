@@ -8,6 +8,7 @@ import 'package:back_in_249/core/widgets/empty_state.dart';
 import 'package:back_in_249/core/widgets/error_state.dart';
 import 'package:back_in_249/core/widgets/user_avatar.dart';
 import 'package:back_in_249/data/repositories/user_repository.dart';
+import 'package:back_in_249/features/profile/providers/muted_users_provider.dart';
 import 'package:back_in_249/features/profile/providers/user_relations_provider.dart';
 
 class _BlockedUser {
@@ -20,7 +21,9 @@ class _BlockedUser {
 
 /// Lists everyone the signed-in user has blocked, with a one-tap Unblock.
 class BlockedAccountsPage extends ConsumerStatefulWidget {
-  const BlockedAccountsPage({super.key});
+  /// Shows muted accounts (hidden from the feed) instead of blocked ones.
+  final bool muted;
+  const BlockedAccountsPage({super.key, this.muted = false});
 
   @override
   ConsumerState<BlockedAccountsPage> createState() =>
@@ -50,7 +53,9 @@ class _BlockedAccountsPageState extends ConsumerState<BlockedAccountsPage> {
         setState(() => _loading = false);
         return;
       }
-      final ids = await UserRepository().getBlockedUserIds(me);
+      final ids = widget.muted
+          ? ref.read(mutedUsersProvider).toList()
+          : await UserRepository().getBlockedUserIds(me);
       final firestore = FirebaseFirestore.instance;
       final users = await Future.wait(ids.map((id) async {
         try {
@@ -79,14 +84,21 @@ class _BlockedAccountsPageState extends ConsumerState<BlockedAccountsPage> {
   Future<void> _unblock(_BlockedUser user) async {
     final local = AppLocalizations.of(context);
     setState(() => _busy.add(user.id));
-    await ref.read(userRelationsProvider.notifier).unblockUser(user.id);
+    if (widget.muted) {
+      await ref.read(mutedUsersProvider.notifier).unmute(user.id);
+    } else {
+      await ref.read(userRelationsProvider.notifier).unblockUser(user.id);
+    }
     if (!mounted) return;
     setState(() {
       _busy.remove(user.id);
       _users = _users.where((u) => u.id != user.id).toList();
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(local?.user_unblocked ?? 'User unblocked')),
+      SnackBar(
+          content: Text(widget.muted
+              ? (local?.unmute ?? 'Unmute')
+              : (local?.user_unblocked ?? 'User unblocked'))),
     );
   }
 
@@ -106,8 +118,10 @@ class _BlockedAccountsPageState extends ConsumerState<BlockedAccountsPage> {
       );
     } else if (_users.isEmpty) {
       body = EmptyStateWidget(
-        icon: Icons.block_outlined,
-        title: local?.noBlockedAccounts ?? "You haven't blocked anyone.",
+        icon: widget.muted ? Icons.volume_off_outlined : Icons.block_outlined,
+        title: widget.muted
+            ? (local?.noMutedAccounts ?? "You haven't muted anyone.")
+            : (local?.noBlockedAccounts ?? "You haven't blocked anyone."),
       );
     } else {
       body = ListView.separated(
@@ -133,7 +147,9 @@ class _BlockedAccountsPageState extends ConsumerState<BlockedAccountsPage> {
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(local?.label_unblock ?? 'Unblock'),
+                  : Text(widget.muted
+                      ? (local?.unmute ?? 'Unmute')
+                      : (local?.label_unblock ?? 'Unblock')),
             ),
           );
         },
@@ -141,7 +157,11 @@ class _BlockedAccountsPageState extends ConsumerState<BlockedAccountsPage> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(local?.blockedAccounts ?? 'Blocked accounts')),
+      appBar: AppBar(
+        title: Text(widget.muted
+            ? (local?.mutedAccounts ?? 'Muted accounts')
+            : (local?.blockedAccounts ?? 'Blocked accounts')),
+      ),
       body: SafeArea(child: body),
     );
   }

@@ -27,7 +27,7 @@
     "public": "build/web",
     "ignore": [
       "firebase.json",
-      "**/.*",
+      "**/.[!w]*",
       "**/node_modules/**"
     ],
     "headers": [

@@ -695,4 +695,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seeAll => 'See all';
+
+  @override
+  String get photoDate => 'Photo date';
+
+  @override
+  String get addPhotoDate => 'Add photo date';
+
+  @override
+  String get filledFromPhoto => 'Location and date filled in from your photo';
+
+  @override
+  String uploadingProgress(int current, int total) {
+    return 'Uploading photo $current of $total';
+  }
+
+  @override
+  String get uploadFailedRetry =>
+      'Couldn\'t finish posting. Your photos and text are kept.';
+
+  @override
+  String get muteUser => 'Mute';
+
+  @override
+  String get unmute => 'Unmute';
+
+  @override
+  String get userMuted => 'Muted. You won\'t see their posts in your feed.';
+
+  @override
+  String get mutedAccounts => 'Muted accounts';
+
+  @override
+  String get noMutedAccounts => 'You haven\'t muted anyone.';
+
+  @override
+  String get undo => 'Undo';
 }

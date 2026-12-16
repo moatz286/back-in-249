@@ -29,11 +29,11 @@ class NotificationsPage extends ConsumerWidget {
   IconData _typeIcon(String type) {
     switch (type) {
       case 'follow_request':
-        return Icons.person_add_rounded;
+        return Icons.how_to_reg_rounded;
       case 'follow_acceptance':
         return Icons.check_circle_rounded;
       case 'new_follower':
-        return Icons.person_rounded;
+        return Icons.person_add_alt_1_rounded;
       default:
         return Icons.favorite_rounded;
     }

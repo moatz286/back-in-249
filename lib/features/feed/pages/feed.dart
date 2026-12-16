@@ -10,6 +10,7 @@ import 'package:back_in_249/core/theme/theme_provider.dart';
 import 'package:back_in_249/features/feed/widgets/post_card.dart';
 import 'package:back_in_249/features/feed/widgets/native_ad_card.dart';
 import 'package:back_in_249/features/feed/widgets/follow_suggestions_strip.dart';
+import 'package:back_in_249/features/profile/providers/muted_users_provider.dart';
 import 'package:back_in_249/core/widgets/sudan_wallpaper.dart';
 import 'package:back_in_249/core/widgets/shimmer_box.dart';
 import 'package:back_in_249/core/widgets/empty_state.dart';
@@ -159,7 +160,11 @@ class _FeedState extends ConsumerState<Feed>
     // for interval 8: posts 0-7, ad, posts 8-15, ad, ... -- no ad is shown
     // until there's a full group of posts first, and never after the very
     // last post if the final group is partial.
-    final posts = filter.apply(postState.postsFromFollowers);
+    final muted = ref.watch(mutedUsersProvider);
+    final posts = filter
+        .apply(postState.postsFromFollowers)
+        .where((p) => !muted.contains(p.userId))
+        .toList();
     if (posts.isEmpty) {
       return EmptyStateWidget(
         icon: Icons.filter_alt_off_outlined,

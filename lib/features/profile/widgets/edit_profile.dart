@@ -257,7 +257,7 @@ class EditProfilePageState extends ConsumerState<EditProfilePage> {
           child: Column(
             children: [
               ListTile(
-                leading: const Icon(Icons.camera),
+                leading: const Icon(Icons.photo_camera_outlined),
                 title: Text(AppLocalizations.of(context)!.camera),
                 onTap: () {
                   Navigator.of(context).pop();
@@ -265,7 +265,7 @@ class EditProfilePageState extends ConsumerState<EditProfilePage> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.photo),
+                leading: const Icon(Icons.photo_library_outlined),
                 title: Text(AppLocalizations.of(context)!.gallery),
                 onTap: () {
                   Navigator.of(context).pop();

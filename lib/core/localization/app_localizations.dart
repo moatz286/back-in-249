@@ -1423,6 +1423,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See all'**
   String get seeAll;
+
+  /// No description provided for @photoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo date'**
+  String get photoDate;
+
+  /// No description provided for @addPhotoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo date'**
+  String get addPhotoDate;
+
+  /// No description provided for @filledFromPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Location and date filled in from your photo'**
+  String get filledFromPhoto;
+
+  /// No description provided for @uploadingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photo {current} of {total}'**
+  String uploadingProgress(int current, int total);
+
+  /// No description provided for @uploadFailedRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t finish posting. Your photos and text are kept.'**
+  String get uploadFailedRetry;
+
+  /// No description provided for @muteUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get muteUser;
+
+  /// No description provided for @unmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get unmute;
+
+  /// No description provided for @userMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted. You won\'t see their posts in your feed.'**
+  String get userMuted;
+
+  /// No description provided for @mutedAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted accounts'**
+  String get mutedAccounts;
+
+  /// No description provided for @noMutedAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t muted anyone.'**
+  String get noMutedAccounts;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
 }
 
 class _AppLocalizationsDelegate

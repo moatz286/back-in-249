@@ -51,6 +51,14 @@ class PostModel {
   @HiveField(13)
   final double? longitude;
 
+  /// When the photo was actually taken (from its EXIF data, editable by the
+  /// author). `timestamp` stays the upload time, which orders the feed.
+  @HiveField(14)
+  final DateTime? takenAt;
+
+  /// The date to show on the post: when the memory happened, if known.
+  DateTime get displayDate => takenAt ?? timestamp;
+
   bool get hasCoordinates => latitude != null && longitude != null;
 
   PostModel({
@@ -68,6 +76,7 @@ class PostModel {
     required this.bio,
     this.latitude,
     this.longitude,
+    this.takenAt,
   });
 
   /// Builds a post from a Firestore document, always trusting the document id
@@ -93,6 +102,7 @@ class PostModel {
       'bio': bio,
       if (latitude != null) 'latitude': latitude,
       if (longitude != null) 'longitude': longitude,
+      if (takenAt != null) 'takenAt': takenAt,
     };
   }
 
@@ -114,6 +124,9 @@ class PostModel {
       bio: map['bio'] ?? '',
       latitude: (map['latitude'] as num?)?.toDouble(),
       longitude: (map['longitude'] as num?)?.toDouble(),
+      takenAt: map['takenAt'] is DateTime
+          ? map['takenAt']
+          : (map['takenAt'] as Timestamp?)?.toDate(),
     );
   }
 
@@ -133,6 +146,7 @@ class PostModel {
     String? bio,
     double? latitude,
     double? longitude,
+    DateTime? takenAt,
   }) {
     return PostModel(
       id: id ?? this.id,
@@ -149,6 +163,7 @@ class PostModel {
       bio: bio ?? this.bio,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
+      takenAt: takenAt ?? this.takenAt,
     );
   }
 }

@@ -149,6 +149,10 @@ class _PostImagesState extends State<PostImages> {
               fit: BoxFit.contain,
               width: double.infinity,
               height: double.infinity,
+              // The blurred copy behind shows while this fades in.
+              fadeInDuration: const Duration(milliseconds: 300),
+              fadeInCurve: Curves.easeOut,
+              memCacheWidth: 1440,
               errorWidget: (_, __, ___) => const SizedBox.shrink(),
             ),
           ),
