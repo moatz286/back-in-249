@@ -86,39 +86,74 @@ def _rivers(ext=0):
 
 
 def _corinthia(cx=512, base=HORIZON, h=320, w=210):
-    """Burj Al-Fateh: an egg cut flat at the bottom, banded with windows."""
+    """Burj Al-Fateh (the Corinthia): an egg on a low podium, its floors in
+    curved bands, a glass spine up the middle and a cap at the top."""
+    pod = base - 34                  # top of the podium
     top = base - h
-    # widest a third of the way up, blunt at the top, cut off at the ground
-    egg = (f"M{cx - w * 0.36},{base} "
-           f"C{cx - w * 0.56},{base - h * 0.30} {cx - w * 0.50},{top} {cx},{top} "
-           f"C{cx + w * 0.50},{top} {cx + w * 0.56},{base - h * 0.30} {cx + w * 0.36},{base} Z")
-    bands = "".join(
-        f'<line x1="{cx - w}" y1="{top + h * t:.0f}" x2="{cx + w}" y2="{top + h * t:.0f}"/>'
-        for t in (0.16, 0.30, 0.44, 0.58, 0.72, 0.86))
+    he = pod - top                   # height of the egg itself
+    egg = (f"M{cx - w * 0.34},{pod} "
+           f"C{cx - w * 0.62},{pod - he * 0.48} {cx - w * 0.30},{top + he * 0.02} {cx},{top} "
+           f"C{cx + w * 0.30},{top + he * 0.02} {cx + w * 0.62},{pod - he * 0.48} {cx + w * 0.34},{pod} Z")
+    floors = "".join(
+        f'<line x1="{cx - w}" y1="{top + he * t:.0f}" x2="{cx + w}" y2="{top + he * t:.0f}"/>'
+        for t in (0.22, 0.32, 0.42, 0.52, 0.62, 0.72, 0.82, 0.92))
     return (f'<defs><clipPath id="egg"><path d="{egg}"/></clipPath></defs>'
+            f'<rect x="{cx - w * 0.42}" y="{pod}" width="{w * 0.84}" height="{base - pod}" fill="{SKYLINE}"/>'
             f'<path d="{egg}" fill="{SKYLINE}"/>'
-            f'<g clip-path="url(#egg)" stroke="{GOLD}" stroke-width="7" opacity="0.85">{bands}</g>')
+            f'<g clip-path="url(#egg)">'
+            f'<g stroke="{GOLD}" stroke-width="5" opacity="0.85">{floors}</g>'
+            # the cap: a broad lit band under the tip
+            f'<line x1="{cx - w}" y1="{top + he * 0.10:.0f}" x2="{cx + w}" y2="{top + he * 0.10:.0f}" '
+            f'stroke="{GOLD}" stroke-width="12" opacity="0.9"/>'
+            # the glass spine up the middle, edged in gold
+            f'<rect x="{cx - 10}" y="{top + he * 0.16:.0f}" width="20" height="{he}" fill="{SKYLINE}"/>'
+            f'<g stroke="{GOLD}" stroke-width="3" opacity="0.85">'
+            f'<line x1="{cx - 10}" y1="{top + he * 0.16:.0f}" x2="{cx - 10}" y2="{pod}"/>'
+            f'<line x1="{cx + 10}" y1="{top + he * 0.16:.0f}" x2="{cx + 10}" y2="{pod}"/></g></g>'
+            f'<line x1="{cx - w * 0.42}" y1="{pod}" x2="{cx + w * 0.42}" y2="{pod}" '
+            f'stroke="{GOLD}" stroke-width="3" opacity="0.6"/>')
 
 
 def _nilein(cx=318, base=HORIZON):
-    """Al-Nilein Mosque at the confluence: a low ribbed shell of a dome on a
-    plinth, with one slim minaret beside it."""
-    plinth = base - 26
-    # a low, wide shell, not a tall dome
-    shell = (f"M{cx - 104},{plinth} C{cx - 100},{plinth - 70} {cx - 60},{plinth - 98} {cx},{plinth - 100} "
-             f"C{cx + 60},{plinth - 98} {cx + 100},{plinth - 70} {cx + 104},{plinth} Z")
-    top = plinth - 100
-    ribs = "".join(
-        f'<path d="M{cx},{top} Q{cx + d * 0.55},{top + 40} {cx + d},{plinth}"/>'
-        for d in (-74, -38, 0, 38, 74))
-    mx, mh = cx - 140, 250
-    minaret = (f'<rect x="{mx - 8}" y="{base - mh}" width="16" height="{mh}" fill="{SKYLINE}"/>'
-               f'<rect x="{mx - 14}" y="{base - mh * 0.78}" width="28" height="9" fill="{SKYLINE}"/>'
-               f'<polygon points="{mx - 10},{base - mh} {mx + 10},{base - mh} {mx},{base - mh - 40}" fill="{SKYLINE}"/>')
-    return (f'<rect x="{cx - 114}" y="{plinth}" width="228" height="26" fill="{SKYLINE}"/>'
-            f'<path d="{shell}" fill="{SKYLINE}"/>'
-            f'<g stroke="{GOLD}" stroke-width="5" fill="none" opacity="0.75">{ribs}</g>'
-            + minaret)
+    """Al-Nilein Mosque at the confluence: a faceted dome, like a geodesic
+    shell, on a ring of pointed arched windows, and behind it one very tall,
+    slim, fluted minaret with a pointed top."""
+    spring = base - 40               # where the dome meets the ring of arches
+    # the minaret first, so the dome stands in front of its foot
+    mx, mh = cx + 26, 290
+    shaft = (f'M{mx - 12},{base} L{mx - 10},{base - mh} L{mx + 10},{base - mh} L{mx + 12},{base} Z')
+    minaret = (f'<path d="{shaft}" fill="{SKYLINE}"/>'
+               f'<rect x="{mx - 13}" y="{base - mh - 6}" width="26" height="8" fill="{SKYLINE}"/>'
+               f'<polygon points="{mx - 11},{base - mh - 6} {mx + 11},{base - mh - 6} {mx},{base - mh - 48}" '
+               f'fill="{SKYLINE}"/>'
+               f'<line x1="{mx}" y1="{base - mh - 48}" x2="{mx}" y2="{base - mh - 62}" '
+               f'stroke="{SKYLINE}" stroke-width="3"/>'
+               f'<g stroke="{GOLD}" stroke-width="2.5" opacity="0.7">'
+               + "".join(f'<line x1="{mx + d}" y1="{base - mh + 4}" x2="{mx + d * 1.1:.1f}" y2="{spring - 60}"/>'
+                         for d in (-5, 0, 5))
+               + '</g>')
+    # the ring of pointed arches under the dome
+    arches = "".join(
+        f'<path d="M{ax - 7},{base - 4} V{base - 20} Q{ax - 7},{base - 30} {ax},{base - 34} '
+        f'Q{ax + 7},{base - 30} {ax + 7},{base - 20} V{base - 4} Z" fill="{GOLD}" opacity="0.75"/>'
+        for ax in range(cx - 78, cx + 79, 26))
+    drum = f'<rect x="{cx - 98}" y="{spring}" width="196" height="{base - spring}" fill="{SKYLINE}"/>'
+    # the dome: rounder than a shell, a little wider than the ring it sits on
+    dome = (f"M{cx - 106},{spring} C{cx - 106},{spring - 64} {cx - 62},{spring - 100} {cx},{spring - 100} "
+            f"C{cx + 62},{spring - 100} {cx + 106},{spring - 64} {cx + 106},{spring} Z")
+    facets = ""
+    for k, y in enumerate((spring - 8, spring - 34, spring - 60, spring - 86)):
+        off = 13 if k % 2 else 0
+        pts = " ".join(f"{x},{y - (22 if (i % 2) else 0)}"
+                       for i, x in enumerate(range(cx - 130 + off, cx + 131, 13)))
+        facets += f'<polyline points="{pts}"/>'
+    return (minaret + drum + arches
+            + f'<defs><clipPath id="nilein"><path d="{dome}"/></clipPath></defs>'
+            + f'<path d="{dome}" fill="{SKYLINE}"/>'
+            + f'<g clip-path="url(#nilein)" stroke="{GOLD}" stroke-width="3.5" fill="none" '
+            f'opacity="0.7" stroke-linejoin="round">{facets}</g>'
+            + f'<line x1="{cx}" y1="{spring - 100}" x2="{cx}" y2="{spring - 116}" stroke="{SKYLINE}" stroke-width="4"/>'
+            + f'<circle cx="{cx}" cy="{spring - 118}" r="4" fill="{SKYLINE}"/>')
 
 
 def _university(cx=662, base=HORIZON):
@@ -169,7 +204,7 @@ def _nile_tower(cx=800, base=HORIZON):
 
 def _city():
     """A few low blocks, so the landmarks read as a city."""
-    blocks = [(120, 54, 44), (424, 70, 30)]
+    blocks = [(120, 54, 44), (176, 84, 34), (424, 70, 30)]
     return "".join(f'<rect x="{x}" y="{HORIZON - h}" width="{w}" height="{h}" fill="{SKYLINE}"/>'
                    for x, h, w in blocks)
 

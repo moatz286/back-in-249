@@ -3,8 +3,9 @@
 ## The logo
 
 The Khartoum skyline at sunset, flat and geometric: Burj Al-Fateh (the
-Corinthia 'egg') in front of a gold sun, Al-Nilein Mosque with its ribbed
-shell dome and minaret, the University of Khartoum's gate tower and arcades,
+Corinthia 'egg', on its podium, with its floor bands, glass spine and cap)
+in front of a gold sun, Al-Nilein Mosque (its faceted dome on a ring of
+pointed arches, and the tall fluted minaret behind), the University of Khartoum's gate tower and arcades,
 and the pointed tower on the Nile front, its glass base rising into an open
 frame of curved ribs. Across the front runs the Tuti suspension
 bridge, its deck painted with the Nubian band of triangles, and below it the
