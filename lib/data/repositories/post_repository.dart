@@ -14,6 +14,9 @@ import 'package:back_in_249/data/local/database_helper.dart';
 /// still owns state transitions and calls these methods to get data or
 /// perform writes.
 class PostRepository {
+  static const _feedChunkLimit = 60;
+  static const _feedMaxPosts = 120;
+
   FirebaseFirestore? _firestoreOverride;
   FirebaseStorage? _storageOverride;
   DatabaseHelper? _dbHelperOverride;
@@ -48,6 +51,12 @@ class PostRepository {
   /// chunking the `following` list into groups of 30 (Firestore's `whereIn`
   /// limit), merging the results, and purging any imageless posts along the
   /// way. Returns null if the user's own Firestore doc doesn't exist.
+  ///
+  /// Only the newest posts are read: at most [_feedChunkLimit] per group of 30
+  /// followed accounts, and [_feedMaxPosts] overall, so opening or refreshing
+  /// the feed no longer downloads every post ever made (cost and time used to
+  /// grow with the account's history). Needs the (userId, timestamp desc)
+  /// composite index in firestore.indexes.json.
   Future<List<PostModel>?> fetchFollowingPosts(String currentUserId) async {
     // We're online here, so first replay anything queued while offline;
     // otherwise a post deleted offline would reappear in this very fetch.
@@ -79,6 +88,8 @@ class PostRepository {
       final QuerySnapshot snapshot = await _firestore
           .collection('posts')
           .where('userId', whereIn: chunk)
+          .orderBy('timestamp', descending: true)
+          .limit(_feedChunkLimit)
           .get();
       remotePosts.addAll(snapshot.docs.map((doc) =>
           PostModel.fromDoc(doc.id, doc.data() as Map<String, dynamic>)));
@@ -90,6 +101,9 @@ class PostRepository {
     remotePosts.retainWhere(
         (p) => !pendingDeletes.contains(p.id) && seenIds.add(p.id));
     remotePosts.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    if (remotePosts.length > _feedMaxPosts) {
+      remotePosts.removeRange(_feedMaxPosts, remotePosts.length);
+    }
 
     return await _cleanImagelessPosts(remotePosts);
   }

@@ -30,8 +30,8 @@ void showOptionsMenu(BuildContext context, WidgetRef ref, String uid) {
         final profileNotifier = ref.read(profileProvider(uid).notifier);
         final currentPrivacy = profileState.userDetails?['isPrivate'] ?? false;
         return SafeArea(
-            child: SizedBox(
-          height: 300,
+            child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 300),
           child: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(

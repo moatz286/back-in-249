@@ -6,6 +6,7 @@ import 'package:back_in_249/core/theme/theme_provider.dart';
 import 'package:back_in_249/features/profile/providers/user_relations_provider.dart';
 import 'package:back_in_249/features/profile/widgets/follow_counts.dart';
 import 'package:back_in_249/core/widgets/user_avatar.dart';
+import 'package:back_in_249/features/profile/widgets/follow_button.dart' show confirmUnfollow;
 
 class ProfileHeader extends ConsumerStatefulWidget {
   final double height;
@@ -56,6 +57,11 @@ class _ProfileHeaderState extends ConsumerState<ProfileHeader> {
 
   Future<void> _toggleFollow() async {
     final isCurrentlyFollowing = _isFollowing;
+    if (isCurrentlyFollowing &&
+        !await confirmUnfollow(
+            context, (widget.userDetails['name'] ?? '').toString())) {
+      return;
+    }
 
     // Update the local state to reflect the toggling
     if (!mounted) return;

@@ -1,14 +1,16 @@
 import 'package:back_in_249/core/widgets/connectivity_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, kIsWeb;
-import 'dart:async' show Future, StreamSubscription;
+    show TargetPlatform, defaultTargetPlatform, kDebugMode, kIsWeb;
+import 'dart:async' show Completer, Future, StreamSubscription;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/services.dart';
+import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
@@ -56,6 +58,17 @@ void main() async {
       options: DefaultFirebaseOptions.currentPlatform,
     );
 
+    // Crash reporting (mobile only; the plugin has no web support). Release
+    // builds only, so debugging sessions don't pollute the dashboard.
+    if (!kIsWeb && !kDebugMode) {
+      await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
+      FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+      PlatformDispatcher.instance.onError = (error, stack) {
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        return true;
+      };
+    }
+
     // Initialize DatabaseHelper after Hive
     await DatabaseHelper.init();
 
@@ -88,7 +101,13 @@ void main() async {
         child: MyApp(),
       ),
     );
-  } catch (error) {
+  } catch (error, stack) {
+    debugPrint('App initialization failed: $error');
+    if (!kIsWeb && !kDebugMode) {
+      try {
+        await FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      } catch (_) {}
+    }
     // Fallback: run app without some features but with proper error handling
     runApp(
       ProviderScope(
@@ -96,7 +115,7 @@ void main() async {
           home: Scaffold(
             body: Center(
               child: Text(
-                'App initialization failed. Please restart the app.\nError: $error',
+                'Something went wrong while starting the app.\nPlease close it and open it again.',
                 textAlign: TextAlign.center,
               ),
             ),
@@ -161,12 +180,37 @@ Future<void> _initializeAds() async {
 
     if (defaultTargetPlatform == TargetPlatform.android ||
         defaultTargetPlatform == TargetPlatform.iOS) {
-      await MobileAds.instance.initialize();
+      // Ask for consent first where the law requires it (EEA/UK); the form is
+      // configured in the AdMob console and is a no-op elsewhere. A timeout
+      // keeps a slow network from delaying app start.
+      await _requestAdConsent().timeout(const Duration(seconds: 8),
+          onTimeout: () => debugPrint('Ad consent check timed out'));
+      if (await ConsentInformation.instance.canRequestAds()) {
+        await MobileAds.instance.initialize();
+      }
     }
   } catch (e) {
     // Continue without ads
     debugPrint('Ads initialization failed: $e');
   }
+}
+
+Future<void> _requestAdConsent() async {
+  final done = Completer<void>();
+  ConsentInformation.instance.requestConsentInfoUpdate(
+    ConsentRequestParameters(),
+    () async {
+      await ConsentForm.loadAndShowConsentFormIfRequired((error) {
+        if (error != null) debugPrint('Consent form error: ${error.message}');
+      });
+      if (!done.isCompleted) done.complete();
+    },
+    (error) {
+      debugPrint('Consent info error: ${error.message}');
+      if (!done.isCompleted) done.complete();
+    },
+  );
+  await done.future;
 }
 
 class MyApp extends ConsumerStatefulWidget {
@@ -278,8 +322,15 @@ class _MyAppState extends ConsumerState<MyApp> {
         darkTheme: darkTheme,
         themeMode: themeState.isDarkMode ? ThemeMode.dark : ThemeMode.light,
         debugShowCheckedModeBanner: false,
-        builder: (context, child) =>
-            ConnectivityBanner(child: child ?? const SizedBox.shrink()),
+        // Respect the system font size, but cap it so fixed-size chrome (tab
+        // bar, cards, carousels) stays usable at the largest accessibility sizes.
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: MediaQuery.textScalerOf(context)
+                .clamp(minScaleFactor: 0.9, maxScaleFactor: 1.4),
+          ),
+          child: ConnectivityBanner(child: child ?? const SizedBox.shrink()),
+        ),
         home: asyncAuth.when(
           loading: () => _buildLoadingScreen(context),
           error: (e, st) => Builder(

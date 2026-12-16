@@ -51,7 +51,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
         // Show error message using ScaffoldMessenger
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('Error loading profile: ${next.errorMessage}')),
+              content: Text(AppLocalizations.of(context)!.errorLoadingProfile)),
         );
       }
     });
@@ -93,7 +93,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
         leading: currentUser == _userId &&
                 (Scaffold.maybeOf(context)?.hasDrawer ?? false)
             ? IconButton(
-                tooltip: 'Menu',
+                tooltip: AppLocalizations.of(context)!.a11yMenu,
                 icon: const Icon(Icons.menu),
                 onPressed: () => Scaffold.maybeOf(context)?.openDrawer(),
               )
@@ -104,6 +104,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
               children: [
                 if (isPrivate)
                   IconButton(
+                    tooltip: AppLocalizations.of(context)!.followRequestsTitle,
                     icon: followRequests.isNotEmpty
                         ? Badge(
                             label: Text(
@@ -123,6 +124,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
                     },
                   ),
                 IconButton(
+                  tooltip: AppLocalizations.of(context)!.bookmarks,
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -133,6 +135,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
                   icon: const Icon(Icons.bookmark_border),
                 ),
                 IconButton(
+                  tooltip: AppLocalizations.of(context)!.peopleYouMayKnow,
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -146,6 +149,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
                   icon: const Icon(Icons.group_add_outlined),
                 ),
                 IconButton(
+                  tooltip: AppLocalizations.of(context)!.a11yMoreOptions,
                   onPressed: () => showOptionsMenu(
                       context, ref, currentUser),
                   icon: Icon(Icons.adaptive.more),
@@ -154,6 +158,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
             )
           else ...[
             IconButton(
+              tooltip: AppLocalizations.of(context)!.a11yMoreOptions,
               icon: Icon(Icons.adaptive.more),
               onPressed: () {
                 showOptionsMenu2(context, ref, _userId, profileState);

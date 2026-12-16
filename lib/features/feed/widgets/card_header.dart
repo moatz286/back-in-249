@@ -69,7 +69,7 @@ class CardHeader extends ConsumerWidget {
           const SizedBox(width: 4),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(left: 8),
+              padding: const EdgeInsetsDirectional.only(start: 8),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,6 +101,7 @@ class CardHeader extends ConsumerWidget {
             ),
           ),
           IconButton(
+            tooltip: AppLocalizations.of(context)!.a11yMoreOptions,
             onPressed: () {
               _showOptionsBottomSheet(context, ref, currentUserId,
                   postProviderNotifier, localizations!);

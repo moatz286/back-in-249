@@ -1,0 +1,24 @@
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import { readFileSync } from 'fs';
+import { ref, uploadBytes, getBytes, deleteObject } from 'firebase/storage';
+const env = await initializeTestEnvironment({ projectId: 'demo-back249',
+  storage: { host: '127.0.0.1', port: 9195, rules: readFileSync('./storage.rules','utf8') } });
+let pass=0, fail=0;
+const t = async (n, f) => { try { await f(); pass++; console.log('ok   ', n);} catch(e){ fail++; console.log('FAIL ', n, String(e.message).split('\n')[0]); } };
+const img = new Uint8Array([1,2,3]);
+const jpg = { contentType: 'image/jpeg' };
+const st = (uid) => uid ? env.authenticatedContext(uid).storage() : env.unauthenticatedContext().storage();
+await t('alice uploads to own post folder', () => assertSucceeds(uploadBytes(ref(st('alice'),'images/posts/alice/1_0.jpg'), img, jpg)));
+await t('bob CANNOT upload into alice folder', () => assertFails(uploadBytes(ref(st('bob'),'images/posts/alice/2.jpg'), img, jpg)));
+await t('bob CANNOT overwrite alice file', () => assertFails(uploadBytes(ref(st('bob'),'images/posts/alice/1_0.jpg'), img, jpg)));
+await t('bob CANNOT delete alice file', () => assertFails(deleteObject(ref(st('bob'),'images/posts/alice/1_0.jpg'))));
+await t('bob can read alice file (signed in)', () => assertSucceeds(getBytes(ref(st('bob'),'images/posts/alice/1_0.jpg'))));
+await t('anonymous cannot read', () => assertFails(getBytes(ref(st(null),'images/posts/alice/1_0.jpg'))));
+await t('non-image content type rejected', () => assertFails(uploadBytes(ref(st('alice'),'images/posts/alice/x.html'), img, { contentType: 'text/html' })));
+await t('alice profile pic in own folder', () => assertSucceeds(uploadBytes(ref(st('alice'),'images/profile_pictures/alice/1.jpg'), img, jpg)));
+await t('legacy flat create allowed (old app)', () => assertSucceeds(uploadBytes(ref(st('bob'),'images/posts/999_0.jpg'), img, jpg)));
+await t('legacy flat overwrite denied', () => assertFails(uploadBytes(ref(st('carol'),'images/posts/999_0.jpg'), img, jpg)));
+await t('legacy flat delete denied', () => assertFails(deleteObject(ref(st('bob'),'images/posts/999_0.jpg'))));
+await t('other paths denied', () => assertFails(uploadBytes(ref(st('alice'),'secret/x.jpg'), img, jpg)));
+await t('alice deletes own file', () => assertSucceeds(deleteObject(ref(st('alice'),'images/posts/alice/1_0.jpg'))));
+console.log(`\n${pass} passed, ${fail} failed`); await env.cleanup(); process.exit(fail?1:0);

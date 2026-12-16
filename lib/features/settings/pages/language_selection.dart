@@ -54,10 +54,6 @@ class LanguageSelection extends ConsumerWidget {
                 groupValue: selectedLanguage,
                 onChanged: (val) {
                   languageNotifier.changeLanguageByCode(val);
-                  // Optional: You can add a snackbar or toast here
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Language changed to English')),
-                  );
                 },
                 textColor: Colors.white,
               ),
@@ -69,10 +65,6 @@ class LanguageSelection extends ConsumerWidget {
                 groupValue: selectedLanguage,
                 onChanged: (val) {
                   languageNotifier.changeLanguageByCode(val);
-                  // Optional: You can add a snackbar or toast here
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('تم تغيير اللغة إلى العربية')),
-                  );
                 },
                 textColor: Colors.white,
               ),

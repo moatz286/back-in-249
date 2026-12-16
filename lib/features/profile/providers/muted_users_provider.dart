@@ -1,12 +1,16 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Accounts whose posts are hidden from the feed without blocking them (they
-/// can still follow you and see your posts). Kept on this device.
+/// can still follow you and see your posts). Kept on this device, separately
+/// for each signed-in account.
 class MutedUsersNotifier extends StateNotifier<Set<String>> {
-  static const _key = 'muted_users';
+  final String _key;
 
-  MutedUsersNotifier() : super(<String>{}) {
+  MutedUsersNotifier(String? uid)
+      : _key = uid == null ? 'muted_users' : 'muted_users_$uid',
+        super(<String>{}) {
     _load();
   }
 
@@ -33,4 +37,4 @@ class MutedUsersNotifier extends StateNotifier<Set<String>> {
 
 final mutedUsersProvider =
     StateNotifierProvider<MutedUsersNotifier, Set<String>>(
-        (ref) => MutedUsersNotifier());
+        (ref) => MutedUsersNotifier(FirebaseAuth.instance.currentUser?.uid));

@@ -13,7 +13,11 @@ class FollowButton extends ConsumerStatefulWidget {
 
   /// Label for the not-yet-following state (e.g. "Follow back").
   final String? idleLabel;
-  const FollowButton({super.key, required this.userId, this.idleLabel});
+
+  /// Shown in the "Unfollow X?" confirmation.
+  final String? displayName;
+  const FollowButton(
+      {super.key, required this.userId, this.idleLabel, this.displayName});
 
   @override
   ConsumerState<FollowButton> createState() => _FollowButtonState();
@@ -22,8 +26,14 @@ class FollowButton extends ConsumerStatefulWidget {
 class _FollowButtonState extends ConsumerState<FollowButton> {
   bool _busy = false;
 
-  Future<void> _onPressed({required bool isRequested}) async {
+  Future<void> _onPressed(
+      {required bool isRequested, required bool isFollowing}) async {
     if (_busy) return;
+    if (isFollowing &&
+        !await confirmUnfollow(context, widget.displayName ?? '')) {
+      return;
+    }
+    if (!mounted) return;
     setState(() => _busy = true);
     final relations = ref.read(userRelationsProvider.notifier);
     try {
@@ -60,8 +70,9 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
             : (widget.idleLabel ?? local?.follow ?? 'Follow');
 
     final style = ButtonStyle(
-      visualDensity: VisualDensity.compact,
-      minimumSize: const WidgetStatePropertyAll(Size(92, 34)),
+      // Visually compact, but the tap area still pads out to 48dp.
+      tapTargetSize: MaterialTapTargetSize.padded,
+      minimumSize: const WidgetStatePropertyAll(Size(92, 36)),
       padding:
           const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12)),
     );
@@ -73,7 +84,8 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
             child: CircularProgressIndicator(strokeWidth: 2))
         : Text(label, style: const TextStyle(fontSize: 13));
 
-    void onTap() => _onPressed(isRequested: isRequested);
+    void onTap() =>
+        _onPressed(isRequested: isRequested, isFollowing: isFollowing);
 
     if (isFollowing || isRequested) {
       return OutlinedButton(
@@ -90,4 +102,23 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
       child: child,
     );
   }
+}
+
+/// Asks "Unfollow X?" before removing a follow. Returns true to proceed.
+Future<bool> confirmUnfollow(BuildContext context, String name) async {
+  final l = AppLocalizations.of(context)!;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(name.isEmpty ? l.unfollow : l.unfollowConfirmTitle(name)),
+      content: Text(l.unfollowConfirmBody),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
+        TextButton(
+            onPressed: () => Navigator.pop(ctx, true), child: Text(l.unfollow)),
+      ],
+    ),
+  );
+  return ok == true;
 }

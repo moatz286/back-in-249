@@ -61,7 +61,7 @@ final feedSuggestionsProvider =
   return result.take(15).toList();
 });
 
-final _dismissedSuggestionsProvider =
+final dismissedSuggestionsProvider =
     StateProvider<Set<String>>((ref) => <String>{});
 
 /// Instagram-style horizontal carousel shown inside the feed.
@@ -73,7 +73,7 @@ class FollowSuggestionsStrip extends ConsumerWidget {
     final local = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final async = ref.watch(feedSuggestionsProvider);
-    final dismissed = ref.watch(_dismissedSuggestionsProvider);
+    final dismissed = ref.watch(dismissedSuggestionsProvider);
 
     final people = (async.value ?? const <SuggestedPerson>[])
         .where((p) => !dismissed.contains(p.user.id))
@@ -114,7 +114,8 @@ class FollowSuggestionsStrip extends ConsumerWidget {
               ),
             ),
             SizedBox(
-              height: 218,
+              // Grows with the user's font size so large text doesn't overflow.
+              height: 218 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.4),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -123,7 +124,7 @@ class FollowSuggestionsStrip extends ConsumerWidget {
                 itemBuilder: (context, i) => _PersonCard(
                   person: people[i],
                   onDismiss: () => ref
-                      .read(_dismissedSuggestionsProvider.notifier)
+                      .read(dismissedSuggestionsProvider.notifier)
                       .update((s) => {...s, people[i].user.id}),
                 ),
               ),
@@ -207,6 +208,7 @@ class _PersonCard extends StatelessWidget {
                       width: double.infinity,
                       child: FollowButton(
                         userId: u.id,
+                        displayName: u.name,
                         idleLabel:
                             person.followsYou ? local.followBack : null,
                       ),
@@ -215,12 +217,12 @@ class _PersonCard extends StatelessWidget {
                 ),
               ),
             ),
-            Positioned(
+            PositionedDirectional(
               top: 0,
-              right: 0,
+              end: 0,
               child: IconButton(
-                visualDensity: VisualDensity.compact,
-                iconSize: 16,
+                tooltip: AppLocalizations.of(context)!.a11yClose,
+                iconSize: 18,
                 icon: const Icon(Icons.close),
                 onPressed: onDismiss,
               ),

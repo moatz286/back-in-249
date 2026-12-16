@@ -196,6 +196,7 @@ class _UserSuggestionsPageState extends ConsumerState<UserSuggestionsPage> {
                             prefixIcon: const Icon(Icons.search),
                             suffixIcon: searching
                                 ? IconButton(
+                                    tooltip: AppLocalizations.of(context)!.a11yClear,
                                     icon: const Icon(Icons.close),
                                     onPressed: () {
                                       _searchController.clear();

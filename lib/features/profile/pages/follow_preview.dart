@@ -83,7 +83,7 @@ class FollowersPage extends ConsumerWidget {
               final follower = followers[index];
               return ListTile(
                 leading: CircleAvatar(
-                  backgroundColor: const Color(0xFF31C48D),
+                  backgroundColor: const Color(0xFF0F7D52),
                   backgroundImage: profileImage(follower),
                   child: profileImage(follower) == null
                       ? Text(

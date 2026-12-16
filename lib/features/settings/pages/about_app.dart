@@ -187,6 +187,7 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: List.generate(5, (index) {
                   return IconButton(
+                    tooltip: AppLocalizations.of(context)!.a11yRate(index + 1),
                     icon: Icon(
                       index < _selectedRating ? Icons.star : Icons.star_border,
                       color: Colors.amber,

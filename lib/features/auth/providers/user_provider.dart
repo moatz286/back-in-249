@@ -15,6 +15,7 @@ import 'package:back_in_249/features/auth/providers/auth_provider.dart';
 import 'package:back_in_249/data/local/database_provider.dart';
 import 'package:back_in_249/features/notifications/services/notifications_channels.dart';
 import 'package:back_in_249/core/navigation/pages_provider.dart';
+import 'package:back_in_249/core/providers/account_reset.dart';
 import 'package:back_in_249/features/feed/services/images_preloader.dart' show RootKey;
 
 // Define the state for UserProvider
@@ -567,10 +568,58 @@ Future<void> signInWithGoogle(String handler, WidgetRef ref,
       clearCache();
 
       await _auth.signOut();
+      resetAccountScopedProviders(ref);
       state = UserState();
     } catch (e) {
       state = state.copyWith(errorMessage: 'Error during logout: $e');
     }
+  }
+
+  /// Permanently deletes the signed-in account. Firebase requires a recent
+  /// sign-in, so the caller passes the [password] for email accounts; Google
+  /// accounts are re-authenticated through the Google flow instead. The
+  /// `onUserDelete` Cloud Function then removes posts, photos, notifications
+  /// and follower links. Throws [FirebaseAuthException] (e.g. `wrong-password`,
+  /// `requires-recent-login`) so the dialog can show the reason.
+  Future<void> deleteAccount(WidgetRef ref, {String? password}) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+
+    final usesPassword =
+        user.providerData.any((p) => p.providerId == 'password');
+    if (usesPassword) {
+      final email = user.email;
+      if (email == null || password == null || password.isEmpty) {
+        throw FirebaseAuthException(code: 'wrong-password');
+      }
+      await user.reauthenticateWithCredential(
+          EmailAuthProvider.credential(email: email, password: password));
+    } else if (kIsWeb) {
+      await user.reauthenticateWithPopup(GoogleAuthProvider());
+    } else {
+      await user.reauthenticateWithProvider(GoogleAuthProvider());
+    }
+
+    final uid = user.uid;
+    unawaited(NotificationsServices.deleteFCMTokenFromServer(uid)
+        .timeout(const Duration(seconds: 10))
+        .catchError((Object e) => debugPrint('FCM token cleanup failed: $e')));
+
+    await user.delete();
+
+    RootKey.navigatorKey.currentState?.popUntil((route) => route.isFirst);
+    try {
+      await _dbHelper.cleanUpPosts(const <String>[]);
+    } catch (e) {
+      debugPrint('Local cache cleanup after delete failed: $e');
+    }
+    ref.read(pageControllerProvider.notifier)
+      ..setPage(0)
+      ..reset();
+    ref.read(postProvider.notifier).reset();
+    clearCache();
+    resetAccountScopedProviders(ref);
+    state = UserState();
   }
 
   Future<void> togglePrivacy(String uid) async {
@@ -578,7 +627,7 @@ Future<void> signInWithGoogle(String handler, WidgetRef ref,
     await _firestore.runTransaction((transaction) async {
       DocumentSnapshot snapshot = await transaction.get(userRef);
       if (snapshot.exists) {
-        bool currentPrivacy = snapshot.get('isPrivate') as bool;
+        bool currentPrivacy = (snapshot.data() as Map<String, dynamic>?)?['isPrivate'] == true;
         bool newPrivacy = !currentPrivacy;
         transaction.update(userRef, {'isPrivate': newPrivacy});
       }

@@ -1489,6 +1489,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get undo;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your profile, posts, photos and followers. You can\'t undo it.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password to confirm'**
+  String get deleteAccountPasswordHint;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete forever'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'That password isn\'t right.'**
+  String get deleteAccountWrongPassword;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the account. Check your connection and try again.'**
+  String get deleteAccountFailed;
+
+  /// No description provided for @accountSetPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Account set to private'**
+  String get accountSetPrivate;
+
+  /// No description provided for @accountSetPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Account set to public'**
+  String get accountSetPublic;
+
+  /// No description provided for @unfollowConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfollow {name}?'**
+  String unfollowConfirmTitle(String name);
+
+  /// No description provided for @unfollowConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Their posts will disappear from your feed.'**
+  String get unfollowConfirmBody;
+
+  /// No description provided for @locationApproximate.
+  ///
+  /// In en, this message translates to:
+  /// **'Location rounded to about 1 km to protect your privacy. Move the pin to change it.'**
+  String get locationApproximate;
+
+  /// No description provided for @errorLoadingProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the profile.'**
+  String get errorLoadingProfile;
+
+  /// No description provided for @languageChangedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Language changed to English'**
+  String get languageChangedTo;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
+
+  /// No description provided for @galleryPermissionNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow photo access to pick pictures from your gallery.'**
+  String get galleryPermissionNeeded;
+
+  /// No description provided for @photosEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos in this album yet.'**
+  String get photosEmpty;
+
+  /// No description provided for @dateFilledFromPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Date filled in from your photo'**
+  String get dateFilledFromPhoto;
+
+  /// No description provided for @a11yReact.
+  ///
+  /// In en, this message translates to:
+  /// **'React'**
+  String get a11yReact;
+
+  /// No description provided for @a11yShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get a11yShare;
+
+  /// No description provided for @a11yBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark'**
+  String get a11yBookmark;
+
+  /// No description provided for @a11yMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get a11yMoreOptions;
+
+  /// No description provided for @a11yClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get a11yClose;
+
+  /// No description provided for @a11yMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get a11yMenu;
+
+  /// No description provided for @a11yTogglePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide password'**
+  String get a11yTogglePassword;
+
+  /// No description provided for @a11yClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get a11yClear;
+
+  /// No description provided for @a11yRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get a11yRemovePhoto;
+
+  /// No description provided for @a11yAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get a11yAddPhoto;
+
+  /// No description provided for @a11yRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate {stars} stars'**
+  String a11yRate(int stars);
+
+  /// No description provided for @a11yPostPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo by {name}'**
+  String a11yPostPhoto(String name);
 }
 
 class _AppLocalizationsDelegate

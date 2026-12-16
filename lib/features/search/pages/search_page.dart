@@ -158,6 +158,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
                 suffixIcon: _searchController.text.isEmpty
                     ? null
                     : IconButton(
+                        tooltip: AppLocalizations.of(context)!.a11yClear,
                         icon: const Icon(Icons.close),
                         onPressed: () {
                           _debounceTimer?.cancel();
@@ -366,9 +367,9 @@ class _SearchPageState extends ConsumerState<SearchPage>
               ),
               // Reactions badge
               if (post.totalReactions > 0)
-                Positioned(
+                PositionedDirectional(
                   top: 6,
-                  right: 6,
+                  end: 6,
                   child: Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
@@ -516,7 +517,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
                     ? Colors.white38
                     : theme.appBarTheme.backgroundColor,
               ),
-              trailing: FollowButton(userId: user.id),
+              trailing: FollowButton(userId: user.id, displayName: user.name),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) =>

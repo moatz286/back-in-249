@@ -176,7 +176,13 @@ class _PostCardState extends ConsumerState<PostCard> {
   }
 
   Widget _buildCardImage(BuildContext context) =>
-      PostImages(images: _post.image, location: _post.location);
+      PostImages(
+        images: _post.image,
+        location: _post.location,
+        description: _post.caption.isNotEmpty
+            ? _post.caption
+            : AppLocalizations.of(context)!.a11yPostPhoto(_post.name),
+      );
 
   Widget _buildReactionButtons(PostNotifier postProviderNotifier) {
     final theme = Theme.of(context);
@@ -191,6 +197,7 @@ class _PostCardState extends ConsumerState<PostCard> {
         return Row(
           children: [
             IconButton(
+              tooltip: AppLocalizations.of(context)!.a11yReact,
               onPressed: () {
                 showModalBottomSheet(
                     context: context,
@@ -210,6 +217,7 @@ class _PostCardState extends ConsumerState<PostCard> {
                   : Text(selectedEmoji, style: const TextStyle(fontSize: 22)),
             ),
             IconButton(
+              tooltip: AppLocalizations.of(context)!.a11yShare,
               onPressed: () {
                 // Share functionality
                 FirebaseHostingLinkService.sharePost(widget.post, context);
@@ -219,6 +227,7 @@ class _PostCardState extends ConsumerState<PostCard> {
             ),
             const Spacer(),
             IconButton(
+              tooltip: AppLocalizations.of(context)!.a11yBookmark,
               onPressed: () async {
                 if (!mounted) return;
 

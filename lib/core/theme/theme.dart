@@ -21,9 +21,24 @@ class AppRadius {
   static const double large = 16;
 }
 
-const _lightPrimary = Color(0xFF007229);
-const _lightAppBar = Color(0xFF31C48D);
-const _lightCard = Color(0xFFC9EFC7);
+/// The brand palette, exposed so tests can guard WCAG contrast
+/// (test/theme_contrast_test.dart). Change colors here, not inline.
+class AppColors {
+  AppColors._();
+  static const lightPrimary = Color(0xFF007229);
+  static const lightAppBar = Color(0xFF0F7D52);
+  static const lightCard = Color(0xFFC9EFC7);
+  static const lightText = Color(0xFF2F6F65);
+  static const darkPrimary = Color(0xFF4DB6A4);
+  static const darkAppBar = Color(0xFF2A7468);
+  static const darkAccent = Color(0xFF31C48D);
+  static const darkBackground = Color(0xFF202020);
+}
+
+const _lightPrimary = AppColors.lightPrimary;
+// Darkened from 0xFF31C48D: white text on that green was only 2.2:1 (WCAG AA needs 4.5:1).
+const _lightAppBar = AppColors.lightAppBar;
+const _lightCard = AppColors.lightCard;
 const _divider = Color(0xFFADBFB8);
 
 // Define light theme
@@ -37,14 +52,23 @@ final ThemeData lightTheme = ThemeData(
     titleTextStyle: TextStyle(color: Colors.white, fontSize: 20),
   ),
   textTheme: const TextTheme(
-    bodyLarge: TextStyle(color: Color(0xFF398378)),
-    headlineLarge: TextStyle(color: Color(0xFF31C48D)),
+    bodyLarge: TextStyle(color: AppColors.lightText), // 4.65:1 on the card green
+    headlineLarge: TextStyle(color: Color(0xFF0F7D52)),
     // Add more styles if needed
   ),
   cardColor: _lightCard,
   dividerColor: _divider,
-  colorScheme:
-      ColorScheme.fromSwatch().copyWith(secondary: _lightAppBar),
+  colorScheme: ColorScheme.fromSwatch().copyWith(
+    primary: _lightPrimary,
+    onPrimary: Colors.white,
+    secondary: _lightAppBar,
+  ),
+  filledButtonTheme: FilledButtonThemeData(
+    style: FilledButton.styleFrom(
+      backgroundColor: _lightPrimary,
+      foregroundColor: Colors.white,
+    ),
+  ),
   elevatedButtonTheme: ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(
       backgroundColor: _lightPrimary,
@@ -63,6 +87,9 @@ final ThemeData lightTheme = ThemeData(
     ),
     filled: true,
     fillColor: Colors.white,
+    hintStyle: const TextStyle(color: Color(0xFF5F7A74)),
+    labelStyle: const TextStyle(color: Color(0xFF4F6B65)),
+    floatingLabelStyle: const TextStyle(color: _lightPrimary),
   ),
   cardTheme: CardThemeData(
     color: _lightCard,
@@ -87,10 +114,10 @@ final ThemeData lightTheme = ThemeData(
   ),
 );
 
-const _darkPrimary = Color(0xFF398378);
-const _darkAppBar = Color(0xFF398378);
-const _darkCard = Color(0xFF31C48D);
-const _darkBackground = Color(0xFF202020);
+const _darkPrimary = AppColors.darkPrimary;
+const _darkAppBar = AppColors.darkAppBar;
+const _darkCard = AppColors.darkAccent;
+const _darkBackground = AppColors.darkBackground;
 
 // Define dark theme
 final ThemeData darkTheme = ThemeData(
@@ -110,12 +137,21 @@ final ThemeData darkTheme = ThemeData(
   ),
   cardColor: _darkCard,
   dividerColor: _divider,
-  colorScheme: ColorScheme.fromSwatch(brightness: Brightness.dark)
-      .copyWith(secondary: _darkCard),
+  colorScheme: ColorScheme.fromSwatch(brightness: Brightness.dark).copyWith(
+    primary: _darkCard,
+    onPrimary: _darkBackground,
+    secondary: _darkCard,
+  ),
+  filledButtonTheme: FilledButtonThemeData(
+    style: FilledButton.styleFrom(
+      backgroundColor: _darkCard,
+      foregroundColor: _darkBackground,
+    ),
+  ),
   elevatedButtonTheme: ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(
       backgroundColor: _darkCard,
-      foregroundColor: Colors.white,
+      foregroundColor: _darkBackground,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.large),
       ),
@@ -130,6 +166,8 @@ final ThemeData darkTheme = ThemeData(
     ),
     filled: true,
     fillColor: _darkBackground,
+    hintStyle: const TextStyle(color: Color(0xFF9DB8B1)),
+    labelStyle: const TextStyle(color: Color(0xFFB5CCC6)),
   ),
   cardTheme: CardThemeData(
     color: const Color(0xFF2A2A2A),
@@ -140,7 +178,7 @@ final ThemeData darkTheme = ThemeData(
   ),
   snackBarTheme: SnackBarThemeData(
     backgroundColor: _darkCard,
-    contentTextStyle: const TextStyle(color: Colors.white),
+    contentTextStyle: const TextStyle(color: _darkBackground),
     behavior: SnackBarBehavior.floating,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadius.small),

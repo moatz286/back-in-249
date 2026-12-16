@@ -1,0 +1,177 @@
+rules_version = '2';
+
+// Back in 249 — Firestore security rules.
+//
+// Design goals (see docs/firestore.rules.deployed-2026-12-16.bak for the previous version):
+//  * Compatible with app versions already in the wild (client-side follow / react flows keep working).
+//  * Nobody can edit another user's follow graph except to add/remove THEIR OWN uid, and nobody can add
+//    themselves to a private account's followers without that account owner's approval.
+//  * Notifications are readable only by their receiver; reports are write-only.
+//  * Known gap: users/{uid}.fcmToken sits on the (signed-in-readable) user doc. A token alone can't send pushes;
+//    moving it to users/{uid}/private/* needs a client + Cloud Functions change.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------- helpers
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function userExists() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userDoc(userId) {
+      return get(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // Elements present in `after` but not in `before` (and vice-versa) for an array field.
+    function added(field) {
+      return request.resource.data.get(field, []).toSet()
+          .difference(resource.data.get(field, []).toSet());
+    }
+    function removed(field) {
+      return resource.data.get(field, []).toSet()
+          .difference(request.resource.data.get(field, []).toSet());
+    }
+
+    // ------------------------------------------------------------ notifications
+    // Created only by Cloud Functions (Admin SDK bypasses rules).
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && resource.data.receiverId == request.auth.uid;
+
+      // The receiver can mark their own notification as read (only the 'read' field).
+      allow update: if isAuthenticated()
+                    && resource.data.receiverId == request.auth.uid
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+
+      // The receiver can delete their own notifications (single delete and clear-all).
+      allow delete: if isAuthenticated() && resource.data.receiverId == request.auth.uid;
+    }
+
+    // -------------------------------------------------------------------- posts
+    match /posts/{postId} {
+      function isCreatingOwnPost() {
+        return isAuthenticated() && userExists()
+            && request.resource.data.userId == request.auth.uid;
+      }
+
+      function isPostOwner() {
+        return isAuthenticated() && userExists()
+            && resource.data.userId == request.auth.uid;
+      }
+
+      function isValidPost() {
+        return request.resource.data.image is list
+            && request.resource.data.image.size() > 0
+            && request.resource.data.image.size() <= 8;
+      }
+
+      // A reaction toggles ONE user's entry: the running total moves by at most 1
+      // and can never go negative, so nobody can zero out or inflate a post.
+      function isOnlyUpdatingReactions() {
+        let changed = request.resource.data.diff(resource.data).affectedKeys();
+        return changed.hasOnly(['emojis', 'totalReactions'])
+            && request.resource.data.totalReactions is int
+            && request.resource.data.totalReactions >= 0
+            && request.resource.data.totalReactions - resource.data.get('totalReactions', 0) <= 1
+            && resource.data.get('totalReactions', 0) - request.resource.data.totalReactions <= 1;
+      }
+
+      allow read: if isAuthenticated();
+      allow create: if isCreatingOwnPost() && isValidPost();
+
+      // The owner can edit their post but can't hand it to someone else;
+      // everyone else can only toggle reactions.
+      allow update: if (isPostOwner() && request.resource.data.userId == resource.data.userId)
+                    || (isAuthenticated() && userExists() && isOnlyUpdatingReactions());
+
+      allow delete: if isPostOwner();
+    }
+
+    // -------------------------------------------------------------------- users
+    match /users/{uid} {
+      // Follow graph updates made by someone ELSE than the account owner. Each side of a follow
+      // edge lives on a different document, so the other party must be able to touch the array —
+      // but only to add or remove their own uid:
+      //   follow / unfollow / remove follower / block  -> the caller's own uid in followers/following
+      //   accept a follow request                      -> owner adds own uid to the requester's `following`
+      function isFollowEdgeUpdate() {
+        let touched = request.resource.data.diff(resource.data).affectedKeys();
+        return isAuthenticated()
+            && touched.hasOnly(['followers', 'following'])
+            && added('followers').hasOnly([request.auth.uid])
+            && removed('followers').hasOnly([request.auth.uid])
+            && added('following').hasOnly([request.auth.uid])
+            && removed('following').hasOnly([request.auth.uid])
+            // Joining a PRIVATE account's followers is the owner's decision, never the follower's.
+            && (resource.data.get('isPrivate', false) != true
+                || added('followers').size() == 0)
+            // Being added to someone's `following` is only legitimate once they appear in the
+            // caller's (accepting owner's) followers.
+            && (added('following').size() == 0
+                || uid in userDoc(request.auth.uid).data.get('followers', []));
+      }
+
+      allow read: if isAuthenticated();
+      allow create: if isOwner(uid);
+      allow update: if isOwner(uid) || isFollowEdgeUpdate();
+      allow delete: if isOwner(uid);
+
+      // Push tokens etc. — never readable by other users.
+      match /private/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /fcmTokens/{tokenId} {
+        allow write: if isOwner(uid);
+      }
+
+      match /follow_requests/{requestId} {
+        // Only the profile owner reads requests sent to them.
+        allow read: if isOwner(uid);
+
+        allow create: if isAuthenticated()
+                      && request.auth.uid != uid
+                      && request.resource.data.followerId == request.auth.uid;
+
+        // The owner (approve/deny) or the requester (cancel) can delete.
+        allow delete: if isAuthenticated()
+                      && (isOwner(uid) || resource.data.followerId == request.auth.uid);
+
+        allow update: if isOwner(uid);
+      }
+
+      match /blocked_users/{blockedUserId} {
+        allow read: if isOwner(uid);
+        allow write: if isOwner(uid);
+        // A user can check whether THEY are blocked by this account.
+        allow get: if isAuthenticated() && blockedUserId == request.auth.uid;
+      }
+    }
+
+    // ------------------------------------------------------------------ reports
+    // Write-only for signed-in users; reviewed in the Firebase console / by admins.
+    match /reported_posts/{reportId} {
+      allow create: if isAuthenticated()
+                    && request.resource.data.reportedBy == request.auth.uid
+                    && request.resource.data.postId is string
+                    && request.resource.data.report is string
+                    && request.resource.data.report.size() <= 1000;
+    }
+
+    match /reported_users/{reportId} {
+      allow create: if isAuthenticated()
+                    && request.resource.data.reportedBy == request.auth.uid
+                    && request.resource.data.userId is string
+                    && request.resource.data.report is string
+                    && request.resource.data.report.size() <= 1000;
+    }
+
+    // Everything else is denied by default.
+  }
+}

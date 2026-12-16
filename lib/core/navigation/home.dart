@@ -154,12 +154,11 @@ class _HomeScreenState extends ConsumerState<Home> {
           ),
           if (!_isDesktopBrowser)
             Align(
-              alignment: Alignment.topRight,
+              alignment: AlignmentDirectional.topEnd,
               child: IconButton(
+                tooltip: AppLocalizations.of(context)!.a11yClose,
                 icon: const Icon(Icons.close, size: 20),
                 onPressed: () => Navigator.pop(context),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
               ),
             ),
         ],
@@ -719,8 +718,8 @@ class _HomeScreenState extends ConsumerState<Home> {
                             : theme.cardColor),
                   ),
                   if (unreadCount > 0)
-                    Positioned(
-                      right: 0,
+                    PositionedDirectional(
+                      end: 0,
                       top: 0,
                       child: Container(
                         padding: const EdgeInsets.all(2),

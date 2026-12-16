@@ -32,7 +32,7 @@ class UserAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = backgroundColor ?? const Color(0xFF31C48D);
+    final bgColor = backgroundColor ?? const Color(0xFF0F7D52);
     final url = profilePicUrl;
 
     if (url == null || url.isEmpty) {

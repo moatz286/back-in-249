@@ -35,11 +35,6 @@ class SettingsPage extends ConsumerWidget {
           children: [
             // Add more settings options here as needed
             ListTile(
-              title: Text(localizations.notifications),
-              trailing: const Icon(Icons.notifications_none_outlined),
-              onTap: () {},
-            ),
-            ListTile(
               title: Text(localizations.language),
               trailing: const Icon(Icons.language),
               onTap: () {
@@ -67,7 +62,7 @@ class SettingsPage extends ConsumerWidget {
             ListTile(
               title: Text(localizations.delete_account),
               trailing: const Icon(Icons.delete_outline_sharp, color: Colors.redAccent,),
-              onTap: () {},
+              onTap: () => _confirmDeleteAccount(context, ref),
             ),
             SwitchListTile.adaptive(
               activeThumbColor:
@@ -104,8 +99,8 @@ class SettingsPage extends ConsumerWidget {
                   SnackBar(
                     content: Text(
                       newValue
-                          ? 'Account set to private'
-                          : 'Account set to public',
+                          ? localizations.accountSetPrivate
+                          : localizations.accountSetPublic,
                     ),
                   ),
                 );
@@ -135,6 +130,93 @@ class SettingsPage extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+    final usesPassword =
+        user.providerData.any((p) => p.providerId == 'password');
+    final password = await showDialog<String>(
+      context: context,
+      builder: (_) => _DeleteAccountDialog(askPassword: usesPassword),
+    );
+    if (password == null || !context.mounted) return;
+
+    final l = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref
+          .read(userProvider.notifier)
+          .deleteAccount(ref, password: password);
+    } on FirebaseAuthException catch (e) {
+      final wrong = e.code == 'wrong-password' ||
+          e.code == 'invalid-credential' ||
+          e.code == 'invalid-login-credentials';
+      messenger.showSnackBar(SnackBar(
+          content: Text(wrong ? l.deleteAccountWrongPassword : l.deleteAccountFailed)));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l.deleteAccountFailed)));
+    }
+  }
+}
+
+/// Asks for confirmation (and the password for email accounts). Pops with the
+/// password ('' for Google accounts) or null when cancelled.
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog({required this.askPassword});
+  final bool askPassword;
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    return AlertDialog(
+      title: Text(l.deleteAccountTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.deleteAccountBody),
+          if (widget.askPassword) ...[
+            const SizedBox(height: 16),
+            TextField(
+              controller: _controller,
+              obscureText: true,
+              autofocus: true,
+              autofillHints: const [AutofillHints.password],
+              decoration: InputDecoration(labelText: l.deleteAccountPasswordHint),
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.cancel),
+        ),
+        TextButton(
+          style: TextButton.styleFrom(foregroundColor: Colors.red.shade800),
+          onPressed: widget.askPassword && _controller.text.isEmpty
+              ? null
+              : () => Navigator.pop(context, _controller.text),
+          child: Text(l.deleteAccountConfirm),
+        ),
+      ],
     );
   }
 }

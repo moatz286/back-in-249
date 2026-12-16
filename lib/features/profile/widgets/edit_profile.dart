@@ -149,15 +149,8 @@ class EditProfilePageState extends ConsumerState<EditProfilePage> {
   Future<void> _deleteOldProfilePicture(String? profilePicUrl) async {
     if (profilePicUrl != null && profilePicUrl.isNotEmpty) {
       try {
-        Uri uri = Uri.parse(profilePicUrl);
-        String decodedPath = Uri.decodeFull(uri.path);
-        String fileName =
-            decodedPath.substring(decodedPath.lastIndexOf('/') + 1);
+        final oldFileRef = _storage.refFromURL(profilePicUrl);
 
-        Reference oldFileRef =
-            _storage.ref().child('images/profile_pictures/$fileName');
-
-        await oldFileRef.getDownloadURL();
         await oldFileRef.delete();
       } catch (e) {
         if (e is FirebaseException && e.code == 'object-not-found') {
@@ -176,10 +169,11 @@ class EditProfilePageState extends ConsumerState<EditProfilePage> {
       final compressedImage = await _compressImage(image.path);
 
       String newFileName = '${DateTime.now().millisecondsSinceEpoch}.jpg';
-      Reference newRef =
-          _storage.ref().child('images/profile_pictures/$newFileName');
+      Reference newRef = _storage.ref().child(
+          'images/profile_pictures/${_auth.currentUser!.uid}/$newFileName');
 
-      await newRef.putFile(compressedImage);
+      await newRef.putFile(
+          compressedImage, SettableMetadata(contentType: 'image/jpeg'));
       String downloadUrl = await newRef.getDownloadURL();
 
       User? user = _auth.currentUser;
@@ -252,9 +246,10 @@ class EditProfilePageState extends ConsumerState<EditProfilePage> {
     showModalBottomSheet(
       context: context,
       builder: (context) {
-        return SafeArea(child: SizedBox(
-          height: 120,
+        return SafeArea(child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 120),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               ListTile(
                 leading: const Icon(Icons.photo_camera_outlined),
@@ -426,9 +421,9 @@ class EditProfilePageState extends ConsumerState<EditProfilePage> {
                           ),
                         ),
                       ),
-                      Positioned(
+                      PositionedDirectional(
                         bottom: 0,
-                        right: 0,
+                        end: 0,
                         child: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(

@@ -730,4 +730,104 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get undo => 'تراجع';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get deleteAccountTitle => 'تحذف حسابك؟';
+
+  @override
+  String get deleteAccountBody =>
+      'ده بمسح ملفك وبوستاتك وصورك ومتابعينك نهائي. ما في رجعة.';
+
+  @override
+  String get deleteAccountPasswordHint => 'اكتب كلمة السر عشان تأكد';
+
+  @override
+  String get deleteAccountConfirm => 'احذف نهائي';
+
+  @override
+  String get deleteAccountWrongPassword => 'كلمة السر دي غلط.';
+
+  @override
+  String get deleteAccountFailed =>
+      'ما قدرنا نحذف الحساب. اتأكد من النت وجرب تاني.';
+
+  @override
+  String get accountSetPrivate => 'الحساب بقى خاص';
+
+  @override
+  String get accountSetPublic => 'الحساب بقى عام';
+
+  @override
+  String unfollowConfirmTitle(String name) {
+    return 'تشيل المتابعة من $name؟';
+  }
+
+  @override
+  String get unfollowConfirmBody => 'بوستاتو حتختفي من الفيد بتاعك.';
+
+  @override
+  String get locationApproximate =>
+      'الموقع اتقرّب لحوالي كيلو عشان خصوصيتك. حرّك الدبوس لو عايز تغيّرو.';
+
+  @override
+  String get errorLoadingProfile => 'ما قدرنا نفتح الملف.';
+
+  @override
+  String get languageChangedTo => 'اللغة اتغيرت للعربي';
+
+  @override
+  String get openSettings => 'افتح الإعدادات';
+
+  @override
+  String get galleryPermissionNeeded =>
+      'اسمح بالوصول للصور عشان تختار من الاستوديو.';
+
+  @override
+  String get photosEmpty => 'ما في صور في الألبوم ده لسه.';
+
+  @override
+  String get dateFilledFromPhoto => 'التاريخ اتعبى من الصورة';
+
+  @override
+  String get a11yReact => 'تفاعل';
+
+  @override
+  String get a11yShare => 'شارك';
+
+  @override
+  String get a11yBookmark => 'احفظ';
+
+  @override
+  String get a11yMoreOptions => 'خيارات تانية';
+
+  @override
+  String get a11yClose => 'اقفل';
+
+  @override
+  String get a11yMenu => 'القائمة';
+
+  @override
+  String get a11yTogglePassword => 'أظهر أو أخفي كلمة السر';
+
+  @override
+  String get a11yClear => 'امسح';
+
+  @override
+  String get a11yRemovePhoto => 'شيل الصورة';
+
+  @override
+  String get a11yAddPhoto => 'زيد صور';
+
+  @override
+  String a11yRate(int stars) {
+    return 'قيّم $stars نجوم';
+  }
+
+  @override
+  String a11yPostPhoto(String name) {
+    return 'صورة من $name';
+  }
 }

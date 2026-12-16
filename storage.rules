@@ -1,10 +1,50 @@
 rules_version = '2';
 
-// Craft rules based on data in your Firestore database
-// allow write: if firestore.get(
-//    /databases/(default)/documents/users/$(request.auth.uid)).data.isAdmin;
+// Back in 249 — Cloud Storage security rules.
+//
+//  * New uploads live in per-user folders (images/posts/{uid}/..., images/profile_pictures/{uid}/...)
+//    and only that user can write or delete them.
+//  * Older app versions still upload to the flat legacy paths; those stay CREATE-ONLY (no overwrite,
+//    no delete by clients — the onPostDelete / onUserDelete Cloud Functions clean up with the Admin SDK).
+//  * Every write is limited to image content types under 15 MB.
+//  * Reads need a signed-in user; public share pages use tokenised download URLs, which bypass rules.
 service firebase.storage {
   match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validImage() {
+      return request.resource.size < 15 * 1024 * 1024
+          && request.resource.contentType.matches('image/.*');
+    }
+
+    match /images/posts/{userId}/{fileName} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == userId && validImage();
+      allow delete: if signedIn() && request.auth.uid == userId;
+    }
+
+    match /images/profile_pictures/{userId}/{fileName} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == userId && validImage();
+      allow delete: if signedIn() && request.auth.uid == userId;
+    }
+
+    // Legacy flat paths written by app versions <= 1.1.7 (older profile uploads carry no explicit
+    // content type, so only the size limit applies there; tighten once those versions are gone).
+    match /images/posts/{fileName} {
+      allow read: if signedIn();
+      allow create: if signedIn() && resource == null && validImage();
+    }
+
+    match /images/profile_pictures/{fileName} {
+      allow read: if signedIn();
+      allow create: if signedIn() && resource == null
+                    && request.resource.size < 15 * 1024 * 1024;
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

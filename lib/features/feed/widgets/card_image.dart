@@ -25,7 +25,15 @@ class PostImages extends StatefulWidget {
   final List<String> images;
   final String location;
 
-  const PostImages({super.key, required this.images, required this.location});
+  /// Read aloud by screen readers in place of the photo (e.g. the caption or
+  /// "Photo by NAME").
+  final String? description;
+
+  const PostImages(
+      {super.key,
+      required this.images,
+      required this.location,
+      this.description});
 
   @override
   State<PostImages> createState() => _PostImagesState();
@@ -81,16 +89,16 @@ class _PostImagesState extends State<PostImages> {
                   ),
                 ),
               if (widget.location.isNotEmpty)
-                Positioned(
-                  left: 12,
+                PositionedDirectional(
+                  start: 12,
                   bottom: 10,
-                  right: many ? 90 : 12,
+                  end: many ? 90 : 12,
                   child: IgnorePointer(child: _locationLabel(widget.location)),
                 ),
               if (many) ...[
-                Positioned(
+                PositionedDirectional(
                   top: 10,
-                  right: 10,
+                  end: 10,
                   child: IgnorePointer(
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -109,8 +117,8 @@ class _PostImagesState extends State<PostImages> {
                     ),
                   ),
                 ),
-                Positioned(
-                  right: 12,
+                PositionedDirectional(
+                  end: 12,
                   bottom: 14,
                   child: IgnorePointer(child: _dots(images.length)),
                 ),
@@ -122,7 +130,16 @@ class _PostImagesState extends State<PostImages> {
     );
   }
 
-  Widget _photo(String url) => Stack(
+  Widget _photo(String url) => Semantics(
+        image: true,
+        label: [
+          if ((widget.description ?? '').isNotEmpty) widget.description,
+          if (widget.location.isNotEmpty) widget.location,
+        ].join(', '),
+        child: _photoStack(url),
+      );
+
+  Widget _photoStack(String url) => Stack(
         fit: StackFit.expand,
         children: [
           // Blurred copy of the photo fills the space the photo itself

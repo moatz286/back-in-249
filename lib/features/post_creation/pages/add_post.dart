@@ -97,7 +97,13 @@ class _PostState extends ConsumerState<AddPostPage> {
     }
 
     var filled = false;
-    final loc = sel.firstWithLocation?.location;
+    // Photos carry the exact spot they were taken (often someone's home), so
+    // the suggested pin is rounded to ~1 km. The user can still drag it.
+    final rawLoc = sel.firstWithLocation?.location;
+    final loc = rawLoc == null
+        ? null
+        : LatLng((rawLoc.latitude * 100).round() / 100,
+            (rawLoc.longitude * 100).round() / 100);
     if (loc != null && (_pin == null || _autoPin)) {
       final changed = _pin != loc;
       setState(() {
@@ -258,7 +264,7 @@ class _PostState extends ConsumerState<AddPostPage> {
         final fileName =
             '${DateTime.now().millisecondsSinceEpoch}_$i.jpg';
         final task = FirebaseStorage.instance
-            .ref('images/posts/$fileName')
+            .ref('images/posts/${FirebaseAuth.instance.currentUser!.uid}/$fileName')
             .putData(imageData, SettableMetadata(contentType: 'image/jpeg'));
         final sub = task.snapshotEvents.listen((snap) {
           if (snap.totalBytes > 0 && mounted) {
@@ -389,7 +395,7 @@ class _PostState extends ConsumerState<AddPostPage> {
               XFile image = entry[assetId]!;
 
               return Stack(
-                alignment: Alignment.topRight,
+                alignment: AlignmentDirectional.topEnd,
                 children: [
                   SizedBox(
                     height: 350,
@@ -410,6 +416,7 @@ class _PostState extends ConsumerState<AddPostPage> {
                     ),
                   ),
                   IconButton(
+                    tooltip: AppLocalizations.of(context)!.a11yRemovePhoto,
                     icon: const Icon(Icons.close, color: Colors.red),
                     onPressed: () =>
                         _removeImage(assetId, image, imagesProvider),
@@ -450,6 +457,7 @@ class _PostState extends ConsumerState<AddPostPage> {
           title: Text(localizations!.addPost),
           actions: [
             IconButton(
+              tooltip: AppLocalizations.of(context)!.a11yAddPhoto,
               icon: const Icon(Icons.add_photo_alternate_outlined),
               onPressed: _loading ? null : _openImagePicker,
             ),
@@ -568,7 +576,11 @@ class _PostState extends ConsumerState<AddPostPage> {
                               const SizedBox(width: 6),
                               Expanded(
                                 child: Text(
-                                  AppLocalizations.of(context)!.filledFromPhoto,
+                                  _autoPin
+                                      ? AppLocalizations.of(context)!
+                                          .locationApproximate
+                                      : AppLocalizations.of(context)!
+                                          .dateFilledFromPhoto,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                       color: theme.colorScheme.primary),
                                 ),

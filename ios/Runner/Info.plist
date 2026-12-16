@@ -90,7 +90,7 @@
 				<string>com.t2h2soft.backIn249</string>
 				<key>CFBundleURLSchemes</key>
 				<array>
-					<string>yourapp</string>
+					<string>back249</string>
 				</array>
 			</dict>
 		</array>

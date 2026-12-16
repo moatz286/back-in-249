@@ -121,9 +121,9 @@ class _BookmarksState extends ConsumerState<Bookmarks> {
                 width: double.infinity,
               ),
               // Bookmark remove button (top-right)
-              Positioned(
+              PositionedDirectional(
                 top: 6,
-                right: 6,
+                end: 6,
                 child: _BookmarkBadge(
                   postId: post.id,
                   userId: widget.userId,
@@ -132,9 +132,9 @@ class _BookmarksState extends ConsumerState<Bookmarks> {
               ),
               // Reactions badge (top-left)
               if (post.totalReactions > 0)
-                Positioned(
+                PositionedDirectional(
                   top: 6,
-                  left: 6,
+                  start: 6,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                         horizontal: 6, vertical: 3),

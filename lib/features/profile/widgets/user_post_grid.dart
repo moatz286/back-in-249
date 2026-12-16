@@ -72,16 +72,16 @@ class UserPostsGrid extends StatelessWidget {
               ),
               // Multi-image indicator (top-left)
               if (hasMultipleImages)
-                const Positioned(
+                const PositionedDirectional(
                   top: 5,
-                  left: 5,
+                  start: 5,
                   child: Icon(Icons.collections, color: Colors.white, size: 16),
                 ),
               // Reactions badge (top-right)
               if (reactions > 0)
-                Positioned(
+                PositionedDirectional(
                   top: 5,
-                  right: 5,
+                  end: 5,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [

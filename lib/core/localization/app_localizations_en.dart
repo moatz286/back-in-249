@@ -731,4 +731,105 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get undo => 'Undo';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody =>
+      'This permanently deletes your profile, posts, photos and followers. You can\'t undo it.';
+
+  @override
+  String get deleteAccountPasswordHint => 'Enter your password to confirm';
+
+  @override
+  String get deleteAccountConfirm => 'Delete forever';
+
+  @override
+  String get deleteAccountWrongPassword => 'That password isn\'t right.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Couldn\'t delete the account. Check your connection and try again.';
+
+  @override
+  String get accountSetPrivate => 'Account set to private';
+
+  @override
+  String get accountSetPublic => 'Account set to public';
+
+  @override
+  String unfollowConfirmTitle(String name) {
+    return 'Unfollow $name?';
+  }
+
+  @override
+  String get unfollowConfirmBody =>
+      'Their posts will disappear from your feed.';
+
+  @override
+  String get locationApproximate =>
+      'Location rounded to about 1 km to protect your privacy. Move the pin to change it.';
+
+  @override
+  String get errorLoadingProfile => 'Couldn\'t load the profile.';
+
+  @override
+  String get languageChangedTo => 'Language changed to English';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get galleryPermissionNeeded =>
+      'Allow photo access to pick pictures from your gallery.';
+
+  @override
+  String get photosEmpty => 'No photos in this album yet.';
+
+  @override
+  String get dateFilledFromPhoto => 'Date filled in from your photo';
+
+  @override
+  String get a11yReact => 'React';
+
+  @override
+  String get a11yShare => 'Share';
+
+  @override
+  String get a11yBookmark => 'Bookmark';
+
+  @override
+  String get a11yMoreOptions => 'More options';
+
+  @override
+  String get a11yClose => 'Close';
+
+  @override
+  String get a11yMenu => 'Menu';
+
+  @override
+  String get a11yTogglePassword => 'Show or hide password';
+
+  @override
+  String get a11yClear => 'Clear';
+
+  @override
+  String get a11yRemovePhoto => 'Remove photo';
+
+  @override
+  String get a11yAddPhoto => 'Add photos';
+
+  @override
+  String a11yRate(int stars) {
+    return 'Rate $stars stars';
+  }
+
+  @override
+  String a11yPostPhoto(String name) {
+    return 'Photo by $name';
+  }
 }

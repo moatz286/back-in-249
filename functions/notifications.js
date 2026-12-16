@@ -211,8 +211,17 @@ exports.onUserDelete = functionsV1.region(REGION).auth.user().onDelete(async (us
     void other;
   }
   const userRef = db.collection('users').doc(uid);
+  const userSnap = await userRef.get().catch(() => null);
   await db.recursiveDelete(userRef).catch(() => {});
-  await admin.storage().bucket().deleteFiles({ prefix: `images/profile/${uid}` }).catch(() => {});
+  const bucket = admin.storage().bucket();
+  // Profile pictures uploaded by older app versions live at a flat legacy path.
+  const pic = userSnap && userSnap.exists ? userSnap.data().profilePicUrl : null;
+  const picMatch = typeof pic === 'string' ? pic.match(/\/o\/([^?]+)/) : null;
+  if (picMatch) await bucket.file(decodeURIComponent(picMatch[1])).delete({ ignoreNotFound: true }).catch(() => {});
+  await Promise.allSettled([
+    bucket.deleteFiles({ prefix: `images/profile_pictures/${uid}/` }),
+    bucket.deleteFiles({ prefix: `images/posts/${uid}/` }),
+  ]);
 });
 
 // ---- Housekeeping -----------------------------------------------------------------

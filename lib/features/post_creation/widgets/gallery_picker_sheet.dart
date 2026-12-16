@@ -91,7 +91,7 @@ class _GallerySheetState extends ConsumerState<_GallerySheet> {
             const SizedBox(height: 8),
             TextButton(
               onPressed: PhotoManager.openSetting,
-              child: const Text('Settings'),
+              child: Text(l.openSettings),
             ),
           ],
         ),
@@ -275,9 +275,9 @@ class _AssetTileState extends ConsumerState<_AssetTile> {
                 color: primary.withValues(alpha: 0.12),
               ),
             ),
-          Positioned(
+          PositionedDirectional(
             top: 6,
-            right: 6,
+            end: 6,
             child: selected
                 ? CircleAvatar(
                     radius: 11,
