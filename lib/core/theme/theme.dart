@@ -144,9 +144,11 @@ final ThemeData lightTheme = ThemeData(
 
 const _darkPrimary = AppColors.darkPrimary;
 const _darkAppBar = AppColors.darkAppBar;
-const _darkCard = AppColors.darkAccent;
+const _darkAccent = AppColors.darkAccent;
 const _darkBackground = AppColors.darkBackground;
 const _darkSurface = Color(0xFF1B2E2B);
+// Pages and cards that use `cardColor` as a surface: dark, so text stays readable.
+const _darkCard = _darkSurface;
 
 // Define dark theme
 final ThemeData darkTheme = ThemeData(
@@ -167,19 +169,19 @@ final ThemeData darkTheme = ThemeData(
   cardColor: _darkCard,
   dividerColor: _divider,
   colorScheme: ColorScheme.fromSwatch(brightness: Brightness.dark).copyWith(
-    primary: _darkCard,
+    primary: _darkAccent,
     onPrimary: _darkBackground,
     secondary: BrandColors.terracottaLight,
   ),
   filledButtonTheme: FilledButtonThemeData(
     style: FilledButton.styleFrom(
-      backgroundColor: _darkCard,
+      backgroundColor: _darkAccent,
       foregroundColor: _darkBackground,
     ),
   ),
   elevatedButtonTheme: ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(
-      backgroundColor: _darkCard,
+      backgroundColor: _darkAccent,
       foregroundColor: _darkBackground,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.large),
@@ -206,7 +208,7 @@ final ThemeData darkTheme = ThemeData(
     ),
   ),
   snackBarTheme: SnackBarThemeData(
-    backgroundColor: _darkCard,
+    backgroundColor: _darkAccent,
     contentTextStyle: const TextStyle(color: _darkBackground),
     behavior: SnackBarBehavior.floating,
     shape: RoundedRectangleBorder(
