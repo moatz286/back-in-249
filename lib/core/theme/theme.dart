@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:back_in_249/core/widgets/nubian_band.dart';
+
 /// Shared spacing scale, used instead of ad hoc numbers (4/8/10/12/16/18/20
 /// recurred independently across the app before this).
 class AppSpacing {
@@ -21,30 +23,54 @@ class AppRadius {
   static const double large = 16;
 }
 
-const _lightPrimary = Color(0xFF007229);
-const _lightAppBar = Color(0xFF31C48D);
-const _lightCard = Color(0xFFC9EFC7);
-const _divider = Color(0xFFADBFB8);
+/// The brand palette, shared with the logo (tool/brand/build.py): the teal
+/// of a painted Nubian door, the sand and terracotta of mud-brick walls and
+/// the Meroe pyramids, the gold of a Sudanese sunset and the blue of the Nile.
+class BrandColors {
+  BrandColors._();
+  static const teal = Color(0xFF1E6B63);
+  static const tealDark = Color(0xFF174F49);
+  static const tealLight = Color(0xFF2E8A7E);
+  static const sand = Color(0xFFF4E7CF);
+  static const sandLight = Color(0xFFFBF7EF);
+  static const terracotta = Color(0xFFC4512E);
+  static const terracottaLight = Color(0xFFE9774F);
+  static const gold = Color(0xFFE9A23B);
+  static const nile = Color(0xFF2C7FA8);
+  static const ink = Color(0xFF13211F);
+
+  /// Inactive icons on the sand background.
+  static const muted = Color(0xFFA8977A);
+
+  /// The painted band along the bottom of every app bar.
+  static const band = [terracotta, gold, sand];
+}
+
+const _lightPrimary = BrandColors.teal;
+const _lightAppBar = BrandColors.teal;
+const _lightCard = BrandColors.sand;
+const _divider = Color(0xFFD9CBB0);
 
 // Define light theme
 final ThemeData lightTheme = ThemeData(
   fontFamily: GoogleFonts.notoSans().fontFamily,
   primaryColor: _lightPrimary,
-  scaffoldBackgroundColor: Colors.white,
+  scaffoldBackgroundColor: BrandColors.sandLight,
   appBarTheme: const AppBarTheme(
     backgroundColor: _lightAppBar,
     iconTheme: IconThemeData(color: Colors.white),
     titleTextStyle: TextStyle(color: Colors.white, fontSize: 20),
+    shape: NubianBandBorder(),
   ),
   textTheme: const TextTheme(
-    bodyLarge: TextStyle(color: Color(0xFF398378)),
-    headlineLarge: TextStyle(color: Color(0xFF31C48D)),
+    bodyLarge: TextStyle(color: BrandColors.teal),
+    headlineLarge: TextStyle(color: BrandColors.terracotta),
     // Add more styles if needed
   ),
   cardColor: _lightCard,
   dividerColor: _divider,
   colorScheme:
-      ColorScheme.fromSwatch().copyWith(secondary: _lightAppBar),
+      ColorScheme.fromSwatch().copyWith(secondary: BrandColors.terracotta),
   elevatedButtonTheme: ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(
       backgroundColor: _lightPrimary,
@@ -63,6 +89,10 @@ final ThemeData lightTheme = ThemeData(
     ),
     filled: true,
     fillColor: Colors.white,
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.large),
+      borderSide: const BorderSide(color: _lightPrimary, width: 2),
+    ),
   ),
   cardTheme: CardThemeData(
     color: _lightCard,
@@ -87,10 +117,11 @@ final ThemeData lightTheme = ThemeData(
   ),
 );
 
-const _darkPrimary = Color(0xFF398378);
-const _darkAppBar = Color(0xFF398378);
-const _darkCard = Color(0xFF31C48D);
-const _darkBackground = Color(0xFF202020);
+const _darkPrimary = BrandColors.tealLight;
+const _darkAppBar = BrandColors.tealDark;
+const _darkCard = BrandColors.tealLight;
+const _darkBackground = BrandColors.ink;
+const _darkSurface = Color(0xFF1B2E2B);
 
 // Define dark theme
 final ThemeData darkTheme = ThemeData(
@@ -103,15 +134,16 @@ final ThemeData darkTheme = ThemeData(
     backgroundColor: _darkAppBar,
     iconTheme: IconThemeData(color: Colors.white),
     titleTextStyle: TextStyle(color: Colors.white, fontSize: 20),
+    shape: NubianBandBorder(),
   ),
   textTheme: const TextTheme(
     bodyLarge: TextStyle(color: Colors.white),
-    headlineLarge: TextStyle(color: Color(0xFFC9EFC7)),
+    headlineLarge: TextStyle(color: BrandColors.sand),
   ),
   cardColor: _darkCard,
   dividerColor: _divider,
   colorScheme: ColorScheme.fromSwatch(brightness: Brightness.dark)
-      .copyWith(secondary: _darkCard),
+      .copyWith(secondary: BrandColors.terracottaLight),
   elevatedButtonTheme: ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(
       backgroundColor: _darkCard,
@@ -132,7 +164,7 @@ final ThemeData darkTheme = ThemeData(
     fillColor: _darkBackground,
   ),
   cardTheme: CardThemeData(
-    color: const Color(0xFF2A2A2A),
+    color: _darkSurface,
     elevation: 1,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadius.large),
@@ -147,7 +179,7 @@ final ThemeData darkTheme = ThemeData(
     ),
   ),
   dialogTheme: DialogThemeData(
-    backgroundColor: const Color(0xFF2A2A2A),
+    backgroundColor: _darkSurface,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadius.large),
     ),

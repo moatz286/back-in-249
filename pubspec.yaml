@@ -68,10 +68,15 @@ flutter_native_splash:
   # so the splash flows straight into the loading screen.
   background_image: assets/splash/background_light.png
   background_image_dark: assets/splash/background_dark.png
+  # The logo (drawn by tool/brand/build.py): teal words on the sand wallpaper,
+  # sand words on the night one.
   image: assets/images/splash.png
-  # Android 12+ only allows a colour and a centred icon.
+  image_dark: assets/images/splash_dark.png
+  # Android 12+ only allows a colour and a centred icon: the launcher icon's
+  # Nubian doorway on the logo's teal.
   android_12:
-    color: "#398378"
+    color: "#1E6B63"
+    color_dark: "#13211F"
   # The web build keeps its own splash.
   web: false
 

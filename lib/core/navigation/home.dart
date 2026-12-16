@@ -1,5 +1,7 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:back_in_249/core/widgets/sudan_wallpaper.dart';
+import 'package:back_in_249/core/widgets/nubian_band.dart';
+import 'package:back_in_249/core/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -172,9 +174,18 @@ class _HomeScreenState extends ConsumerState<Home> {
         profilePicUrl: picture,
         name: name,
       ),
+      // Teal like the app bar, with the logo's Nubian doorway standing at
+      // the far end and the painted band along the bottom.
       decoration: BoxDecoration(
-        color: theme.cardColor,
+        color: theme.appBarTheme.backgroundColor,
+        image: const DecorationImage(
+          image: AssetImage('assets/images/logo_mark.png'),
+          alignment: AlignmentDirectional.centerEnd,
+          fit: BoxFit.scaleDown,
+          scale: 4.5,
+        ),
       ),
+      margin: EdgeInsets.zero,
     );
   }
 
@@ -610,7 +621,10 @@ class _HomeScreenState extends ConsumerState<Home> {
       ThemeState themeState) {
     return Drawer(
       width: kIsWeb ? 280 : null,
-      backgroundColor: theme.appBarTheme.backgroundColor,
+      // Sand in the light theme so the teal menu text reads clearly.
+      backgroundColor: themeState.isDarkMode
+          ? theme.appBarTheme.backgroundColor
+          : theme.cardColor,
       child: Column(
         children: [
           kIsWeb
@@ -618,6 +632,7 @@ class _HomeScreenState extends ConsumerState<Home> {
                   theme, name, email, picture, localizations)
               : _buildMobileNavigationHeader(
                   theme, name, email, picture, localizations),
+          if (!kIsWeb) const NubianBand(height: 8),
           Expanded(
             child: _buildDrawerContent(theme, localizations, uid2, themeState),
           ),
@@ -686,7 +701,7 @@ class _HomeScreenState extends ConsumerState<Home> {
                             : theme.primaryColor)
                         : (themeState.isDarkMode
                             ? disabledColor
-                            : theme.cardColor),
+                            : BrandColors.muted),
                   ),
                   if (unreadCount > 0)
                     Positioned(
@@ -745,7 +760,7 @@ class _HomeScreenState extends ConsumerState<Home> {
         icon,
         color: isActive
             ? (themeState.isDarkMode ? theme.canvasColor : theme.primaryColor)
-            : (themeState.isDarkMode ? disabledColor : theme.cardColor),
+            : (themeState.isDarkMode ? disabledColor : BrandColors.muted),
       ),
       label: '',
     );
