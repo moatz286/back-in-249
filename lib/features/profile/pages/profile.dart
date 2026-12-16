@@ -399,7 +399,7 @@ void showOptionsMenu2(
   showModalBottomSheet(
     context: context,
     builder: (context) {
-      return Wrap(
+      return SafeArea(child: Wrap(
         children: [
           ListTile(
             leading: const Icon(Icons.block),
@@ -458,7 +458,7 @@ void showOptionsMenu2(
             },
           ),
         ],
-      );
+      ));
     },
   );
 }

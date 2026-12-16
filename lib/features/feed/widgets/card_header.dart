@@ -89,7 +89,11 @@ class CardHeader extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: isLandscape ? 14 : 12,
-                      color: Theme.of(context).textTheme.bodyLarge!.color?.withValues(alpha: 0.65),
+                      color: Theme.of(context)
+                          .textTheme
+                          .bodyLarge!
+                          .color
+                          ?.withValues(alpha: 0.65),
                     ),
                   ),
                 ],
@@ -98,13 +102,8 @@ class CardHeader extends ConsumerWidget {
           ),
           IconButton(
             onPressed: () {
-              _showOptionsBottomSheet(
-                context, 
-                ref, 
-                currentUserId, 
-                postProviderNotifier, 
-                localizations!
-              );
+              _showOptionsBottomSheet(context, ref, currentUserId,
+                  postProviderNotifier, localizations!);
             },
             icon: Icon(
               Icons.adaptive.more,
@@ -125,7 +124,8 @@ class CardHeader extends ConsumerWidget {
   ) {
     showModalBottomSheet(
       context: context,
-      builder: (context) => ListView(
+      builder: (context) => SafeArea(
+          child: ListView(
         padding: const EdgeInsets.symmetric(vertical: 16),
         shrinkWrap: true,
         children: [
@@ -170,7 +170,8 @@ class CardHeader extends ConsumerWidget {
               title: Text(localizations.label_block),
               onTap: () async {
                 Navigator.of(context).pop();
-                await _blockUser(context, ref, post.userId, postProviderNotifier, localizations);
+                await _blockUser(context, ref, post.userId,
+                    postProviderNotifier, localizations);
               },
             ),
             ListTile(
@@ -183,7 +184,7 @@ class CardHeader extends ConsumerWidget {
             ),
           ],
         ],
-      ),
+      )),
     );
   }
 
@@ -226,8 +227,8 @@ class CardHeader extends ConsumerWidget {
     if (!saved && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-              '${localizations.error}: ${postProviderNotifier.lastError}'),
+          content:
+              Text('${localizations.error}: ${postProviderNotifier.lastError}'),
           backgroundColor: Colors.red,
         ),
       );
@@ -244,9 +245,9 @@ class CardHeader extends ConsumerWidget {
     try {
       await ref.read(userRelationsProvider.notifier).blockUser(userId);
       await postProviderNotifier.fetchPosts();
-      
+
       if (!context.mounted) return;
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(localizations.user_blocked),
@@ -255,7 +256,7 @@ class CardHeader extends ConsumerWidget {
       );
     } catch (e) {
       if (!context.mounted) return;
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('${localizations.error}: $e'),
@@ -305,11 +306,8 @@ class CardHeader extends ConsumerWidget {
     );
   }
 
-  void _confirmDelete(
-    BuildContext context, 
-    PostNotifier postProviderNotifier, 
-    AppLocalizations localizations
-  ) {
+  void _confirmDelete(BuildContext context, PostNotifier postProviderNotifier,
+      AppLocalizations localizations) {
     showAdaptiveDialog(
       context: context,
       builder: (BuildContext context) {
@@ -356,4 +354,3 @@ class CardHeader extends ConsumerWidget {
     );
   }
 }
-

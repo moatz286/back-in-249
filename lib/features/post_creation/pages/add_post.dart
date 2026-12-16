@@ -589,14 +589,14 @@ class _PostState extends ConsumerState<AddPostPage> {
                       ? SizedBox(
                           width: double.infinity,
                           height: MediaQuery.of(context).size.height,
-                          child: Stack(
-                            alignment: Alignment.center,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               const LoadingIndicator(),
-                              Positioned(
-                                left: 24,
-                                right: 24,
-                                bottom: 120,
+                              const SizedBox(height: 16),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 32),
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [

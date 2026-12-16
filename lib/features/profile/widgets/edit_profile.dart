@@ -252,7 +252,7 @@ class EditProfilePageState extends ConsumerState<EditProfilePage> {
     showModalBottomSheet(
       context: context,
       builder: (context) {
-        return SizedBox(
+        return SafeArea(child: SizedBox(
           height: 120,
           child: Column(
             children: [
@@ -274,7 +274,7 @@ class EditProfilePageState extends ConsumerState<EditProfilePage> {
               ),
             ],
           ),
-        );
+        ));
       },
     );
   }
