@@ -2,21 +2,28 @@
 
 ## The logo
 
-The Khartoum skyline at sunset, flat and geometric: Burj Al-Fateh (the
-Corinthia 'egg', on its podium, with its floor bands, glass spine and cap)
-in front of a gold sun, Al-Nilein Mosque (its faceted dome on a ring of
-pointed arches, and the tall fluted minaret behind), the University of Khartoum's gate (the brick clock tower with its three pointed openings, the clock in a pointed frame, the round canopy and a tall pointed arch on each side),
-and the pointed tower on the Nile front, its glass base rising into an open
-frame of curved ribs, with the glass office tower beside it (pale piers, a stepped top, a small blue dome and a spire). Across the front runs the Tuti suspension
-bridge, its deck painted with the Nubian band of triangles, and below it the
-pale White Nile and the deep Blue Nile meet at Al-Mogran.
+The Khartoum skyline as a one-colour silhouette, like a shadow: Al-Nilein
+Mosque (its faceted dome and tall minaret), Burj Al-Fateh (the Corinthia
+'egg'), the University of Khartoum's gate (the clock tower between two
+pointed arches), the pointed tower on the Nile front and the domed glass
+tower, standing behind the Tuti suspension bridge. Below the bridge the
+Nile is drawn as rows of wave lines: two rivers side by side, the Blue and
+the White Nile, closing in row by row until they meet at Al-Mogran. The
+details (floor bands, facets, arches, the clock) are cut out of the shape,
+so the mark has a see-through background.
 
-The colours, and the band, come from the first logo: a painted Nubian
-doorway looking out on the Meroe pyramids (still drawn by `mark()` in
-`tool/brand/build.py`). A blue-and-gold version of the skyline also exists
-(`assets/brand/app_icon_khartoum.svg`) but is not used.
+It comes in three looks:
 
-The skyline itself is drawn by `tool/brand/khartoum.py`.
+| Look | Colours | Where |
+|---|---|---|
+| Light | Teal skyline on a sand tile | The app icon, and every logo in light mode |
+| Tile | Ink skyline on a white tile | Small logos in dark mode: website navbar and footer, the app's loading spinner |
+| Bare | Sand skyline, no tile | Large logos in dark mode: splash screen, website hero, drawer header, About page |
+
+The silhouette is drawn by `tool/brand/silhouette.py`, from the landmark
+drawings in `tool/brand/khartoum.py`. The earlier full-colour skyline
+(sunset sky, gold sun, coloured rivers) is still in `khartoum.py` and in
+`assets/brand/app_icon_khartoum_mix.svg`, but is no longer used.
 
 Beside it, "Back in 249" (249 is Sudan's calling code, filled with the Sudan flag: red, white and black stripes and the green triangle) and the Arabic line
 رجّعنا لسودان زمان, set in Reem Kufi.
@@ -34,8 +41,11 @@ website's logos, favicons and link-preview image.
 
 | File | Use |
 |---|---|
-| `logo_mark.svg` | The rounded icon alone: avatars, small spaces |
-| `logo_stacked_light.svg` / `_dark.svg` | Icon above the words: splash, posters |
+| `logo_mark.svg` | The rounded icon alone (light look): avatars, small spaces |
+| `logo_mark_dark.svg` | The icon on a white tile, for small spots in dark mode |
+| `logo_mark_bare.svg` | The skyline alone, sand, for large spots in dark mode |
+| `logo_silhouette.svg` | The skyline alone in teal, see-through: put it on anything |
+| `logo_stacked_light.svg` / `_dark.svg` | Icon above the words: splash, posters (dark uses the bare look) |
 | `logo_horizontal_light.svg` / `_dark.svg` | Icon beside the words: headers |
 | `app_icon.svg` | The square app icon (full bleed; launchers round it) |
 | `android_foreground.svg` / `android_monochrome.svg` | Android adaptive and themed icon layers |

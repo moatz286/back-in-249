@@ -175,11 +175,14 @@ class _HomeScreenState extends ConsumerState<Home> {
         name: name,
       ),
       // Teal like the app bar, with the logo (the Khartoum skyline) at the
-      // far end and the painted band along the bottom.
+      // far end and the painted band along the bottom. In dark mode the
+      // bare skyline, without its tile.
       decoration: BoxDecoration(
         color: theme.appBarTheme.backgroundColor,
-        image: const DecorationImage(
-          image: AssetImage('assets/images/logo_mark.png'),
+        image: DecorationImage(
+          image: AssetImage(theme.brightness == Brightness.dark
+              ? 'assets/images/logo_mark_bare.png'
+              : 'assets/images/logo_mark.png'),
           alignment: AlignmentDirectional.centerEnd,
           fit: BoxFit.scaleDown,
           scale: 4.5,

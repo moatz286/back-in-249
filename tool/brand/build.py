@@ -250,75 +250,71 @@ def svg(w, h, body, bg=None):
             f'viewBox="0 0 {w} {h}">{rect}{body}</svg>')
 
 
-# The icon is the Khartoum skyline in the brand colours (khartoum.py):
-# Burj Al-Fateh before a gold sun, Al-Nilein Mosque, the University of
-# Khartoum and a Nile-front tower, over the Tuti bridge and the meeting of
-# the two Niles. Imported here, not at the top, as khartoum.py uses this
-# file's svg() and render().
+# The icon is the Khartoum skyline as a one-colour silhouette
+# (silhouette.py): Al-Nilein Mosque, the Corinthia, the University of
+# Khartoum gate, the Nile-front towers and the Tuti bridge, over the Nile
+# drawn as wave lines, two rivers meeting. It comes in three looks:
+#   light  teal on a sand tile: the app icon, and every logo in light mode
+#   tile   ink on a white tile: small logos in dark mode (navbar, footer)
+#   bare   sand, no tile: large logos in dark mode (splash, hero)
+# Imported here, not at the top, as silhouette.py uses this file's render().
 
 ICON_RADIUS = 0.225  # corner radius of the rounded icon used in the logos
+WHITE = "#FFFFFF"
+LOOKS = {"light": (TEAL, SAND), "tile": (INK, WHITE), "bare": (SAND, None)}
+_uid = [0]
 
 
-def _skyline():
-    import khartoum
-    if not khartoum._mix:
-        khartoum.use_mix()
-    return khartoum
+def _sil():
+    import silhouette
+    return silhouette
 
 
-def _framed(body, size, scale):
-    """Body (drawn in the 1024 box) scaled into a size x size square, shrunk
-    by `scale` about the centre."""
-    s = size / 1024 * scale
-    off = size * (1 - scale) / 2
-    return f'<g transform="translate({off:.2f},{off:.2f}) scale({s:.5f})">{body}</g>'
+def _mark(fg, scale=1.0):
+    """The silhouette in the 1024 box, in fg, shrunk by scale about the centre."""
+    _uid[0] += 1
+    body = _sil().mark_body(fg, uid=f"sil{_uid[0]}")
+    if scale != 1:
+        body = f'<g transform="translate(512,512) scale({scale}) translate(-512,-512)">{body}</g>'
+    return body
 
 
-def _ext(scale):
-    """How far past the 1024 box to draw, so a scene shrunk by `scale` still
-    fills its whole square."""
-    return math.ceil((1 - scale) / scale * 512) + 2
+def _framed(body, size, scale=1.0):
+    """Body (drawn in the 1024 box) scaled into a size x size square."""
+    return f'<g transform="scale({size / 1024 * scale:.5f})">{body}</g>'
 
 
-def icon_group(x, y, size, rounded=True):
+def icon_group(x, y, size, rounded=True, look="light"):
     """The icon, size x size, top-left at x, y; rounded like a launcher icon."""
-    body = _framed(_skyline().scene(), size, 1)
-    if rounded:
-        body = (f'<defs><clipPath id="iconsq"><rect width="{size}" height="{size}" '
-                f'rx="{size * ICON_RADIUS:.1f}"/></clipPath></defs>'
-                f'<g clip-path="url(#iconsq)">{body}</g>')
-    return f'<g transform="translate({x:.2f},{y:.2f})">{body}</g>'
+    fg, bg = LOOKS[look]
+    r = 1024 * ICON_RADIUS if rounded else 0
+    tile = f'<rect width="1024" height="1024" rx="{r:.1f}" fill="{bg}"/>' if bg else ""
+    return f'<g transform="translate({x:.2f},{y:.2f})">{_framed(tile + _mark(fg), size)}</g>'
 
 
 def icon_svg(size=1024, scale=1.0, rounded=False):
-    """Full-bleed square app icon (iOS, web, store listing). scale < 1 draws
-    the scene smaller, with the sky and rivers carried on to the edges: for
-    maskable web icons, whose launchers crop to a central circle."""
+    """Square app icon on sand (iOS, web, store listing). scale < 1 draws the
+    skyline smaller: for maskable web icons, whose launchers crop to a
+    central circle."""
     if rounded:
         return svg(size, size, icon_group(0, 0, size))
-    return svg(size, size, _framed(_skyline().scene(_ext(scale)), size, scale))
+    return svg(size, size, _framed(_mark(TEAL, scale), size), bg=SAND)
 
 
 # Android adaptive icons are 108 dp square, of which launchers show about the
 # middle 72 dp, cut to their own shape.
-ADAPTIVE_SCALE = 0.68
+ADAPTIVE_SCALE = 0.66
 
 
 def adaptive_fg_svg(size=1024, mono=False):
-    """Android adaptive-icon foreground: the skyline and the bridge. Mono is
-    the same shapes in one flat colour, for Android 13's themed icons."""
-    import re
-    front = _skyline().layers(_ext(ADAPTIVE_SCALE))[1]
-    if mono:
-        front = re.sub(r'(fill|stroke)="#[0-9A-Fa-f]{3,6}"', r'\1="#000"', front)
-        front = front.replace('opacity="0.35"', 'opacity="0"')
-    return svg(size, size, _framed(front, size, ADAPTIVE_SCALE))
+    """Android adaptive-icon foreground: the silhouette, teal, or black for
+    Android 13's themed icons."""
+    return svg(size, size, _framed(_mark("#000" if mono else TEAL, ADAPTIVE_SCALE), size))
 
 
 def adaptive_bg_svg(size=1024):
-    """Android adaptive-icon background: the sky, the sun and the rivers."""
-    back = _skyline().layers(_ext(ADAPTIVE_SCALE))[0]
-    return svg(size, size, _framed(back, size, ADAPTIVE_SCALE))
+    """Android adaptive-icon background: plain sand."""
+    return svg(size, size, "", bg=SAND)
 
 
 def wordmark(x, y, size, dark=False, anchor="start"):
@@ -372,10 +368,11 @@ def tagline(x, y, size, dark=False, anchor="middle"):
     return text_el(TAGLINE_AR, size, x, y, GOLD if dark else "#A8661F", anchor)
 
 
-def stacked_svg(dark=False, w=1000, h=1000, bg=None):
-    """Icon above the words: splash screen and loading screen."""
+def stacked_svg(dark=False, w=1000, h=1000, bg=None, look="light"):
+    """Icon above the words: splash screen and loading screen. dark: words
+    for a dark background."""
     ih = h * 0.50
-    body = icon_group((w - ih) / 2, h * 0.04, ih)
+    body = icon_group((w - ih) / 2, h * 0.04, ih, look=look)
     words, ww = wordmark(w / 2, h * 0.72, h * 0.13, dark, anchor="middle")
     body += words
     body += zigzag(w / 2 - ww / 2, h * 0.765, ww, h=h * 0.022)
@@ -391,12 +388,12 @@ def horizontal_svg(dark=False, h=200):
     zz = zigzag(mw + gap, h * 0.63, ww, h=h * 0.06)
     t, tw = tagline(mw + gap + ww, h * 0.95, h * 0.24, dark, anchor="end")
     w = mw + gap + max(ww, tw) + 4
-    return svg(round(w), h, icon_group(0, 0, h) + words + zz + t)
+    return svg(round(w), h, icon_group(0, 0, h, look="tile" if dark else "light") + words + zz + t)
 
 
-def mark_svg(h=760):
+def mark_svg(h=760, look="light"):
     """The rounded icon alone: in the app, and the website's small logo."""
-    return svg(h, h, icon_group(0, 0, h))
+    return svg(h, h, icon_group(0, 0, h, look=look))
 
 
 # ------------------------------------------------------------------ render
@@ -460,19 +457,22 @@ def preview(out):
     rows = [
         (icon, 512, 512),
         (stacked_svg(False, 512, 512, bg="#EEE6D8"), 512, 512),
-        (stacked_svg(True, 512, 512, bg="#13211F"), 512, 512),
+        (stacked_svg(True, 512, 512, bg="#13211F", look="bare"), 512, 512),
     ]
     d = tempfile.mkdtemp()
     jobs = [(s, os.path.join(d, f"_p{i}.png"), w, h) for i, (s, w, h) in enumerate(rows)]
     hs = horizontal_svg(False, 160)
     jobs.append((hs, os.path.join(d, "_p3.png"), *_size_of(hs)))
+    hd = svg(*_size_of(horizontal_svg(True, 160)), horizontal_svg(True, 160).split(">", 1)[1][:-6], bg=INK)
+    jobs.append((hd, os.path.join(d, "_p4.png"), *_size_of(hd)))
     small = icon_svg(1024, rounded=True)
     for i, sz in enumerate((48, 96)):
         jobs.append((small, os.path.join(d, f"_s{i}.png"), sz, sz))
     render(jobs)
     subprocess.run(["convert", f"{d}/_p0.png", f"{d}/_p1.png", f"{d}/_p2.png", "+append",
                     "(", f"{d}/_p3.png", "-background", "#F8F6F0", "-gravity", "center",
-                    "-extent", "1536x200", ")",
+                    "-extent", "768x200", f"{d}/_p4.png", "-background", INK, "-gravity", "center",
+                    "-extent", "768x200", "+append", ")",
                     "(", f"{d}/_s0.png", f"{d}/_s1.png", "-background", "#ffffff", "+append",
                     "-gravity", "west", "-extent", "1536x110", ")",
                     "-background", "#ffffff", "-append", out], check=True)
@@ -495,8 +495,11 @@ def build_app():
     # Master SVGs, for designers and the store listing
     masters = {
         "logo_mark.svg": mark_svg(),
+        "logo_mark_dark.svg": mark_svg(look="tile"),
+        "logo_mark_bare.svg": mark_svg(look="bare"),
+        "logo_silhouette.svg": _sil().mark_svg(1024, TEAL),
         "logo_stacked_light.svg": stacked_svg(False),
-        "logo_stacked_dark.svg": stacked_svg(True),
+        "logo_stacked_dark.svg": stacked_svg(True, look="bare"),
         "logo_horizontal_light.svg": horizontal_svg(False),
         "logo_horizontal_dark.svg": horizontal_svg(True),
         "app_icon.svg": icon_svg(),
@@ -506,7 +509,10 @@ def build_app():
     for name, text in masters.items():
         write(os.path.join(BRAND_DIR, name), text)
     jobs.append((icon_svg(), os.path.join(BRAND_DIR, "play_store_icon_512.png"), 512, 512))
-    jobs.append((mark_svg(), os.path.join(ROOT, "assets", "images", "logo_mark.png"), 512, 512))
+    # in the app: the light tile, the white tile for small spots in dark
+    # mode, and the bare silhouette for large ones
+    for look, name in (("light", "logo_mark"), ("tile", "logo_mark_dark"), ("bare", "logo_mark_bare")):
+        jobs.append((mark_svg(look=look), os.path.join(ROOT, "assets", "images", f"{name}.png"), 512, 512))
 
     # Android launcher icons
     for dens, k in DENSITIES.items():
@@ -528,7 +534,7 @@ def build_app():
         jobs.append((icon_svg(), os.path.join(tmp, name), px, px))
 
     # Splash images: light over the sand wallpaper, dark over the night one
-    light, dark = stacked_svg(False), stacked_svg(True)
+    light, dark = stacked_svg(False), stacked_svg(True, look="bare")
     jobs.append((light, os.path.join(ROOT, "assets", "images", "splash.png"), SPLASH_PX, SPLASH_PX))
     jobs.append((dark, os.path.join(ROOT, "assets", "images", "splash_dark.png"), SPLASH_PX, SPLASH_PX))
     for dens, k in DENSITIES.items():
@@ -557,7 +563,7 @@ def build_app():
     render(jobs)
 
     for name in names:
-        _rgb_png(os.path.join(tmp, name), os.path.join(IOS_ICONS, name), TEAL)
+        _rgb_png(os.path.join(tmp, name), os.path.join(IOS_ICONS, name), SAND)
     subprocess.run(["convert"] + [os.path.join(tmp, f"fav{px}.png") for px in (16, 32, 48)]
                    + [os.path.join(web, "icons", "favicon.ico")], check=True)
     _write_ios_launch_contents()
@@ -593,11 +599,16 @@ def og_svg(w=1200, h=630):
 def build_site(public):
     img = os.path.join(public, "images")
     for name, text in {
+        # light mode
         "logo-mark.svg": mark_svg(),
         "logo-horizontal.svg": horizontal_svg(False),
-        "logo-horizontal-dark.svg": horizontal_svg(True),
         "logo-stacked.svg": stacked_svg(False),
-        "logo-stacked-dark.svg": stacked_svg(True),
+        "logo-stacked-dark.svg": stacked_svg(True),       # light tile, words for the photo
+        # dark mode: the white tile when small, the bare skyline when large
+        "logo-mark-dark.svg": mark_svg(look="tile"),
+        "logo-mark-bare.svg": mark_svg(look="bare"),
+        "logo-horizontal-dark.svg": horizontal_svg(True),
+        "logo-stacked-dark-bare.svg": stacked_svg(True, look="bare"),
     }.items():
         write(os.path.join(img, name), text)
     tmp = tempfile.mkdtemp()

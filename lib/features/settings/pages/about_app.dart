@@ -71,11 +71,14 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
           padding: const EdgeInsets.all(16.0),
           child: ListView(
             children: [
-              // The logo: the Khartoum skyline over the Tuti bridge and the
-              // meeting of the two Niles (drawn by tool/brand/build.py).
+              // The logo: the Khartoum skyline as a silhouette over the
+              // two Niles (drawn by tool/brand/build.py). In dark mode the
+              // bare skyline, without its tile, as it is large here.
               Center(
                 child: Image.asset(
-                  'assets/images/logo_mark.png',
+                  themeState.isDarkMode
+                      ? 'assets/images/logo_mark_bare.png'
+                      : 'assets/images/logo_mark.png',
                   height: 120,
                   semanticLabel: 'Back in 249 logo',
                 ),

@@ -129,9 +129,12 @@ class LoadingIndicatorState extends State<LoadingIndicator>
               ),
               AnimatedBuilder(
                 animation: _breathe,
-                // The logo, breathing inside the flag ring.
+                // The logo, breathing inside the flag ring. It is small
+                // here, so dark mode keeps a tile: the white one.
                 child: Image.asset(
-                  'assets/images/logo_mark.png',
+                  Theme.of(context).brightness == Brightness.dark
+                      ? 'assets/images/logo_mark_dark.png'
+                      : 'assets/images/logo_mark.png',
                   height: 62,
                   semanticLabel: 'Back in 249',
                 ),
