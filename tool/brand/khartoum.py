@@ -1,10 +1,12 @@
 """The Khartoum skyline app icon: an alternative to the Nubian doorway.
 
-    python3 tool/brand/khartoum.py --preview OUT.png
+    python3 tool/brand/khartoum.py --preview OUT.png         # blue and gold
+    python3 tool/brand/khartoum.py --preview OUT.png --mix   # in the doorway logo's colours
 
 Flat, geometric and without text: the Corinthia hotel (Burj Al-Fateh, the
-'egg') in front of a gold sun, the Khartoum Great Mosque to its left, the
-Tuti suspension bridge across the front, and below it the meeting of the
+'egg') in front of a gold sun, Al-Nilein Mosque to its left, the University
+of Khartoum and a Nile-front tower to its right, the Tuti suspension bridge
+across the front, and below it the meeting of the
 pale White Nile and the deep Blue Nile at Al-Mogran.
 
 Drawn on a 1024 canvas. Everything important sits inside the central circle
@@ -26,6 +28,20 @@ GOLD = "#F2B544"
 GOLD_LIGHT = "#FFD98A"
 BLUE_NILE = "#1A5FA6"
 WHITE_NILE = "#B9D7E8"
+# The same scene in the doorway logo's colours ('the mix'): teal sky, sand
+# and Nile blue rivers, and the Nubian painted band along the bridge deck.
+MIX = dict(NIGHT="#174F49", DUSK="#2E8A7E", SKYLINE="#13211F", GOLD="#E9A23B",
+           GOLD_LIGHT="#FFE3A8", BLUE_NILE="#2C7FA8", WHITE_NILE="#D3E6E1")
+_mix = False
+
+
+def use_mix():
+    """Switch every later drawing to the mix palette."""
+    global _mix
+    globals().update(MIX)
+    _mix = True
+
+
 HORIZON = 640           # where the buildings stand
 DECK = 700              # the bridge deck
 
@@ -56,7 +72,7 @@ def _rivers():
     <rect x="0" y="{HORIZON}" width="1024" height="{1024 - HORIZON}" fill="{BLUE_NILE}"/>
     <path d="M0,{HORIZON} H470 C450,780 330,900 300,1024 H0 Z" fill="{WHITE_NILE}"/>
     <path d="M300,1024 C330,900 450,780 470,{HORIZON} H512 C500,790 420,920 400,1024 Z"
-          fill="#6FA6CF"/>
+          fill="{"#86B9C6" if _mix else "#6FA6CF"}"/>
     <g stroke="{GOLD}" stroke-width="10" stroke-linecap="round" opacity="0.9">
       <line x1="452" y1="772" x2="572" y2="772"/>
       <line x1="472" y1="810" x2="552" y2="810"/>
@@ -79,30 +95,80 @@ def _corinthia(cx=512, base=HORIZON, h=320, w=210):
             f'<g clip-path="url(#egg)" stroke="{GOLD}" stroke-width="7" opacity="0.85">{bands}</g>')
 
 
-def _mosque(cx=318, base=HORIZON):
-    """The Great Mosque: a dome on a block between two slim minarets."""
-    def minaret(x, h):
-        return (f'<rect x="{x - 9}" y="{base - h}" width="18" height="{h}" fill="{SKYLINE}"/>'
-                f'<rect x="{x - 15}" y="{base - h * 0.72}" width="30" height="9" fill="{SKYLINE}"/>'
-                f'<polygon points="{x - 11},{base - h} {x + 11},{base - h} {x},{base - h - 34}" fill="{SKYLINE}"/>')
-    return (f'<rect x="{cx - 70}" y="{base - 90}" width="140" height="90" fill="{SKYLINE}"/>'
-            f'<path d="M{cx - 58},{base - 88} A58,62 0 0 1 {cx + 58},{base - 88} Z" fill="{SKYLINE}"/>'
-            f'<rect x="{cx - 3}" y="{base - 172}" width="6" height="24" fill="{SKYLINE}"/>'
-            + minaret(cx - 78, 200) + minaret(cx + 78, 200))
+def _nilein(cx=318, base=HORIZON):
+    """Al-Nilein Mosque at the confluence: a low ribbed shell of a dome on a
+    plinth, with one slim minaret beside it."""
+    plinth = base - 26
+    # a low, wide shell, not a tall dome
+    shell = (f"M{cx - 104},{plinth} C{cx - 100},{plinth - 70} {cx - 60},{plinth - 98} {cx},{plinth - 100} "
+             f"C{cx + 60},{plinth - 98} {cx + 100},{plinth - 70} {cx + 104},{plinth} Z")
+    top = plinth - 100
+    ribs = "".join(
+        f'<path d="M{cx},{top} Q{cx + d * 0.55},{top + 40} {cx + d},{plinth}"/>'
+        for d in (-74, -38, 0, 38, 74))
+    mx, mh = cx - 140, 250
+    minaret = (f'<rect x="{mx - 8}" y="{base - mh}" width="16" height="{mh}" fill="{SKYLINE}"/>'
+               f'<rect x="{mx - 14}" y="{base - mh * 0.78}" width="28" height="9" fill="{SKYLINE}"/>'
+               f'<polygon points="{mx - 10},{base - mh} {mx + 10},{base - mh} {mx},{base - mh - 40}" fill="{SKYLINE}"/>')
+    return (f'<rect x="{cx - 114}" y="{plinth}" width="228" height="26" fill="{SKYLINE}"/>'
+            f'<path d="{shell}" fill="{SKYLINE}"/>'
+            f'<g stroke="{GOLD}" stroke-width="5" fill="none" opacity="0.75">{ribs}</g>'
+            + minaret)
+
+
+def _university(cx=662, base=HORIZON):
+    """University of Khartoum (Gordon Memorial College): a crenellated gate
+    tower between two arcaded wings."""
+    th, tw = 190, 46
+    tower = (f'<rect x="{cx - tw / 2}" y="{base - th}" width="{tw}" height="{th}" fill="{SKYLINE}"/>'
+             + "".join(f'<rect x="{cx - tw / 2 + k * 17}" y="{base - th - 12}" width="12" height="12" fill="{SKYLINE}"/>'
+                       for k in range(3))
+             + f'<circle cx="{cx}" cy="{base - th + 40}" r="10" fill="{GOLD}"/>'
+             + f'<path d="M{cx - 9},{base} V{base - 40} A9,9 0 0 1 {cx + 9},{base - 40} V{base} Z" fill="{GOLD}" opacity="0.85"/>')
+    wings = ""
+    for x0 in (cx - tw / 2 - 74, cx + tw / 2):
+        wings += f'<rect x="{x0}" y="{base - 92}" width="74" height="92" fill="{SKYLINE}"/>'
+        for k in range(3):
+            ax = x0 + 14 + k * 23
+            wings += (f'<path d="M{ax - 7},{base - 14} V{base - 44} A7,7 0 0 1 {ax + 7},{base - 44} '
+                      f'V{base - 14} Z" fill="{GOLD}" opacity="0.7"/>')
+    return wings + tower
+
+
+def _nile_tower(cx=800, base=HORIZON):
+    """A slim modern tower on the Nile front, with a stepped crown and spire."""
+    h, w = 290, 52
+    body = (f'<path d="M{cx - w / 2},{base} V{base - h + 40} L{cx - w / 2 + 10},{base - h + 14} '
+            f'H{cx + w / 2 - 10} L{cx + w / 2},{base - h + 40} V{base} Z" fill="{SKYLINE}"/>')
+    crown = (f'<rect x="{cx - 14}" y="{base - h - 8}" width="28" height="24" fill="{SKYLINE}"/>'
+             f'<polygon points="{cx - 4},{base - h - 8} {cx + 4},{base - h - 8} {cx},{base - h - 60}" fill="{SKYLINE}"/>')
+    lines = "".join(f'<line x1="{cx + d}" y1="{base - h + 44}" x2="{cx + d}" y2="{base - 10}"/>'
+                    for d in (-12, 0, 12))
+    return body + crown + f'<g stroke="{GOLD}" stroke-width="4" opacity="0.7">{lines}</g>'
 
 
 def _city():
-    """Low blocks on either side, so the three landmarks read as a city."""
-    blocks = [(150, 60, 56), (196, 95, 34), (640, 110, 44), (686, 160, 38),
-              (728, 85, 50), (782, 125, 36), (822, 70, 50)]
+    """A few low blocks, so the landmarks read as a city."""
+    blocks = [(120, 54, 44), (424, 70, 30)]
     return "".join(f'<rect x="{x}" y="{HORIZON - h}" width="{w}" height="{h}" fill="{SKYLINE}"/>'
                    for x, h, w in blocks)
+
+
+def _deck():
+    if not _mix:
+        return f'<rect x="0" y="{DECK}" width="1024" height="20" fill="{GOLD}"/>'
+    # the Nubian band: terracotta, gold and sand triangles on a dark deck
+    cols, n = ("#C4512E", "#E9A23B", "#F4E7CF"), 32
+    st = 1024 / n
+    return (f'<rect x="0" y="{DECK}" width="1024" height="24" fill="#13211F"/>'
+            + "".join(f'<polygon points="{i * st:.1f},{DECK + 24} {i * st + st / 2:.1f},{DECK + 2} '
+                      f'{(i + 1) * st:.1f},{DECK + 24}" fill="{cols[i % 3]}"/>' for i in range(n)))
 
 
 def _bridge():
     """The Tuti suspension bridge: two gate-shaped pylons, the main cable
     sagging between them, hangers down to the deck."""
-    left, right, top = 196, 828, 548
+    left, right, top = 150, 874, 548
     sag = DECK - 26
     cable = (f"M-20,{DECK - 6} Q{left - 100},{top + 70} {left},{top} "
              f"Q512,{sag + (sag - top)} {right},{top} "
@@ -120,8 +186,8 @@ def _bridge():
                 f'H{x + 12} V{top + 30} H{x - 12} V{DECK + 30} Z" fill="{GOLD}"/>')
     return (f'<g stroke="{GOLD}" stroke-width="5" opacity="0.9">{"".join(hangers)}</g>'
             f'<path d="{cable}" stroke="{GOLD}" stroke-width="12" fill="none" stroke-linecap="round"/>'
-            f'<rect x="0" y="{DECK}" width="1024" height="20" fill="{GOLD}"/>'
-            f'<rect x="0" y="{DECK + 20}" width="1024" height="8" fill="{SKYLINE}" opacity="0.35"/>'
+            + _deck()
+            + f'<rect x="0" y="{DECK + 20}" width="1024" height="8" fill="{SKYLINE}" opacity="0.35"/>'
             + pylon(left) + pylon(right))
 
 
@@ -132,7 +198,7 @@ def scene():
     return (_sky() + _rivers()
             + f'<defs><clipPath id="land"><rect width="1024" height="{HORIZON}"/></clipPath></defs>'
             + f'<g clip-path="url(#land)"><g transform="{grow}">'
-            + f'{_sun() + _city() + _mosque() + _corinthia()}</g></g>'
+            + f'{_sun() + _city() + _nilein() + _university() + _nile_tower() + _corinthia()}</g></g>'
             + _bridge())
 
 
@@ -167,5 +233,7 @@ def preview(out):
 
 
 if __name__ == "__main__":
+    if "--mix" in sys.argv:
+        use_mix()
     preview(os.path.abspath(sys.argv[sys.argv.index("--preview") + 1]))
     print("ok")

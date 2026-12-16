@@ -57,6 +57,11 @@ Reem Kufi, SIL Open Font License (`tool/brand/fonts/OFL.txt`).
 
 - The logo, icon and splash: [brand/logo-preview.png](brand/logo-preview.png)
 - The website in Arabic: [brand/website-preview.png](brand/website-preview.png)
-- The alternative Khartoum skyline icon (`tool/brand/khartoum.py`,
-  `assets/brand/app_icon_khartoum.svg`), not in use yet:
-  [brand/khartoum-icon-preview.png](brand/khartoum-icon-preview.png)
+- The alternative Khartoum skyline icon (`tool/brand/khartoum.py`), not in
+  use yet: Burj Al-Fateh, Al-Nilein Mosque, the University of Khartoum, a
+  Nile-front tower and the Tuti bridge over the meeting of the two Niles.
+  - Blue and gold (`assets/brand/app_icon_khartoum.svg`):
+    [brand/khartoum-icon-preview.png](brand/khartoum-icon-preview.png)
+  - The mix, in the doorway logo's colours (`--mix`,
+    `assets/brand/app_icon_khartoum_mix.svg`):
+    [brand/khartoum-mix-icon-preview.png](brand/khartoum-mix-icon-preview.png)
