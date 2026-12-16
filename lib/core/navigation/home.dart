@@ -5,6 +5,7 @@ import 'package:back_in_249/core/widgets/web_max_width.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:back_in_249/core/widgets/sudan_wallpaper.dart';
 import 'package:flutter/material.dart';
+import 'package:back_in_249/core/theme/theme.dart' show AppColors;
 import 'package:flutter/cupertino.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -82,6 +83,11 @@ class _HomeScreenState extends ConsumerState<Home> {
     }).join(' ');
   }
 
+  /// Readable text color on the drawer header (the theme's card color).
+  Color _onCard(ThemeData theme) => theme.brightness == Brightness.light
+      ? AppColors.lightText
+      : AppColors.darkBackground;
+
   Widget _buildDrawerItem({
     required IconData icon,
     required String title,
@@ -90,8 +96,11 @@ class _HomeScreenState extends ConsumerState<Home> {
   }) {
     final theme = Theme.of(context);
     return ListTile(
-      leading: Icon(icon, color: iconColor ?? theme.textTheme.bodyLarge?.color),
-      title: Text(title, style: theme.textTheme.bodyLarge),
+      // The drawer sits on the (dark) app-bar green in both themes, so its
+      // content is always white (>= 5:1) rather than the theme's body color.
+      leading: Icon(icon, color: iconColor ?? Colors.white),
+      title: Text(title,
+          style: theme.textTheme.bodyLarge?.copyWith(color: Colors.white)),
       onTap: () {
         // Close the drawer first: popping after onTap() would pop the page
         // it just pushed (About, Settings, ...) instead of the drawer.
@@ -173,12 +182,12 @@ class _HomeScreenState extends ConsumerState<Home> {
       accountName: Text(
         name.isNotEmpty ? capitalizeName(name) : localizations.userName,
         style: theme.textTheme.bodyLarge!
-            .copyWith(color: theme.canvasColor, fontWeight: FontWeight.w600),
+            .copyWith(color: _onCard(theme), fontWeight: FontWeight.w600),
       ),
       accountEmail: Text(
         email.isNotEmpty ? email : 'user@example.com',
         style: theme.textTheme.bodyLarge!
-            .copyWith(color: theme.canvasColor, fontWeight: FontWeight.w600),
+            .copyWith(color: _onCard(theme), fontWeight: FontWeight.w600),
       ),
       currentAccountPicture: UserAvatar(
         profilePicUrl: picture,
@@ -401,7 +410,8 @@ class _HomeScreenState extends ConsumerState<Home> {
                 return ListTile(
                   title: Text(
                     localizations.darkMode,
-                    style: theme.textTheme.bodyLarge,
+                    style: theme.textTheme.bodyLarge
+                        ?.copyWith(color: Colors.white),
                   ),
                   trailing: Icon(
                     themeState.isDarkMode ? Icons.light_mode : Icons.nightlight,
@@ -426,8 +436,7 @@ class _HomeScreenState extends ConsumerState<Home> {
             child: Text(
               localizations
                   .appVersion(ref.watch(appVersionProvider).value ?? ""),
-              style: TextStyle(
-                  fontSize: 14, color: theme.textTheme.bodyLarge?.color),
+              style: const TextStyle(fontSize: 14, color: Colors.white),
             ),
           ),
           if (kIsWeb)
@@ -774,7 +783,9 @@ class _HomeScreenState extends ConsumerState<Home> {
         icon,
         color: isActive
             ? (themeState.isDarkMode ? theme.canvasColor : theme.primaryColor)
-            : (themeState.isDarkMode ? disabledColor : theme.cardColor),
+            : (themeState.isDarkMode
+                ? const Color(0xFF9DB8B1)
+                : const Color(0xFF5F7A74)),
       ),
       label: '',
     );
