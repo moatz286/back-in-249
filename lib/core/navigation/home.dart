@@ -4,8 +4,8 @@ import 'package:back_in_249/features/map/pages/memory_map_page.dart';
 import 'package:back_in_249/core/widgets/web_max_width.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:back_in_249/core/widgets/sudan_wallpaper.dart';
+import 'package:back_in_249/core/theme/theme.dart';
 import 'package:flutter/material.dart';
-import 'package:back_in_249/core/theme/theme.dart' show AppColors;
 import 'package:flutter/cupertino.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -83,10 +83,8 @@ class _HomeScreenState extends ConsumerState<Home> {
     }).join(' ');
   }
 
-  /// Readable text color on the drawer header (the theme's card color).
-  Color _onCard(ThemeData theme) => theme.brightness == Brightness.light
-      ? AppColors.lightText
-      : AppColors.darkBackground;
+  /// Text on the drawer header, which is the teal app-bar color in both themes.
+  Color _onCard(ThemeData theme) => Colors.white;
 
   Widget _buildDrawerItem({
     required IconData icon,
@@ -193,9 +191,21 @@ class _HomeScreenState extends ConsumerState<Home> {
         profilePicUrl: picture,
         name: name,
       ),
+      // Teal like the app bar, with the logo (the Khartoum skyline) at the
+      // far end and the painted band along the bottom. In dark mode the
+      // bare skyline, without its tile.
       decoration: BoxDecoration(
-        color: theme.cardColor,
+        color: theme.appBarTheme.backgroundColor,
+        image: DecorationImage(
+          image: AssetImage(theme.brightness == Brightness.dark
+              ? 'assets/images/logo_mark_bare.png'
+              : 'assets/images/logo_mark.png'),
+          alignment: AlignmentDirectional.centerEnd,
+          fit: BoxFit.scaleDown,
+          scale: 4.5,
+        ),
       ),
+      margin: EdgeInsets.zero,
     );
   }
 
@@ -723,8 +733,8 @@ class _HomeScreenState extends ConsumerState<Home> {
                             ? theme.canvasColor
                             : theme.primaryColor)
                         : (themeState.isDarkMode
-                            ? const Color(0xFF9DB8B1)
-                            : const Color(0xFF5F7A74)),
+                            ? BrandColors.mutedDark
+                            : BrandColors.muted),
                   ),
                   if (unreadCount > 0)
                     PositionedDirectional(
@@ -783,9 +793,7 @@ class _HomeScreenState extends ConsumerState<Home> {
         icon,
         color: isActive
             ? (themeState.isDarkMode ? theme.canvasColor : theme.primaryColor)
-            : (themeState.isDarkMode
-                ? const Color(0xFF9DB8B1)
-                : const Color(0xFF5F7A74)),
+            : (themeState.isDarkMode ? BrandColors.mutedDark : BrandColors.muted),
       ),
       label: '',
     );

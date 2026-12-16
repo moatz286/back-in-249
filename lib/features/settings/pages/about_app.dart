@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:back_in_249/core/theme/theme.dart';
 import 'package:back_in_249/core/theme/theme_provider.dart';
 import 'package:back_in_249/core/utils/app_version.dart';
 
@@ -67,6 +68,34 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
           padding: const EdgeInsets.all(16.0),
           child: ListView(
             children: [
+              // The logo: the Khartoum skyline as a silhouette over the
+              // two Niles (drawn by tool/brand/build.py). In dark mode the
+              // bare skyline, without its tile, as it is large here.
+              Center(
+                child: Image.asset(
+                  themeState.isDarkMode
+                      ? 'assets/images/logo_mark_bare.png'
+                      : 'assets/images/logo_mark.png',
+                  height: 120,
+                  semanticLabel: 'Back in 249 logo',
+                ),
+              ),
+              const SizedBox(height: 12),
+              Center(
+                child: Text(
+                  'رجّعنا لسودان زمان',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: themeState.isDarkMode
+                        ? BrandColors.gold
+                        : BrandColors.terracotta,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               Text(
                 "Back in 249",
                 style: TextStyle(
@@ -81,7 +110,7 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
                 "${l.versionLabel}: ${ref.watch(appVersionProvider).value ?? ''}",
                 style: TextStyle(
                   color: themeState.isDarkMode
-                      ? Colors.black87
+                      ? BrandColors.sand
                       : theme.appBarTheme.backgroundColor,
                 ),
               ),
@@ -103,7 +132,7 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
                 style: TextStyle(
                     fontSize: 16,
                     color: themeState.isDarkMode
-                        ? theme.cardColor
+                        ? BrandColors.sand
                         : theme.primaryColor),
               ),
               const SizedBox(height: 16),
@@ -124,7 +153,7 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
                 style: TextStyle(
                     fontSize: 16,
                     color: themeState.isDarkMode
-                        ? theme.cardColor
+                        ? BrandColors.sand
                         : theme.primaryColor),
               ),
               const SizedBox(height: 16),
@@ -144,7 +173,7 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
                 style: TextStyle(
                     fontSize: 16,
                     color: themeState.isDarkMode
-                        ? theme.cardColor
+                        ? BrandColors.sand
                         : theme.primaryColor),
               ),
               const SizedBox(height: 8),
@@ -208,7 +237,7 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
                     fontSize: 16,
                     fontStyle: FontStyle.italic,
                     color: themeState.isDarkMode
-                        ? theme.cardColor
+                        ? BrandColors.sand
                         : theme.primaryColor),
                 textAlign: TextAlign.center,
               ),

@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 /// A ring swept in the Sudanese flag's colors (red, white, black, green)
-/// that slowly rotates around the "249" badge -- replaces the plain
+/// that slowly rotates around the logo -- replaces the plain
 /// pulsing-scale animation with something that reads as Sudanese rather
 /// than generic.
 class _FlagRingPainter extends CustomPainter {
@@ -129,17 +129,19 @@ class LoadingIndicatorState extends State<LoadingIndicator>
               ),
               AnimatedBuilder(
                 animation: _breathe,
+                // The logo, breathing inside the flag ring. It is small
+                // here, so dark mode keeps a tile: the white one.
+                child: Image.asset(
+                  Theme.of(context).brightness == Brightness.dark
+                      ? 'assets/images/logo_mark_dark.png'
+                      : 'assets/images/logo_mark.png',
+                  height: 62,
+                  semanticLabel: 'Back in 249',
+                ),
                 builder: (context, child) {
                   return Transform.scale(
                     scale: _breathe.value,
-                    child: Text(
-                      '249',
-                      style: TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w800,
-                        color: theme.textTheme.bodyLarge!.color,
-                      ),
-                    ),
+                    child: child,
                   );
                 },
               ),
