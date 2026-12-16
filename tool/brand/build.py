@@ -8,7 +8,7 @@
 
 The icon is the Khartoum skyline (drawn by khartoum.py) in the brand colours:
 Burj Al-Fateh in front of a gold sun, Al-Nilein Mosque, the University of
-Khartoum and a Nile-front tower, above the Tuti bridge, whose deck carries
+Khartoum and the pointed Nile-front tower, above the Tuti bridge, whose deck carries
 the Nubian band of painted triangles, and the meeting of the White and Blue
 Niles. The colours come from the earlier logo, a painted Nubian doorway,
 which is still drawn here (mark()). The words are set in Reem Kufi (SIL Open Font License, fonts/OFL.txt) and

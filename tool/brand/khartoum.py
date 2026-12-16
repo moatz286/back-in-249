@@ -5,7 +5,7 @@
 
 Flat, geometric and without text: the Corinthia hotel (Burj Al-Fateh, the
 'egg') in front of a gold sun, Al-Nilein Mosque to its left, the University
-of Khartoum and a Nile-front tower to its right, the Tuti suspension bridge
+of Khartoum and the pointed Nile-front tower to its right, the Tuti suspension bridge
 across the front, and below it the meeting of the
 pale White Nile and the deep Blue Nile at Al-Mogran.
 
@@ -141,15 +141,30 @@ def _university(cx=662, base=HORIZON):
 
 
 def _nile_tower(cx=800, base=HORIZON):
-    """A slim modern tower on the Nile front, with a stepped crown and spire."""
-    h, w = 290, 52
-    body = (f'<path d="M{cx - w / 2},{base} V{base - h + 40} L{cx - w / 2 + 10},{base - h + 14} '
-            f'H{cx + w / 2 - 10} L{cx + w / 2},{base - h + 40} V{base} Z" fill="{SKYLINE}"/>')
-    crown = (f'<rect x="{cx - 14}" y="{base - h - 8}" width="28" height="24" fill="{SKYLINE}"/>'
-             f'<polygon points="{cx - 4},{base - h - 8} {cx + 4},{base - h - 8} {cx},{base - h - 60}" fill="{SKYLINE}"/>')
-    lines = "".join(f'<line x1="{cx + d}" y1="{base - h + 44}" x2="{cx + d}" y2="{base - 10}"/>'
-                    for d in (-12, 0, 12))
-    return body + crown + f'<g stroke="{GOLD}" stroke-width="4" opacity="0.7">{lines}</g>'
+    """The pointed tower on the Nile front: a glass body for its lower half,
+    then an open frame of two curved ribs, rungs and a central spine rising
+    to a point."""
+    h = 330
+    top = base - h
+    outline = (f"M{cx - 30},{base} C{cx - 40},{base - h * 0.45} {cx - 24},{base - h * 0.82} {cx},{top} "
+               f"C{cx + 24},{base - h * 0.82} {cx + 40},{base - h * 0.45} {cx + 30},{base} Z")
+    glass_top = base - h * 0.56
+    rungs = "".join(f'<line x1="{cx - 40}" y1="{y:.0f}" x2="{cx + 40}" y2="{y:.0f}"/>'
+                    for y in (glass_top - 26, glass_top - 54, glass_top - 82, glass_top - 108))
+    return (f'<defs><clipPath id="ntower"><path d="{outline}"/></clipPath></defs>'
+            # the glass body: the lower part of the shape, solid
+            f'<g clip-path="url(#ntower)">'
+            f'<rect x="{cx - 44}" y="{glass_top:.0f}" width="88" height="{base - glass_top:.0f}" fill="{SKYLINE}"/>'
+            f'<g stroke="{SKYLINE}" stroke-width="6">{rungs}</g></g>'
+            # the open frame: the two ribs and the spine
+            f'<path d="{outline}" fill="none" stroke="{SKYLINE}" stroke-width="9" stroke-linejoin="round"/>'
+            f'<line x1="{cx}" y1="{top - 6}" x2="{cx}" y2="{base}" stroke="{SKYLINE}" stroke-width="6"/>'
+            f'<circle cx="{cx}" cy="{top - 2}" r="6" fill="{SKYLINE}"/>'
+            # the glass, banded in gold like the egg
+            f'<g clip-path="url(#ntower)" stroke="{GOLD}" stroke-width="4" opacity="0.7">'
+            + "".join(f'<line x1="{cx - 44}" y1="{y:.0f}" x2="{cx + 44}" y2="{y:.0f}"/>'
+                      for y in (glass_top + 24, glass_top + 52, glass_top + 80, glass_top + 108))
+            + f'<line x1="{cx}" y1="{glass_top:.0f}" x2="{cx}" y2="{base}" stroke-width="3"/></g>')
 
 
 def _city():
