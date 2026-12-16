@@ -156,23 +156,46 @@ def _nilein(cx=318, base=HORIZON):
             + f'<circle cx="{cx}" cy="{spring - 118}" r="4" fill="{SKYLINE}"/>')
 
 
-def _university(cx=662, base=HORIZON):
-    """University of Khartoum (Gordon Memorial College): a crenellated gate
-    tower between two arcaded wings."""
-    th, tw = 190, 46
-    tower = (f'<rect x="{cx - tw / 2}" y="{base - th}" width="{tw}" height="{th}" fill="{SKYLINE}"/>'
-             + "".join(f'<rect x="{cx - tw / 2 + k * 17}" y="{base - th - 12}" width="12" height="12" fill="{SKYLINE}"/>'
-                       for k in range(3))
-             + f'<circle cx="{cx}" cy="{base - th + 40}" r="10" fill="{GOLD}"/>'
-             + f'<path d="M{cx - 9},{base} V{base - 40} A9,9 0 0 1 {cx + 9},{base - 40} V{base} Z" fill="{GOLD}" opacity="0.85"/>')
-    wings = ""
-    for x0 in (cx - tw / 2 - 74, cx + tw / 2):
-        wings += f'<rect x="{x0}" y="{base - 92}" width="74" height="92" fill="{SKYLINE}"/>'
-        for k in range(3):
-            ax = x0 + 14 + k * 23
-            wings += (f'<path d="M{ax - 7},{base - 14} V{base - 44} A7,7 0 0 1 {ax + 7},{base - 44} '
-                      f'V{base - 14} Z" fill="{GOLD}" opacity="0.7"/>')
-    return wings + tower
+def _university(cx=676, base=HORIZON, scale=1.2):
+    """The University of Khartoum gate: a brick clock tower with three
+    pointed openings and a clock in a pointed frame on top, a round canopy
+    at its foot, and a tall pointed arch on each side."""
+    tw, th = 40, 150
+    top = base - th
+    # the side arches: pointed outlines, open underneath
+    arches = ""
+    for sgn in (-1, 1):
+        a, b = cx + sgn * 31, cx + sgn * 64
+        lo, hi = min(a, b), max(a, b)
+        mid, ah = (lo + hi) / 2, 112
+        arches += (f'<path d="M{lo},{base} V{base - ah * 0.45} '
+                   f'Q{lo},{base - ah * 0.9} {mid},{base - ah} '
+                   f'Q{hi},{base - ah * 0.9} {hi},{base - ah * 0.45} V{base}" '
+                   f'fill="none" stroke="{SKYLINE}" stroke-width="10" stroke-linejoin="round"/>')
+    # the clock frame: a pointed arch standing on the tower
+    fy = top - 4
+    frame = (f'<path d="M{cx - 17},{fy} V{fy - 20} Q{cx - 17},{fy - 40} {cx},{fy - 50} '
+             f'Q{cx + 17},{fy - 40} {cx + 17},{fy - 20} V{fy}" fill="none" '
+             f'stroke="{SKYLINE}" stroke-width="7" stroke-linejoin="round"/>'
+             f'<circle cx="{cx}" cy="{fy - 22}" r="12" fill="{GOLD}" stroke="{SKYLINE}" stroke-width="3"/>'
+             f'<path d="M{cx},{fy - 30} V{fy - 22} H{cx + 6}" fill="none" stroke="{SKYLINE}" stroke-width="2.5"/>')
+    tower = (f'<rect x="{cx - tw / 2}" y="{top}" width="{tw}" height="{th}" fill="{SKYLINE}"/>'
+             f'<rect x="{cx - tw / 2 - 3}" y="{top - 6}" width="{tw + 6}" height="8" fill="{SKYLINE}"/>'
+             f'<rect x="{cx - tw / 2 - 3}" y="{top + 16}" width="{tw + 6}" height="4" fill="{GOLD}" opacity="0.8"/>')
+    # three tall pointed openings in the brick
+    for k in (-1, 0, 1):
+        ox, ow, oy = cx + k * 12, 4, top + 34
+        tower += (f'<path d="M{ox - ow},{oy + 52} V{oy + 8} Q{ox - ow},{oy + 2} {ox},{oy - 3} '
+                  f'Q{ox + ow},{oy + 2} {ox + ow},{oy + 8} V{oy + 52} Z" fill="{GOLD}" opacity="0.85"/>')
+    # the round canopy with its gold name band, on columns
+    cy = base - 50
+    canopy = (f'<rect x="{cx - 44}" y="{cy}" width="88" height="15" rx="7" fill="{SKYLINE}"/>'
+              f'<rect x="{cx - 36}" y="{cy + 5}" width="72" height="4" fill="{GOLD}"/>'
+              f'<rect x="{cx - 50}" y="{cy + 20}" width="100" height="8" rx="4" fill="{SKYLINE}"/>'
+              + "".join(f'<rect x="{x - 3}" y="{cy + 28}" width="6" height="{base - cy - 28}" fill="{SKYLINE}"/>'
+                        for x in (cx - 38, cx - 14, cx + 14, cx + 38)))
+    return (f'<g transform="translate({cx},{base}) scale({scale}) translate({-cx},{-base})">'
+            + arches + tower + frame + canopy + '</g>')
 
 
 def _nile_tower(cx=800, base=HORIZON):
