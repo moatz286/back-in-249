@@ -663,4 +663,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noInternetSignIn =>
       'No internet connection. Check your Wi-Fi or mobile data and try again.';
+
+  @override
+  String get blockedAccounts => 'Blocked accounts';
+
+  @override
+  String get noBlockedAccounts => 'You haven\'t blocked anyone.';
+
+  @override
+  String get searchPeople => 'Search people';
+
+  @override
+  String get followSuggestionsDone =>
+      'Done! Public accounts were followed. Private accounts will see your request.';
+
+  @override
+  String get followFailed =>
+      'Couldn\'t follow right now. Check your connection and try again.';
+
+  @override
+  String get followBack => 'Follow back';
+
+  @override
+  String get peopleYouMayKnow => 'People you may know';
+
+  @override
+  String get suggestedForYou => 'Suggested for you';
+
+  @override
+  String get followsYou => 'Follows you';
+
+  @override
+  String get seeAll => 'See all';
 }

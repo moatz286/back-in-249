@@ -161,38 +161,31 @@ class _ProfileState extends ConsumerState<ProfilePage>
             ),
           ],
         ],
-        title: isPrivate ? Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (isPrivate) ...{
-              Icon(
-                Icons.lock,
-                size: 20,
-                color: Colors.white,
-              )
-            },
-            SizedBox(width: 5,),
-            Text(
-              profileState.userDetails != null
-                  ? AppDirection.isRTL(context)
-                      ? "$handler@"
-                      : "@$handler"
-                  : localizations!.profile,
-              style: theme.textTheme.titleLarge
-                  ?.copyWith(color: Colors.white, fontSize: 16),
-                  softWrap: true,
+            if (isPrivate) ...[
+              const Icon(Icons.lock, size: 18, color: Colors.white),
+              const SizedBox(width: 5),
+            ],
+            // Flexible + ellipsis so a long handle shrinks between the
+            // leading/action buttons instead of painting underneath them.
+            Flexible(
+              child: Text(
+                profileState.userDetails != null
+                    ? AppDirection.isRTL(context)
+                        ? "$handler@"
+                        : "@$handler"
+                    : localizations!.profile,
+                style: theme.textTheme.titleLarge
+                    ?.copyWith(color: Colors.white, fontSize: 16),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
-        ) : Text(
-              profileState.userDetails != null
-                  ? AppDirection.isRTL(context)
-                      ? "$handler@"
-                      : "@$handler"
-                  : localizations!.profile,
-              style: theme.textTheme.titleLarge
-                  ?.copyWith(color: Colors.white, fontSize: 16),
-                  softWrap: true,
-            ),
+        ),
         centerTitle: true,
       ),
       body: isBlocked
@@ -227,6 +220,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
     // immediately after a request is sent and is what actually flips this
     // button on the requester's device.
     final bool isRequestSentToThisUser = profileState.hasSentRequest ||
+        ref.watch(pendingFollowRequestsProvider).contains(_userId) ||
         followRequests.any((request) =>
             request.followerId == currentUser && request.status == 'pending');
     final bool isOwnProfile = currentUser == _userId;

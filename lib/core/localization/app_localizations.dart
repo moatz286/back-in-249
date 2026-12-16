@@ -1363,6 +1363,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No internet connection. Check your Wi-Fi or mobile data and try again.'**
   String get noInternetSignIn;
+
+  /// No description provided for @blockedAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked accounts'**
+  String get blockedAccounts;
+
+  /// No description provided for @noBlockedAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t blocked anyone.'**
+  String get noBlockedAccounts;
+
+  /// No description provided for @searchPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Search people'**
+  String get searchPeople;
+
+  /// No description provided for @followSuggestionsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done! Public accounts were followed. Private accounts will see your request.'**
+  String get followSuggestionsDone;
+
+  /// No description provided for @followFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t follow right now. Check your connection and try again.'**
+  String get followFailed;
+
+  /// No description provided for @followBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow back'**
+  String get followBack;
+
+  /// No description provided for @peopleYouMayKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'People you may know'**
+  String get peopleYouMayKnow;
+
+  /// No description provided for @suggestedForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested for you'**
+  String get suggestedForYou;
+
+  /// No description provided for @followsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows you'**
+  String get followsYou;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
 }
 
 class _AppLocalizationsDelegate

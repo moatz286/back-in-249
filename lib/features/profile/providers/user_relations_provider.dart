@@ -8,6 +8,12 @@ import 'package:back_in_249/features/auth/providers/user_provider.dart';
 import 'package:back_in_249/features/notifications/services/notifications_channels.dart';
 import 'package:back_in_249/features/profile/providers/profile_provider.dart';
 
+/// Ids of private accounts this user has sent a follow request to during the
+/// session. Requesters can't read the target's `follow_requests`, so this is
+/// what lets search/suggestions/profile show "Requested" after the tap.
+final pendingFollowRequestsProvider =
+    StateProvider<Set<String>>((ref) => <String>{});
+
 class UserRelationsState {
   final String errorMessage;
 
@@ -115,12 +121,18 @@ class UserRelationsNotifier extends StateNotifier<UserRelationsState> {
     if (currentUserId == null) return;
 
     _ref.read(profileProvider(targetUserId).notifier).clearSentRequest();
+    _ref
+        .read(pendingFollowRequestsProvider.notifier)
+        .update((s) => {...s}..remove(targetUserId));
     try {
       await _userRepo.deleteFollowRequestsFrom(
           targetUserId: targetUserId, followerId: currentUserId);
     } catch (error) {
       // Revert the optimistic clear if the delete actually failed.
       _ref.read(profileProvider(targetUserId).notifier).markRequestSent();
+      _ref
+          .read(pendingFollowRequestsProvider.notifier)
+          .update((s) => {...s, targetUserId});
       state = state.copyWith(
           errorMessage: "Error cancelling follow request: ${error.toString()}");
     }
@@ -130,7 +142,12 @@ class UserRelationsNotifier extends StateNotifier<UserRelationsState> {
     if (userIdOrIds is String) {
       await _toggleSingleFollow(userIdOrIds);
     } else if (userIdOrIds is List<String>) {
-      await _toggleBulkFollow(userIdOrIds);
+      try {
+        await followMany(userIdOrIds);
+      } catch (error) {
+        state = state.copyWith(
+            errorMessage: "Error toggling follow: ${error.toString()}");
+      }
     } else {
       throw ArgumentError('toggleFollow accepts either String or List<String>');
     }
@@ -147,7 +164,7 @@ class UserRelationsNotifier extends StateNotifier<UserRelationsState> {
       DocumentSnapshot profileUserSnapshot = await profileUserRef.get();
       final userData =
           profileUserSnapshot.data() as Map<String, dynamic>? ?? {};
-      final bool isPrivate = userData['isPrivate'];
+      final bool isPrivate = userData['isPrivate'] == true;
       final bool isFollowing1 = await isFollowing(currentUserId, profileUserId);
 
       if (isFollowing1) {
@@ -164,6 +181,9 @@ class UserRelationsNotifier extends StateNotifier<UserRelationsState> {
           await _userRepo.addFollowRequest(
               targetUserId: profileUserId, followerId: currentUserId);
           _ref.read(profileProvider(profileUserId).notifier).markRequestSent();
+          _ref
+              .read(pendingFollowRequestsProvider.notifier)
+              .update((s) => {...s, profileUserId});
 
           final creatorDoc =
               await _firestore.collection('users').doc(currentUserId).get();
@@ -202,69 +222,72 @@ class UserRelationsNotifier extends StateNotifier<UserRelationsState> {
     }
   }
 
-  Future<void> _toggleBulkFollow(List<String> userIds) async {
-    try {
-      final currentUserId = _auth.currentUser?.uid;
-      if (currentUserId == null) return;
+  /// Follows public accounts and sends requests to private ones. Unlike
+  /// [toggleFollow], failures are thrown so the UI can tell the user, and the
+  /// result says how many of each happened.
+  Future<({int followed, int requested})> followMany(
+      List<String> userIds) async {
+    final currentUserId = _auth.currentUser?.uid;
+    if (currentUserId == null || userIds.isEmpty) {
+      return (followed: 0, requested: 0);
+    }
 
-      final userRef = _firestore.collection('users').doc(currentUserId);
-      final batch = _firestore.batch();
+    final userRef = _firestore.collection('users').doc(currentUserId);
 
-      // First get all the users' privacy statuses
-      final usersSnapshots = await _firestore
+    // whereIn accepts at most 30 ids -- chunk to be safe.
+    final docs = <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+    for (var i = 0; i < userIds.length; i += 30) {
+      final chunk = userIds.sublist(i, (i + 30).clamp(0, userIds.length));
+      final snap = await _firestore
           .collection('users')
-          .where(FieldPath.documentId, whereIn: userIds)
+          .where(FieldPath.documentId, whereIn: chunk)
           .get();
+      docs.addAll(snap.docs);
+    }
 
-      final privateUsers = <String>[];
-      final publicUsers = <String>[];
-
-      for (final doc in usersSnapshots.docs) {
-        final userData = doc.data();
-        if (userData['isPrivate'] == true) {
-          privateUsers.add(doc.id);
-        } else {
-          publicUsers.add(doc.id);
-        }
+    final privateUsers = <String>[];
+    final publicUsers = <String>[];
+    for (final doc in docs) {
+      if (doc.data()['isPrivate'] == true) {
+        privateUsers.add(doc.id);
+      } else {
+        publicUsers.add(doc.id);
       }
+    }
 
-      // Update current user's following list
+    final currentUserDoc = await userRef.get();
+    final senderName = (currentUserDoc.data() ?? {})['name'];
+
+    if (publicUsers.isNotEmpty) {
+      final batch = _firestore.batch();
       batch.update(userRef, {
         'following': FieldValue.arrayUnion(publicUsers),
       });
-
-      // Update public users' followers lists
       for (final userId in publicUsers) {
-        final profileUserRef = _firestore.collection('users').doc(userId);
-        batch.update(profileUserRef, {
+        batch.update(_firestore.collection('users').doc(userId), {
           'followers': FieldValue.arrayUnion([currentUserId]),
         });
       }
-
-      // Commit the batch for public users
       await batch.commit();
-
-      // Handle private users with follow requests
-      final currentUserDoc = await userRef.get();
-      final currentUserData = currentUserDoc.data() as Map<String, dynamic>;
-
-      for (final userId in privateUsers) {
-        // Add follow request
-        await _userRepo.addFollowRequest(
-            targetUserId: userId, followerId: currentUserId);
-        NotificationsServices.sendFollowRequestNotification(
-          senderId: currentUserId,
-          receiverId: userId,
-          senderName: currentUserData['name'],
-        );
-      }
-
-      // Refresh user details
-      await _ref.read(userProvider.notifier).fetchUserDetails(currentUserId);
-    } catch (error) {
-      state = state.copyWith(
-          errorMessage: "Error toggling follow: ${error.toString()}");
     }
+
+    for (final userId in privateUsers) {
+      await _userRepo.addFollowRequest(
+          targetUserId: userId, followerId: currentUserId);
+      NotificationsServices.sendFollowRequestNotification(
+        senderId: currentUserId,
+        receiverId: userId,
+        senderName: senderName,
+      );
+    }
+    if (privateUsers.isNotEmpty) {
+      _ref
+          .read(pendingFollowRequestsProvider.notifier)
+          .update((s) => {...s, ...privateUsers});
+    }
+
+    await _ref.read(userProvider.notifier).fetchUserDetails(currentUserId);
+    return (followed: publicUsers.length, requested: privateUsers.length);
   }
 
   Future<void> blockUser(String userIdToBlock) async {

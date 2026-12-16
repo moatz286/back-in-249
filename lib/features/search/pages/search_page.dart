@@ -10,6 +10,7 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 import 'package:back_in_249/features/feed/pages/post_page.dart';
 import 'package:back_in_249/features/profile/pages/profile.dart';
+import 'package:back_in_249/features/profile/widgets/follow_button.dart';
 import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:back_in_249/models/dirction.dart';
 import 'package:back_in_249/models/post.dart';
@@ -515,6 +516,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
                     ? Colors.white38
                     : theme.appBarTheme.backgroundColor,
               ),
+              trailing: FollowButton(userId: user.id),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) =>

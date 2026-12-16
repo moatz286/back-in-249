@@ -1,4 +1,5 @@
 import 'package:back_in_249/features/settings/pages/language_selection.dart';
+import 'package:back_in_249/features/settings/pages/blocked_accounts_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,6 +46,14 @@ class SettingsPage extends ConsumerWidget {
                 // Navigate to account settings page
                 Navigator.of(context).push(
                     MaterialPageRoute(builder: (ctx) => LanguageSelection()));
+              },
+            ),
+            ListTile(
+              title: Text(localizations.blockedAccounts),
+              trailing: const Icon(Icons.block_outlined),
+              onTap: () {
+                Navigator.of(context).push(MaterialPageRoute(
+                    builder: (ctx) => const BlockedAccountsPage()));
               },
             ),
             ListTile(

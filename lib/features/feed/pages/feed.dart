@@ -9,6 +9,7 @@ import 'package:back_in_249/features/feed/providers/post_provider.dart';
 import 'package:back_in_249/core/theme/theme_provider.dart';
 import 'package:back_in_249/features/feed/widgets/post_card.dart';
 import 'package:back_in_249/features/feed/widgets/native_ad_card.dart';
+import 'package:back_in_249/features/feed/widgets/follow_suggestions_strip.dart';
 import 'package:back_in_249/core/widgets/sudan_wallpaper.dart';
 import 'package:back_in_249/core/widgets/shimmer_box.dart';
 import 'package:back_in_249/core/widgets/empty_state.dart';
@@ -52,6 +53,7 @@ class _FeedState extends ConsumerState<Feed>
         child: RefreshIndicator.adaptive(
           onRefresh: () async {
             if (mounted) {
+              ref.invalidate(feedSuggestionsProvider);
               await ref.read(postProvider.notifier).fetchPosts();
             }
           },
@@ -173,12 +175,16 @@ class _FeedState extends ConsumerState<Feed>
     const adInterval = 8;
     final postCount = posts.length;
     final adCount = postCount ~/ adInterval;
-    final itemCount = postCount + adCount;
+    // One "People you may know / Follow back" carousel after the 3rd post.
+    final stripIndex = postCount < 3 ? postCount : 3;
+    final itemCount = postCount + adCount + 1;
 
     return ListView.builder(
       itemCount: itemCount,
       controller: _scrollController,
-      itemBuilder: (context, index) {
+      itemBuilder: (context, rawIndex) {
+        if (rawIndex == stripIndex) return const FollowSuggestionsStrip();
+        final index = rawIndex > stripIndex ? rawIndex - 1 : rawIndex;
         final groupSize = adInterval + 1;
         final isAdSlot =
             (index + 1) % groupSize == 0 && (index + 1) ~/ groupSize <= adCount;

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
@@ -54,45 +55,90 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     await NotificationsServices.createNotificationChannels();
     await init();
     await fetchNotifications(receiverId); // Use the provided receiverId
+    if (mounted) _listen();
+  }
+
+  StreamSubscription<QuerySnapshot>? _sub;
+  final Map<String, Map<String, dynamic>> _creatorCache = {};
+
+  Query get _query => _firestore
+      .collection('notifications')
+      .where('receiverId', isEqualTo: receiverId)
+      .limit(30)
+      .orderBy('timestamp', descending: true);
+
+  /// Keeps the list live: new pushes/reactions/follow requests show up in the
+  /// tab (and the badge) without having to reopen the app.
+  void _listen() {
+    _sub?.cancel();
+    _sub = _query.snapshots().listen(
+      (snap) async {
+        try {
+          final list = await _mapDocs(snap.docs);
+          if (!mounted) return;
+          state = state.copyWith(notifications: list, isLoading: false);
+        } catch (e) {
+          debugPrint('Notification stream map error: $e');
+        }
+      },
+      onError: (e) => debugPrint('Notification stream error: $e'),
+    );
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  Future<List<NotificationModel>> _mapDocs(
+      List<QueryDocumentSnapshot> docs) async {
+    return Future.wait(docs.map((doc) async {
+      final data = doc.data() as Map<String, dynamic>;
+      final creatorId = data['creatorId'] as String?;
+
+      Map<String, dynamic> creatorData = {};
+      if (creatorId != null) {
+        final cached = _creatorCache[creatorId];
+        if (cached != null) {
+          creatorData = cached;
+        } else {
+          final creatorDoc =
+              await _firestore.collection('users').doc(creatorId).get();
+          creatorData = creatorDoc.data() ?? {};
+          _creatorCache[creatorId] = creatorData;
+        }
+      }
+
+      return NotificationModel(
+        id: doc.id,
+        type: data['type'],
+        status: data['status'],
+        creatorId: data['creatorId'],
+        receiverId: data['receiverId'],
+        timestamp:
+            (data['timestamp'] as Timestamp?)?.toDate() ?? DateTime.now(),
+        creatorName: creatorData['name'],
+        creatorProfilePic: creatorData['profilePicUrl'] ??
+            'https://firebasestorage.googleapis.com/v0/b/back-in-249.appspot.com/o/user-placeholder.png?alt=media&token=48619f3b-a335-4866-a156-7a0edcf6d8bc',
+        postId: data['postId'],
+        isRead: data['read'] ?? false,
+      );
+    }));
   }
 
   Future<void> fetchNotifications(String receiverId) async {
     state = state.copyWith(isLoading: true);
     try {
-      QuerySnapshot snapshot = await _firestore
-          .collection('notifications')
-          .where('receiverId', isEqualTo: receiverId)
-          .limit(30)
-          .orderBy('timestamp', descending: true)
-          .get();
-
-      final notifications = await Future.wait(snapshot.docs.map((doc) async {
-        final data = doc.data() as Map<String, dynamic>;
-
-        // Fetch creator's details
-        final creatorDoc =
-            await _firestore.collection('users').doc(data['creatorId']).get();
-        final creatorData = creatorDoc.data() ?? {};
-
-        return NotificationModel(
-          id: doc.id,
-          type: data['type'],
-          status: data['status'],
-          creatorId: data['creatorId'],
-          receiverId: data['receiverId'],
-          timestamp: (data['timestamp'] as Timestamp).toDate(),
-          creatorName: creatorData['name'],
-          creatorProfilePic: creatorData['profilePicUrl'] ??
-              'https://firebasestorage.googleapis.com/v0/b/back-in-249.appspot.com/o/user-placeholder.png?alt=media&token=48619f3b-a335-4866-a156-7a0edcf6d8bc',
-          postId: data['postId'],
-          isRead: data['read'] ?? false,
-        );
-      }));
+      final snapshot = await _query.get();
+      final notifications = await _mapDocs(snapshot.docs);
+      if (!mounted) return;
       state = state.copyWith(notifications: notifications, isLoading: false);
-      // print(notificationProvide);
     } catch (e) {
+      if (!mounted) return;
       state = state.copyWith(
-          errorMessage: "Error fetching notifications: ${e.toString()}");
+          errorMessage: "Error fetching notifications: ${e.toString()}",
+          isLoading: false);
     }
   }
 

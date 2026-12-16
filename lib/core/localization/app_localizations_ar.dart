@@ -664,4 +664,35 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get noInternetSignIn =>
       'ما في اتصال بالإنترنت. اتأكد من الواي فاي أو بيانات الموبايل وجرّب تاني.';
+
+  @override
+  String get blockedAccounts => 'الحسابات المحظورة';
+
+  @override
+  String get noBlockedAccounts => 'ما عملت بلوك لأي زول.';
+
+  @override
+  String get searchPeople => 'ابحث عن ناس';
+
+  @override
+  String get followSuggestionsDone =>
+      'تمام! تابعنا الحسابات العامة، والحسابات الخاصة جاها طلب المتابعة.';
+
+  @override
+  String get followFailed => 'ما قدرنا نتابع هسّه. اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get followBack => 'تابعو بالمثل';
+
+  @override
+  String get peopleYouMayKnow => 'ناس ممكن تعرفهم';
+
+  @override
+  String get suggestedForYou => 'مقترح ليك';
+
+  @override
+  String get followsYou => 'بتابعك';
+
+  @override
+  String get seeAll => 'شوف الكل';
 }
