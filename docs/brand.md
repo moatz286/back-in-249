@@ -2,11 +2,21 @@
 
 ## The logo
 
-A painted Nubian doorway, the arched gate of a house in the north of Sudan
-with its band of painted triangles. Through the open door is home: the
-pyramids of Meroe at sunset, a date palm, and the Nile with a felucca on it.
+The Khartoum skyline at sunset, flat and geometric: Burj Al-Fateh (the
+Corinthia 'egg') in front of a gold sun, Al-Nilein Mosque with its ribbed
+shell dome and minaret, the University of Khartoum's gate tower and arcades,
+and a slim Nile-front tower. Across the front runs the Tuti suspension
+bridge, its deck painted with the Nubian band of triangles, and below it the
+pale White Nile and the deep Blue Nile meet at Al-Mogran.
 
-Beside it, "Back in 249" (249 is Sudan's calling code) and the Arabic line
+The colours, and the band, come from the first logo: a painted Nubian
+doorway looking out on the Meroe pyramids (still drawn by `mark()` in
+`tool/brand/build.py`). A blue-and-gold version of the skyline also exists
+(`assets/brand/app_icon_khartoum.svg`) but is not used.
+
+The skyline itself is drawn by `tool/brand/khartoum.py`.
+
+Beside it, "Back in 249" (249 is Sudan's calling code, filled with the Sudan flag: red, white and black stripes and the green triangle) and the Arabic line
 رجّعنا لسودان زمان, set in Reem Kufi.
 
 Everything is drawn by `tool/brand/build.py`; nothing is hand-exported:
@@ -22,10 +32,11 @@ website's logos, favicons and link-preview image.
 
 | File | Use |
 |---|---|
-| `logo_mark.svg` | The doorway alone: avatars, small spaces |
-| `logo_stacked_light.svg` / `_dark.svg` | Mark above the words: splash, posters |
-| `logo_horizontal_light.svg` / `_dark.svg` | Mark beside the words: headers |
-| `app_icon.svg` | The square app icon |
+| `logo_mark.svg` | The rounded icon alone: avatars, small spaces |
+| `logo_stacked_light.svg` / `_dark.svg` | Icon above the words: splash, posters |
+| `logo_horizontal_light.svg` / `_dark.svg` | Icon beside the words: headers |
+| `app_icon.svg` | The square app icon (full bleed; launchers round it) |
+| `android_foreground.svg` / `android_monochrome.svg` | Android adaptive and themed icon layers |
 | `play_store_icon_512.png` | Upload to the Play Console store listing |
 
 ## Colours
@@ -57,11 +68,5 @@ Reem Kufi, SIL Open Font License (`tool/brand/fonts/OFL.txt`).
 
 - The logo, icon and splash: [brand/logo-preview.png](brand/logo-preview.png)
 - The website in Arabic: [brand/website-preview.png](brand/website-preview.png)
-- The alternative Khartoum skyline icon (`tool/brand/khartoum.py`), not in
-  use yet: Burj Al-Fateh, Al-Nilein Mosque, the University of Khartoum, a
-  Nile-front tower and the Tuti bridge over the meeting of the two Niles.
-  - Blue and gold (`assets/brand/app_icon_khartoum.svg`):
-    [brand/khartoum-icon-preview.png](brand/khartoum-icon-preview.png)
-  - The mix, in the doorway logo's colours (`--mix`,
-    `assets/brand/app_icon_khartoum_mix.svg`):
-    [brand/khartoum-mix-icon-preview.png](brand/khartoum-mix-icon-preview.png)
+- The icon on its own, at launcher sizes: [brand/khartoum-mix-icon-preview.png](brand/khartoum-mix-icon-preview.png)
+- The unused blue-and-gold version: [brand/khartoum-icon-preview.png](brand/khartoum-icon-preview.png)

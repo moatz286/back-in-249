@@ -71,8 +71,8 @@ class _AboutAppPageState extends ConsumerState<AboutAppPage> {
           padding: const EdgeInsets.all(16.0),
           child: ListView(
             children: [
-              // The logo: a painted Nubian doorway looking out on the Meroe
-              // pyramids and the Nile (drawn by tool/brand/build.py).
+              // The logo: the Khartoum skyline over the Tuti bridge and the
+              // meeting of the two Niles (drawn by tool/brand/build.py).
               Center(
                 child: Image.asset(
                   'assets/images/logo_mark.png',

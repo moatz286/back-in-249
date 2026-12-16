@@ -174,8 +174,8 @@ class _HomeScreenState extends ConsumerState<Home> {
         profilePicUrl: picture,
         name: name,
       ),
-      // Teal like the app bar, with the logo's Nubian doorway standing at
-      // the far end and the painted band along the bottom.
+      // Teal like the app bar, with the logo (the Khartoum skyline) at the
+      // far end and the painted band along the bottom.
       decoration: BoxDecoration(
         color: theme.appBarTheme.backgroundColor,
         image: const DecorationImage(

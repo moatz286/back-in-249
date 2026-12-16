@@ -6,10 +6,12 @@
                                                 # also writes the website's
                                                 # logos and favicons
 
-The mark is a painted Nubian doorway, the arched gate of a house in the north
-of Sudan with its band of painted triangles. Through the open door is home:
-the pyramids of Meroe at sunset, a date palm, and the Nile with a felucca on
-it. The words are set in Reem Kufi (SIL Open Font License, fonts/OFL.txt) and
+The icon is the Khartoum skyline (drawn by khartoum.py) in the brand colours:
+Burj Al-Fateh in front of a gold sun, Al-Nilein Mosque, the University of
+Khartoum and a Nile-front tower, above the Tuti bridge, whose deck carries
+the Nubian band of painted triangles, and the meeting of the White and Blue
+Niles. The colours come from the earlier logo, a painted Nubian doorway,
+which is still drawn here (mark()). The words are set in Reem Kufi (SIL Open Font License, fonts/OFL.txt) and
 turned into outlines, so the SVGs need no font to display.
 
 Needs Python 3 with fonttools and uharfbuzz (pip install fonttools uharfbuzz)
@@ -102,6 +104,9 @@ def text_el(text, size, x, y, fill, anchor="start"):
 
 
 # --------------------------------------------------------------------- mark
+#
+# The Nubian doorway: the logo before the Khartoum skyline, kept so it can
+# still be drawn (mark_svg() once used it).
 #
 # The mark is drawn in a 600 x 760 box: the doorway is 600 wide and 720 tall
 # with a round top, standing on a 40-high step.
@@ -245,44 +250,110 @@ def svg(w, h, body, bg=None):
             f'viewBox="0 0 {w} {h}">{rect}{body}</svg>')
 
 
-def _icon_bg(size):
-    return (f'<defs><radialGradient id="bg" cx="0.5" cy="0.42" r="0.7">'
-            f'<stop offset="0" stop-color="{TEAL_LIGHT}"/>'
-            f'<stop offset="1" stop-color="{TEAL}"/></radialGradient></defs>'
-            f'<rect width="{size}" height="{size}" fill="url(#bg)"/>')
+# The icon is the Khartoum skyline in the brand colours (khartoum.py):
+# Burj Al-Fateh before a gold sun, Al-Nilein Mosque, the University of
+# Khartoum and a Nile-front tower, over the Tuti bridge and the meeting of
+# the two Niles. Imported here, not at the top, as khartoum.py uses this
+# file's svg() and render().
+
+ICON_RADIUS = 0.225  # corner radius of the rounded icon used in the logos
 
 
-def icon_svg(size=1024, mark_h=0.66):
-    """Full-bleed square app icon (iOS, web, store listing)."""
-    h = size * mark_h
-    w = h * BOX_W / BOX_H
-    return svg(size, size, _icon_bg(size)
-               + mark_group((size - w) / 2, (size - h) / 2 + size * 0.01, h))
+def _skyline():
+    import khartoum
+    if not khartoum._mix:
+        khartoum.use_mix()
+    return khartoum
+
+
+def _framed(body, size, scale):
+    """Body (drawn in the 1024 box) scaled into a size x size square, shrunk
+    by `scale` about the centre."""
+    s = size / 1024 * scale
+    off = size * (1 - scale) / 2
+    return f'<g transform="translate({off:.2f},{off:.2f}) scale({s:.5f})">{body}</g>'
+
+
+def _ext(scale):
+    """How far past the 1024 box to draw, so a scene shrunk by `scale` still
+    fills its whole square."""
+    return math.ceil((1 - scale) / scale * 512) + 2
+
+
+def icon_group(x, y, size, rounded=True):
+    """The icon, size x size, top-left at x, y; rounded like a launcher icon."""
+    body = _framed(_skyline().scene(), size, 1)
+    if rounded:
+        body = (f'<defs><clipPath id="iconsq"><rect width="{size}" height="{size}" '
+                f'rx="{size * ICON_RADIUS:.1f}"/></clipPath></defs>'
+                f'<g clip-path="url(#iconsq)">{body}</g>')
+    return f'<g transform="translate({x:.2f},{y:.2f})">{body}</g>'
+
+
+def icon_svg(size=1024, scale=1.0, rounded=False):
+    """Full-bleed square app icon (iOS, web, store listing). scale < 1 draws
+    the scene smaller, with the sky and rivers carried on to the edges: for
+    maskable web icons, whose launchers crop to a central circle."""
+    if rounded:
+        return svg(size, size, icon_group(0, 0, size))
+    return svg(size, size, _framed(_skyline().scene(_ext(scale)), size, scale))
+
+
+# Android adaptive icons are 108 dp square, of which launchers show about the
+# middle 72 dp, cut to their own shape.
+ADAPTIVE_SCALE = 0.68
 
 
 def adaptive_fg_svg(size=1024, mono=False):
-    """Android adaptive-icon foreground: the mark inside the 66/108 safe zone."""
-    h = size * 0.56
-    w = h * BOX_W / BOX_H
-    return svg(size, size, mark_group((size - w) / 2, (size - h) / 2, h, mono))
+    """Android adaptive-icon foreground: the skyline and the bridge. Mono is
+    the same shapes in one flat colour, for Android 13's themed icons."""
+    import re
+    front = _skyline().layers(_ext(ADAPTIVE_SCALE))[1]
+    if mono:
+        front = re.sub(r'(fill|stroke)="#[0-9A-Fa-f]{3,6}"', r'\1="#000"', front)
+        front = front.replace('opacity="0.35"', 'opacity="0"')
+    return svg(size, size, _framed(front, size, ADAPTIVE_SCALE))
 
 
 def adaptive_bg_svg(size=1024):
-    return svg(size, size, _icon_bg(size))
+    """Android adaptive-icon background: the sky, the sun and the rivers."""
+    back = _skyline().layers(_ext(ADAPTIVE_SCALE))[0]
+    return svg(size, size, _framed(back, size, ADAPTIVE_SCALE))
 
 
 def wordmark(x, y, size, dark=False, anchor="start"):
-    """'Back in 249', baseline at y. Returns (svg, width)."""
+    """'Back in 249', baseline at y, the number in the Sudan flag's colours.
+    Returns (svg, width)."""
     ink = SAND if dark else TEAL
-    num = "#E9774F" if dark else TERRACOTTA
     _, w1 = text_path("Back in ", size, 0, 0)
     _, w2 = text_path("249", size, 0, 0)
     total = w1 + w2
     if anchor == "middle":
         x -= total / 2
     a, _ = text_el("Back in ", size, x, y, ink)
-    b, _ = text_el("249", size, x + w1, y, num)
-    return a + b, total
+    return a + flag_number(x + w1, y, size, dark), total
+
+
+# The Sudan flag: red, white and black stripes, a green triangle at the hoist.
+FLAG_RED, FLAG_WHITE, FLAG_BLACK, FLAG_GREEN = "#D21034", "#FFFFFF", "#000000", "#007229"
+
+
+def flag_number(x, y, size, dark=False):
+    """'249' filled with the Sudan flag, baseline at y, with a thin outline so
+    the white stripe shows on light backgrounds and the black on dark ones."""
+    d, w = text_path("249", size, x, y)
+    top, bottom = y - size * 0.74, y + size * 0.03
+    band = (bottom - top) / 3
+    outline = SAND if dark else INK
+    return (f'<defs><clipPath id="flag249"><path d="{d}"/></clipPath></defs>'
+            f'<path d="{d}" fill="none" stroke="{outline}" stroke-width="{size * 0.045:.1f}" '
+            f'stroke-linejoin="round"/>'
+            f'<g clip-path="url(#flag249)">'
+            f'<rect x="{x - 2:.1f}" y="{top:.1f}" width="{w + 4:.1f}" height="{band:.1f}" fill="{FLAG_RED}"/>'
+            f'<rect x="{x - 2:.1f}" y="{top + band:.1f}" width="{w + 4:.1f}" height="{band:.1f}" fill="{FLAG_WHITE}"/>'
+            f'<rect x="{x - 2:.1f}" y="{top + 2 * band:.1f}" width="{w + 4:.1f}" height="{band + 2:.1f}" fill="{FLAG_BLACK}"/>'
+            f'<polygon points="{x - 2:.1f},{top:.1f} {x + w * 0.36:.1f},{(top + bottom) / 2:.1f} '
+            f'{x - 2:.1f},{bottom + 2:.1f}" fill="{FLAG_GREEN}"/></g>')
 
 
 def zigzag(x, y, width, h=14, colours=(TERRACOTTA, GOLD, TEAL)):
@@ -302,10 +373,9 @@ def tagline(x, y, size, dark=False, anchor="middle"):
 
 
 def stacked_svg(dark=False, w=1000, h=1000, bg=None):
-    """Mark above the words: splash screen and loading screen."""
-    mh = h * 0.50
-    mw = mh * BOX_W / BOX_H
-    body = mark_group((w - mw) / 2, h * 0.04, mh)
+    """Icon above the words: splash screen and loading screen."""
+    ih = h * 0.50
+    body = icon_group((w - ih) / 2, h * 0.04, ih)
     words, ww = wordmark(w / 2, h * 0.72, h * 0.13, dark, anchor="middle")
     body += words
     body += zigzag(w / 2 - ww / 2, h * 0.765, ww, h=h * 0.022)
@@ -314,20 +384,19 @@ def stacked_svg(dark=False, w=1000, h=1000, bg=None):
 
 
 def horizontal_svg(dark=False, h=200):
-    """Mark beside the words: website navbar and headers."""
-    mh = h
-    mw = mh * BOX_W / BOX_H
+    """Icon beside the words: website navbar and headers."""
+    mw = h
     gap = h * 0.12
     words, ww = wordmark(mw + gap, h * 0.56, h * 0.42, dark)
     zz = zigzag(mw + gap, h * 0.63, ww, h=h * 0.06)
     t, tw = tagline(mw + gap + ww, h * 0.95, h * 0.24, dark, anchor="end")
     w = mw + gap + max(ww, tw) + 4
-    return svg(round(w), h, mark_group(0, 0, mh) + words + zz + t)
+    return svg(round(w), h, icon_group(0, 0, h) + words + zz + t)
 
 
 def mark_svg(h=760):
-    w = h * BOX_W / BOX_H
-    return svg(round(w + 2 * h * 0.08), h, mark_group(h * 0.08, 0, h))
+    """The rounded icon alone: in the app, and the website's small logo."""
+    return svg(h, h, icon_group(0, 0, h))
 
 
 # ------------------------------------------------------------------ render
@@ -393,15 +462,14 @@ def preview(out):
         (stacked_svg(False, 512, 512, bg="#EEE6D8"), 512, 512),
         (stacked_svg(True, 512, 512, bg="#13211F"), 512, 512),
     ]
-    jobs = [(s, os.path.join(os.path.dirname(out), f"_p{i}.png"), w, h)
-            for i, (s, w, h) in enumerate(rows)]
+    d = tempfile.mkdtemp()
+    jobs = [(s, os.path.join(d, f"_p{i}.png"), w, h) for i, (s, w, h) in enumerate(rows)]
     hs = horizontal_svg(False, 160)
-    jobs.append((hs, os.path.join(os.path.dirname(out), "_p3.png"), *_size_of(hs)))
-    small = icon_svg(1024)
+    jobs.append((hs, os.path.join(d, "_p3.png"), *_size_of(hs)))
+    small = icon_svg(1024, rounded=True)
     for i, sz in enumerate((48, 96)):
-        jobs.append((small, os.path.join(os.path.dirname(out), f"_s{i}.png"), sz, sz))
+        jobs.append((small, os.path.join(d, f"_s{i}.png"), sz, sz))
     render(jobs)
-    d = os.path.dirname(out)
     subprocess.run(["convert", f"{d}/_p0.png", f"{d}/_p1.png", f"{d}/_p2.png", "+append",
                     "(", f"{d}/_p3.png", "-background", "#F8F6F0", "-gravity", "center",
                     "-extent", "1536x200", ")",
@@ -438,13 +506,13 @@ def build_app():
     for name, text in masters.items():
         write(os.path.join(BRAND_DIR, name), text)
     jobs.append((icon_svg(), os.path.join(BRAND_DIR, "play_store_icon_512.png"), 512, 512))
-    jobs.append((mark_svg(), os.path.join(ROOT, "assets", "images", "logo_mark.png"),
-                 *[round(v * 512 / 760) for v in _size_of(mark_svg())]))
+    jobs.append((mark_svg(), os.path.join(ROOT, "assets", "images", "logo_mark.png"), 512, 512))
 
     # Android launcher icons
     for dens, k in DENSITIES.items():
         d = os.path.join(ANDROID_RES, f"mipmap-{dens}")
-        jobs.append((icon_svg(), os.path.join(d, "ic_launcher.png"), round(48 * k), round(48 * k)))
+        # older Android shows this as it is: give it the rounded corners
+        jobs.append((icon_svg(rounded=True), os.path.join(d, "ic_launcher.png"), round(48 * k), round(48 * k)))
         a = round(108 * k)
         jobs.append((adaptive_fg_svg(), os.path.join(d, "ic_launcher_foreground.png"), a, a))
         jobs.append((adaptive_bg_svg(), os.path.join(d, "ic_launcher_background.png"), a, a))
@@ -476,7 +544,7 @@ def build_app():
     web = os.path.join(ROOT, "web")
     for px in (192, 512):
         jobs.append((icon_svg(), os.path.join(web, "icons", f"Icon-{px}.png"), px, px))
-        jobs.append((icon_svg(mark_h=0.5), os.path.join(web, "icons", f"Icon-maskable-{px}.png"), px, px))
+        jobs.append((icon_svg(scale=0.8), os.path.join(web, "icons", f"Icon-maskable-{px}.png"), px, px))
     jobs.append((icon_svg(), os.path.join(web, "icons", "apple-touch-icon.png"), 180, 180))
     jobs.append((icon_svg(), os.path.join(web, "favicon.png"), 32, 32))
     for k in (1, 2, 3, 4):
@@ -509,13 +577,13 @@ def _write_ios_launch_contents():
 
 
 def og_svg(w=1200, h=630):
-    """The link-preview card: the stacked logo on the sand wall, with a
-    painted band top and bottom."""
+    """The link-preview card: the icon and the words on the sand wall, with
+    a painted band top and bottom."""
     body = zigzag(0, 0, w, h=22, colours=(TERRACOTTA, GOLD, TEAL))
     body += zigzag(0, h - 22, w, h=22, colours=(TEAL, GOLD, TERRACOTTA))
-    mh = h * 0.70
-    body += mark_group(90, (h - mh) / 2, mh)
-    x = 90 + mh * BOX_W / BOX_H + 70
+    ih = h * 0.66
+    body += icon_group(90, (h - ih) / 2, ih)
+    x = 90 + ih + 70
     words, ww = wordmark(x, h * 0.47, 104)
     body += words + zigzag(x, h * 0.53, ww, h=18)
     t, _ = tagline(x + ww, h * 0.72, 64, anchor="end")

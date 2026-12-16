@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:back_in_249/core/theme/theme.dart';
 
 /// The band of painted triangles from the walls and doorways of Nubian
-/// houses in the north of Sudan, also around the doorway in the app's logo.
+/// houses in the north of Sudan, also along the bridge deck in the app's logo.
 ///
 /// [NubianBand] draws it as a strip; [NubianBandBorder] paints it along the
 /// bottom edge of any [Material] shape, which is how every app bar gets it

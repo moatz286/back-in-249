@@ -23,7 +23,8 @@ class AppRadius {
   static const double large = 16;
 }
 
-/// The brand palette, shared with the logo (tool/brand/build.py): the teal
+/// The brand palette, shared with the logo (tool/brand/build.py) and first
+/// drawn from the earlier Nubian doorway logo: the teal
 /// of a painted Nubian door, the sand and terracotta of mud-brick walls and
 /// the Meroe pyramids, the gold of a Sudanese sunset and the blue of the Nile.
 class BrandColors {

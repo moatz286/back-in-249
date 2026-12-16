@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 /// A ring swept in the Sudanese flag's colors (red, white, black, green)
-/// that slowly rotates around the logo's doorway -- replaces the plain
+/// that slowly rotates around the logo -- replaces the plain
 /// pulsing-scale animation with something that reads as Sudanese rather
 /// than generic.
 class _FlagRingPainter extends CustomPainter {
@@ -129,7 +129,7 @@ class LoadingIndicatorState extends State<LoadingIndicator>
               ),
               AnimatedBuilder(
                 animation: _breathe,
-                // The logo's Nubian doorway, breathing inside the flag ring.
+                // The logo, breathing inside the flag ring.
                 child: Image.asset(
                   'assets/images/logo_mark.png',
                   height: 62,

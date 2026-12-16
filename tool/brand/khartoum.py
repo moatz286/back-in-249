@@ -13,6 +13,7 @@ Drawn on a 1024 canvas. Everything important sits inside the central circle
 Android keeps for adaptive icons (about 66% of the width).
 """
 
+import math
 import os
 import subprocess
 import sys
@@ -46,7 +47,7 @@ HORIZON = 640           # where the buildings stand
 DECK = 700              # the bridge deck
 
 
-def _sky():
+def _sky(ext=0):
     return f"""
     <defs>
       <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
@@ -58,20 +59,24 @@ def _sky():
         <stop offset="1" stop-color="{GOLD}"/>
       </radialGradient>
     </defs>
-    <rect width="1024" height="1024" fill="url(#sky)"/>"""
+    <rect x="{-ext}" y="{-ext}" width="{1024 + 2 * ext}" height="{1024 + 2 * ext}" fill="url(#sky)"/>"""
 
 
 def _sun():
     return f'<circle cx="512" cy="{HORIZON - 110}" r="196" fill="url(#sun)"/>'
 
 
-def _rivers():
+def _rivers(ext=0):
     """The White Nile from the left, the Blue Nile from the right, meeting
-    in the middle and running on north as one."""
+    in the middle and running on north as one. ext carries them on past the
+    edges of the 1024 square, for Android's oversized icon layers."""
+    lean = ext * 0.15  # the rivers keep their slant past the bottom edge
     return f"""
-    <rect x="0" y="{HORIZON}" width="1024" height="{1024 - HORIZON}" fill="{BLUE_NILE}"/>
-    <path d="M0,{HORIZON} H470 C450,780 330,900 300,1024 H0 Z" fill="{WHITE_NILE}"/>
-    <path d="M300,1024 C330,900 450,780 470,{HORIZON} H512 C500,790 420,920 400,1024 Z"
+    <rect x="{-ext}" y="{HORIZON}" width="{1024 + 2 * ext}" height="{1024 - HORIZON + ext}" fill="{BLUE_NILE}"/>
+    <path d="M{-ext},{HORIZON} H470 C450,780 330,900 300,1024 L{300 - lean},{1024 + ext} H{-ext} Z"
+          fill="{WHITE_NILE}"/>
+    <path d="M300,1024 C330,900 450,780 470,{HORIZON} H512 C500,790 420,920 400,1024
+             L{400 - lean},{1024 + ext} H{300 - lean} Z"
           fill="{"#86B9C6" if _mix else "#6FA6CF"}"/>
     <g stroke="{GOLD}" stroke-width="10" stroke-linecap="round" opacity="0.9">
       <line x1="452" y1="772" x2="572" y2="772"/>
@@ -154,18 +159,19 @@ def _city():
                    for x, h, w in blocks)
 
 
-def _deck():
+def _deck(ext=0):
     if not _mix:
-        return f'<rect x="0" y="{DECK}" width="1024" height="20" fill="{GOLD}"/>'
+        return f'<rect x="{-ext}" y="{DECK}" width="{1024 + 2 * ext}" height="20" fill="{GOLD}"/>'
     # the Nubian band: terracotta, gold and sand triangles on a dark deck
-    cols, n = ("#C4512E", "#E9A23B", "#F4E7CF"), 32
-    st = 1024 / n
-    return (f'<rect x="0" y="{DECK}" width="1024" height="24" fill="#13211F"/>'
+    cols, st = ("#C4512E", "#E9A23B", "#F4E7CF"), 32
+    first, last = -math.ceil(ext / st), math.ceil((1024 + ext) / st)
+    return (f'<rect x="{-ext}" y="{DECK}" width="{1024 + 2 * ext}" height="24" fill="#13211F"/>'
             + "".join(f'<polygon points="{i * st:.1f},{DECK + 24} {i * st + st / 2:.1f},{DECK + 2} '
-                      f'{(i + 1) * st:.1f},{DECK + 24}" fill="{cols[i % 3]}"/>' for i in range(n)))
+                      f'{(i + 1) * st:.1f},{DECK + 24}" fill="{cols[i % 3]}"/>'
+                      for i in range(first, last)))
 
 
-def _bridge():
+def _bridge(ext=0):
     """The Tuti suspension bridge: two gate-shaped pylons, the main cable
     sagging between them, hangers down to the deck."""
     left, right, top = 150, 874, 548
@@ -186,20 +192,32 @@ def _bridge():
                 f'H{x + 12} V{top + 30} H{x - 12} V{DECK + 30} Z" fill="{GOLD}"/>')
     return (f'<g stroke="{GOLD}" stroke-width="5" opacity="0.9">{"".join(hangers)}</g>'
             f'<path d="{cable}" stroke="{GOLD}" stroke-width="12" fill="none" stroke-linecap="round"/>'
-            + _deck()
-            + f'<rect x="0" y="{DECK + 20}" width="1024" height="8" fill="{SKYLINE}" opacity="0.35"/>'
+            + _deck(ext)
+            + f'<rect x="{-ext}" y="{DECK + 20}" width="{1024 + 2 * ext}" height="8" fill="{SKYLINE}" opacity="0.35"/>'
             + pylon(left) + pylon(right))
 
 
-def scene():
+def layers(ext=0):
+    """The scene as two layers, in the 1024 box: behind (sky, sun, rivers)
+    and in front (the skyline and the bridge). ext draws the sky, rivers and
+    deck that far past every edge."""
     # the skyline is drawn a little larger than life, around its foot, so
     # the landmarks still read at launcher size
     grow = f"translate(512,{HORIZON}) scale(1.2) translate(-512,-{HORIZON})"
-    return (_sky() + _rivers()
-            + f'<defs><clipPath id="land"><rect width="1024" height="{HORIZON}"/></clipPath></defs>'
-            + f'<g clip-path="url(#land)"><g transform="{grow}">'
-            + f'{_sun() + _city() + _nilein() + _university() + _nile_tower() + _corinthia()}</g></g>'
-            + _bridge())
+
+    def above_water(cid, body):
+        return (f'<defs><clipPath id="{cid}"><rect x="{-ext}" y="{-ext}" width="{1024 + 2 * ext}" '
+                f'height="{HORIZON + ext}"/></clipPath></defs>'
+                f'<g clip-path="url(#{cid})"><g transform="{grow}">{body}</g></g>')
+    back = _sky(ext) + _rivers(ext) + above_water("sunclip", _sun())
+    front = (above_water("land", _city() + _nilein() + _university() + _nile_tower() + _corinthia())
+             + _bridge(ext))
+    return back, front
+
+
+def scene(ext=0):
+    back, front = layers(ext)
+    return back + front
 
 
 def icon_svg(size=1024, rounded=True):

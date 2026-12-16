@@ -72,8 +72,8 @@ flutter_native_splash:
   # sand words on the night one.
   image: assets/images/splash.png
   image_dark: assets/images/splash_dark.png
-  # Android 12+ only allows a colour and a centred icon: the launcher icon's
-  # Nubian doorway on the logo's teal.
+  # Android 12+ only allows a colour and a centred icon: the launcher icon
+  # (the Khartoum skyline) on the logo's teal.
   android_12:
     color: "#1E6B63"
     color_dark: "#13211F"
