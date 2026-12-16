@@ -103,7 +103,8 @@ void main() {
         (await firestore.collection('posts').doc('docId1').get()).exists, isFalse);
   });
 
-  test('fetchFollowingPosts never returns the same post twice', () async {
+  test('fetchFollowingPosts pages newest-first and never repeats a post',
+      () async {
     final firestore = FakeFirebaseFirestore();
     // The user's own uid is already in `following`, and listed twice, and the
     // list is long enough to span two whereIn chunks.
@@ -113,19 +114,32 @@ void main() {
       ...List.generate(40, (i) => 'followed_$i'),
     ];
     await firestore.collection('users').doc('u1').set({'following': following});
-    await firestore.collection('posts').doc('own').set(_post('own', 'u1').toMap());
+    await firestore.collection('posts').doc('own').set(
+        _post('own', 'u1').copyWith(timestamp: DateTime(2024, 3, 1)).toMap());
     for (var i = 0; i < 40; i++) {
-      await firestore
-          .collection('posts')
-          .doc('p$i')
-          .set(_post('p$i', 'followed_$i').toMap());
+      await firestore.collection('posts').doc('p$i').set(_post('p$i', 'followed_$i')
+          .copyWith(timestamp: DateTime(2024, 2, 1).add(Duration(hours: i)))
+          .toMap());
     }
     final repo = PostRepository(firestore: firestore);
 
-    final posts = await repo.fetchFollowingPosts('u1');
+    final first = await repo.fetchFollowingPosts('u1');
+    expect(first!.length, PostRepository.feedPageSize);
+    expect(repo.feedHasMore, isTrue);
+    expect(first.first.id, 'own'); // newest
+    final sorted = [...first]..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    expect(first.map((p) => p.id), sorted.map((p) => p.id));
 
-    expect(posts!.length, 41);
-    expect(posts.map((p) => p.id).toSet().length, 41);
+    final second = await repo.fetchFollowingPosts('u1', before: first.last.timestamp);
+    // The cursor is inclusive (so posts sharing a timestamp are never
+    // skipped): the boundary post comes back and the caller drops it.
+    final firstIds = first.map((p) => p.id).toSet();
+    final fresh = second!.where((p) => !firstIds.contains(p.id)).toList();
+    expect(fresh.length, 41 - PostRepository.feedPageSize);
+    expect(repo.feedHasMore, isFalse);
+
+    final all = [...first, ...fresh];
+    expect(all.map((p) => p.id).toSet().length, 41);
   });
 
   group('offline operations', () {

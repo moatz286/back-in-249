@@ -60,10 +60,12 @@ void main() {
     final following = List.generate(35, (i) => 'followed_$i');
     await firestore.collection('users').doc('u1').set({'following': following});
 
-    for (final userId in following) {
-      await firestore.collection('posts').doc('post_$userId').set(
-            _postMap('post_$userId', userId),
-          );
+    for (var i = 0; i < following.length; i++) {
+      final userId = following[i];
+      await firestore.collection('posts').doc('post_$userId').set({
+        ..._postMap('post_$userId', userId),
+        'timestamp': DateTime(2024, 1, 15).add(Duration(minutes: i)),
+      });
     }
     // Also add a post from the current user, who fetchPosts adds to the
     // following list itself.
@@ -89,10 +91,16 @@ void main() {
     final state = container.read(postProvider);
 
     expect(state.errorMessage, isEmpty);
-    // 35 followed users + the current user = 36 posts total.
-    expect(state.postsFromFollowers.length, 36);
+    // 35 followed users + the current user = 36 posts: the first page holds
+    // 30, the rest arrive with loadMore().
+    expect(state.postsFromFollowers.length, 30);
+    expect(state.hasMore, isTrue);
+    await container.read(postProvider.notifier).loadMore();
+    final all = container.read(postProvider);
+    expect(all.postsFromFollowers.length, 36);
+    expect(all.hasMore, isFalse);
     expect(
-      state.postsFromFollowers.map((p) => p.id).toSet(),
+      all.postsFromFollowers.map((p) => p.id).toSet(),
       {...following.map((u) => 'post_$u'), 'post_u1'},
     );
   });

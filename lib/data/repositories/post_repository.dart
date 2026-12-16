@@ -14,8 +14,11 @@ import 'package:back_in_249/data/local/database_helper.dart';
 /// still owns state transitions and calls these methods to get data or
 /// perform writes.
 class PostRepository {
-  static const _feedChunkLimit = 60;
-  static const _feedMaxPosts = 120;
+  /// Posts per feed page (the first page and each "load more").
+  static const feedPageSize = 30;
+
+  /// Whether older posts exist beyond the page [fetchFollowingPosts] last returned.
+  bool feedHasMore = false;
 
   FirebaseFirestore? _firestoreOverride;
   FirebaseStorage? _storageOverride;
@@ -52,18 +55,22 @@ class PostRepository {
   /// limit), merging the results, and purging any imageless posts along the
   /// way. Returns null if the user's own Firestore doc doesn't exist.
   ///
-  /// Only the newest posts are read: at most [_feedChunkLimit] per group of 30
-  /// followed accounts, and [_feedMaxPosts] overall, so opening or refreshing
-  /// the feed no longer downloads every post ever made (cost and time used to
-  /// grow with the account's history). Needs the (userId, timestamp desc)
-  /// composite index in firestore.indexes.json.
-  Future<List<PostModel>?> fetchFollowingPosts(String currentUserId) async {
+  /// Reads one page, newest first: [feedPageSize] posts, or the next
+  /// [feedPageSize] older than [before] when paging. Each group of 30 followed
+  /// accounts is asked for its newest page and the groups are merged, which
+  /// gives the same result as one big query. [feedHasMore] says whether older
+  /// posts remain. Needs the (userId, timestamp desc) composite index in
+  /// firestore.indexes.json.
+  Future<List<PostModel>?> fetchFollowingPosts(String currentUserId,
+      {DateTime? before}) async {
     // We're online here, so first replay anything queued while offline;
     // otherwise a post deleted offline would reappear in this very fetch.
-    try {
-      await flushPendingOps(currentUserId);
-    } catch (e) {
-      debugPrint('Could not flush pending post operations: $e');
+    if (before == null) {
+      try {
+        await flushPendingOps(currentUserId);
+      } catch (e) {
+        debugPrint('Could not flush pending post operations: $e');
+      }
     }
 
     final userDoc = await _firestore.collection('users').doc(currentUserId).get();
@@ -85,11 +92,17 @@ class PostRepository {
             ? following.length
             : i + whereInChunkSize,
       );
-      final QuerySnapshot snapshot = await _firestore
-          .collection('posts')
-          .where('userId', whereIn: chunk)
+      Query query = _firestore.collection('posts').where('userId', whereIn: chunk);
+      if (before != null) {
+        // Inclusive: posts sharing the boundary timestamp are not skipped;
+        // the caller drops the ones it already has.
+        query = query.where('timestamp',
+            isLessThanOrEqualTo: Timestamp.fromDate(before));
+      }
+      // One extra post tells us whether another page exists.
+      final QuerySnapshot snapshot = await query
           .orderBy('timestamp', descending: true)
-          .limit(_feedChunkLimit)
+          .limit(feedPageSize + 1)
           .get();
       remotePosts.addAll(snapshot.docs.map((doc) =>
           PostModel.fromDoc(doc.id, doc.data() as Map<String, dynamic>)));
@@ -101,8 +114,9 @@ class PostRepository {
     remotePosts.retainWhere(
         (p) => !pendingDeletes.contains(p.id) && seenIds.add(p.id));
     remotePosts.sort((a, b) => b.timestamp.compareTo(a.timestamp));
-    if (remotePosts.length > _feedMaxPosts) {
-      remotePosts.removeRange(_feedMaxPosts, remotePosts.length);
+    feedHasMore = remotePosts.length > feedPageSize;
+    if (feedHasMore) {
+      remotePosts.removeRange(feedPageSize, remotePosts.length);
     }
 
     return await _cleanImagelessPosts(remotePosts);

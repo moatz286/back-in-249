@@ -182,12 +182,23 @@ class _FeedState extends ConsumerState<Feed>
     final adCount = NativeAdCard.enabled ? postCount ~/ adInterval : 0;
     // One "People you may know / Follow back" carousel after the 3rd post.
     final stripIndex = postCount < 3 ? postCount : 3;
-    final itemCount = postCount + adCount + 1;
+    final hasMore = postState.hasMore;
+    final itemCount = postCount + adCount + 1 + (hasMore ? 1 : 0);
 
     return ListView.builder(
       itemCount: itemCount,
       controller: _scrollController,
       itemBuilder: (context, rawIndex) {
+        if (hasMore && rawIndex == itemCount - 1) {
+          // Built only when the list scrolls this far: ask for the next page.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) ref.read(postProvider.notifier).loadMore();
+          });
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
         if (rawIndex == stripIndex) return const FollowSuggestionsStrip();
         final index = rawIndex > stripIndex ? rawIndex - 1 : rawIndex;
         final groupSize = adCount == 0 ? 1 << 30 : adInterval + 1;
