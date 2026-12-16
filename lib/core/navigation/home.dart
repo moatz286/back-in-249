@@ -493,7 +493,7 @@ class _HomeScreenState extends ConsumerState<Home> {
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: themeState.isDarkMode
-                        ? theme.canvasColor
+                        ? AppColors.darkAccent
                         : theme.primaryColor,
                   ),
                 ),
@@ -567,7 +567,7 @@ class _HomeScreenState extends ConsumerState<Home> {
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: themeState.isDarkMode
-                      ? theme.canvasColor
+                      ? AppColors.darkAccent
                       : theme.primaryColor,
                 ),
               ),
@@ -638,7 +638,7 @@ class _HomeScreenState extends ConsumerState<Home> {
       child: IconButton(
         icon: Icon(icon),
         color: isActive
-            ? (themeState.isDarkMode ? theme.canvasColor : theme.primaryColor)
+            ? (themeState.isDarkMode ? AppColors.darkAccent : theme.primaryColor)
             : theme.textTheme.bodyLarge?.color?.withValues(alpha: 0.6),
         tooltip: tooltip,
         onPressed: () {
@@ -734,7 +734,7 @@ class _HomeScreenState extends ConsumerState<Home> {
                     semanticLabel: AppLocalizations.of(context)!.notifications,
                     color: pageControllerState.currentPage == 3
                         ? (themeState.isDarkMode
-                            ? theme.canvasColor
+                            ? AppColors.darkAccent
                             : theme.primaryColor)
                         : (themeState.isDarkMode
                             ? BrandColors.mutedDark
@@ -799,7 +799,7 @@ class _HomeScreenState extends ConsumerState<Home> {
         icon,
         semanticLabel: semanticLabel,
         color: isActive
-            ? (themeState.isDarkMode ? theme.canvasColor : theme.primaryColor)
+            ? (themeState.isDarkMode ? AppColors.darkAccent : theme.primaryColor)
             : (themeState.isDarkMode ? BrandColors.mutedDark : BrandColors.muted),
       ),
       label: '',

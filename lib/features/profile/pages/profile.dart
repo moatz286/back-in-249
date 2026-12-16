@@ -219,13 +219,9 @@ class _ProfileState extends ConsumerState<ProfilePage>
         .toList();
 
     final bool isFollowing = followers.contains(currentUser);
-    // `followRequests` comes from a Firestore stream only the profile
-    // owner can read -- the requester's own copy of it is always empty
-    // (PERMISSION_DENIED), so `hasSentRequest` is the optimistic flag set
-    // immediately after a request is sent and is what actually flips this
-    // button on the requester's device.
+    // `hasSentRequest` follows the requester's own request document live, so
+    // it clears by itself when the owner rejects the request.
     final bool isRequestSentToThisUser = profileState.hasSentRequest ||
-        ref.watch(pendingFollowRequestsProvider).contains(_userId) ||
         followRequests.any((request) =>
             request.followerId == currentUser && request.status == 'pending');
     final bool isOwnProfile = currentUser == _userId;

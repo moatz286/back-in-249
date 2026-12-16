@@ -88,7 +88,11 @@ await t('alice CANNOT create notification', async () =>
 // ---- follow requests & blocks & reports
 await t('bob sends follow request to priv', async () =>
   assertSucceeds(setDoc(doc(as('bob'),'users','priv','follow_requests','bob'), { followerId: 'bob', uid: 'bob', timestamp: 1 })));
-await t('bob CANNOT read priv requests', async () => assertFails(getDocs(collection(as('bob'),'users','priv','follow_requests'))));
+await t('bob CANNOT list all priv requests', async () => assertFails(getDocs(collection(as('bob'),'users','priv','follow_requests'))));
+await t('bob reads only his own request (query by followerId)', async () =>
+  assertSucceeds(getDocs(query(collection(as('bob'),'users','priv','follow_requests'), where('followerId','==','bob')))));
+await t('bob CANNOT query someone else\'s request', async () =>
+  assertFails(getDocs(query(collection(as('bob'),'users','priv','follow_requests'), where('followerId','==','carol')))));
 await t('priv reads requests', async () => assertSucceeds(getDocs(collection(as('priv'),'users','priv','follow_requests'))));
 await t('bob cancels own request', async () => assertSucceeds(deleteDoc(doc(as('bob'),'users','priv','follow_requests','bob'))));
 await t('alice blocks bob', async () => assertSucceeds(setDoc(doc(as('alice'),'users','alice','blocked_users','bob'), { t: 1 })));

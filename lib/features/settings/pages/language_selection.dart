@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:back_in_249/core/localization/language_provider.dart';
+import 'package:back_in_249/core/theme/theme.dart';
 
 class LanguageSelection extends ConsumerWidget {
   const LanguageSelection({super.key});
@@ -47,28 +48,21 @@ class LanguageSelection extends ConsumerWidget {
               ),
               const SizedBox(height: 10),
       
-              // English option
               _buildLanguageOption(
-                title: "English",
+                context: context,
+                title: 'English',
                 value: 'en',
                 groupValue: selectedLanguage,
-                onChanged: (val) {
-                  languageNotifier.changeLanguageByCode(val);
-                },
-                textColor: Colors.white,
+                onChanged: languageNotifier.changeLanguageByCode,
               ),
-      
-              // Arabic option
               _buildLanguageOption(
-                title: "Arabic",
+                context: context,
+                title: 'العربية',
                 value: 'ar',
                 groupValue: selectedLanguage,
-                onChanged: (val) {
-                  languageNotifier.changeLanguageByCode(val);
-                },
-                textColor: Colors.white,
+                onChanged: languageNotifier.changeLanguageByCode,
               ),
-      
+
               const SizedBox(height: 20),
             ],
           ),
@@ -78,22 +72,31 @@ class LanguageSelection extends ConsumerWidget {
   }
 
   Widget _buildLanguageOption({
+    required BuildContext context,
     required String title,
     required String value,
     required String groupValue,
     required ValueChanged<String> onChanged,
-    required Color textColor,
   }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(title,
-            style: TextStyle(color: textColor, fontSize: 16, height: 1.8)),
-            RadioGroup(onChanged: (val) {
-              onChanged;
-            }, child: SizedBox())
-        
-      ],
+    final selected = value == groupValue;
+    final theme = Theme.of(context);
+    final color = theme.brightness == Brightness.dark
+        ? Colors.white
+        : AppColors.lightText;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        minVerticalPadding: 12,
+        title: Text(title,
+            style: TextStyle(
+                color: color,
+                fontSize: 16,
+                fontWeight: selected ? FontWeight.bold : FontWeight.normal)),
+        trailing: selected ? Icon(Icons.check_circle, color: color) : null,
+        onTap: () => onChanged(value),
+      ),
     );
   }
 }

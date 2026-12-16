@@ -132,8 +132,10 @@ service cloud.firestore {
       }
 
       match /follow_requests/{requestId} {
-        // Only the profile owner reads requests sent to them.
-        allow read: if isOwner(uid);
+        // The profile owner reads requests sent to them; a requester can read
+        // (query by followerId) only their own, to know if it is still pending.
+        allow read: if isOwner(uid)
+                    || (isAuthenticated() && resource.data.followerId == request.auth.uid);
 
         allow create: if isAuthenticated()
                       && request.auth.uid != uid

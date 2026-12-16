@@ -425,34 +425,40 @@ class NotificationsServices {
     }
   }
 
-  /// Writes this device's token straight to the signed-in user's document.
+  /// Stores this device's push token where only its owner (and the Cloud
+  /// Functions) can read it: `users/{uid}/private/push`. It used to live on
+  /// the public user document, readable by every signed-in user, so the old
+  /// field is removed whenever the new one is written.
+  static Future<void> _storeToken(String uid, String token) async {
+    final userRef = FirebaseFirestore.instance.collection('users').doc(uid);
+    await userRef.collection('private').doc('push').set({
+      'fcmToken': token,
+      'fcmTokenUpdated': FieldValue.serverTimestamp(),
+    });
+    await userRef.update({
+      'fcmToken': FieldValue.delete(),
+      'fcmTokenUpdated': FieldValue.delete(),
+    });
+  }
+
   /// Best effort: never throws, and does nothing while signed out.
   static Future<void> _syncTokenToFirestore(String? token) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null || token == null || token.isEmpty) return;
     try {
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .update({
-        'fcmToken': token,
-        'fcmTokenUpdated': FieldValue.serverTimestamp(),
-      });
+      await _storeToken(user.uid, token);
     } catch (e) {
       debugPrint('Could not sync FCM token: $e');
     }
   }
 
-  /// Saves this device's token on the user's document (kept for the existing
-  /// call sites; the old notification server is gone).
+  /// Saves this device's token (kept for the existing call sites; the old
+  /// notification server is gone).
   static Future<void> saveFCMTokenToServer(String userId) async {
     final token = await getFCMToken();
     if (token == null || token.isEmpty) return;
     try {
-      await FirebaseFirestore.instance.collection('users').doc(userId).update({
-        'fcmToken': token,
-        'fcmTokenUpdated': FieldValue.serverTimestamp(),
-      });
+      await _storeToken(userId, token);
     } catch (e) {
       // Never block sign-in over notifications.
       debugPrint('Error saving FCM token: $e');
@@ -461,10 +467,9 @@ class NotificationsServices {
 
   static Future<void> deleteFCMTokenFromServer(String userId) async {
     try {
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(userId)
-          .update({'fcmToken': FieldValue.delete()});
+      final userRef = FirebaseFirestore.instance.collection('users').doc(userId);
+      await userRef.collection('private').doc('push').delete();
+      await userRef.update({'fcmToken': FieldValue.delete()});
     } catch (e) {
       debugPrint('Error deleting FCM token: $e');
     }

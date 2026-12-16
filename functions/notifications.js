@@ -55,7 +55,10 @@ async function notify({ type, senderId, receiverId, postId }) {
     userName(senderId),
   ]);
   if (!receiver.exists) return;
-  const token = receiver.data().fcmToken;
+  // The token lives in users/{uid}/private/push; older app versions still put
+  // it on the user document, so fall back to that.
+  const pushDoc = await receiver.ref.collection('private').doc('push').get().catch(() => null);
+  const token = (pushDoc && pushDoc.exists && pushDoc.data().fcmToken) || receiver.data().fcmToken;
   const c = COPY[type];
 
   let pushSent = false;
@@ -78,7 +81,10 @@ async function notify({ type, senderId, receiverId, postId }) {
       reason = e.code || String(e);
       // A dead token: forget it so we stop trying.
       if (/registration-token-not-registered|invalid-argument|invalid-registration/.test(reason)) {
-        await receiver.ref.update({ fcmToken: FieldValue.delete() }).catch(() => {});
+        await Promise.allSettled([
+          receiver.ref.update({ fcmToken: FieldValue.delete() }),
+          receiver.ref.collection('private').doc('push').delete(),
+        ]);
       }
     }
   } else {
