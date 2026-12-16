@@ -167,7 +167,16 @@ async function deletePostFiles(postId, images) {
       if (m) paths.add(decodeURIComponent(m[1]));
     } catch (_) { /* ignore */ }
   }
-  await Promise.allSettled([...paths].map((p) => bucket.file(p).delete({ ignoreNotFound: true })));
+  // Keep files that another post still points at (duplicated posts share one image).
+  const shared = new Set();
+  await Promise.allSettled((images || []).map(async (url) => {
+    const snap = await db.collection('posts').where('image', 'array-contains', url).limit(1).get();
+    if (!snap.empty) {
+      const m = new URL(url).pathname.match(/\/o\/(.+)$/);
+      if (m) shared.add(decodeURIComponent(m[1]));
+    }
+  }));
+  await Promise.allSettled([...paths].filter((p) => !shared.has(p)).map((p) => bucket.file(p).delete({ ignoreNotFound: true })));
   await bucket.deleteFiles({ prefix: `images/posts/${postId}/` }).catch(() => {});
 }
 
