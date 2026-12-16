@@ -225,6 +225,32 @@ def _nile_tower(cx=800, base=HORIZON):
             + f'<line x1="{cx}" y1="{glass_top:.0f}" x2="{cx}" y2="{base}" stroke-width="3"/></g>')
 
 
+def _domed_tower(cx=872, base=HORIZON):
+    """The glass office tower on the Nile front: a tall block framed by pale
+    piers, stepped at the top, crowned by a small blue dome and a spire."""
+    w, h = 62, 250
+    top = base - h
+    body = (f'<rect x="{cx - w / 2}" y="{top}" width="{w}" height="{h}" fill="{SKYLINE}"/>'
+            # a lower wing on the right, as in the photo
+            f'<rect x="{cx + w / 2 - 2}" y="{top + 20}" width="16" height="{h - 20}" fill="{SKYLINE}"/>'
+            # the stepped crown
+            f'<rect x="{cx - w / 2 + 6}" y="{top - 12}" width="{w - 12}" height="14" fill="{SKYLINE}"/>'
+            f'<rect x="{cx - 14}" y="{top - 22}" width="28" height="12" fill="{SKYLINE}"/>')
+    # the glass: floor bands between pale piers
+    glass = (f'<g stroke="{GOLD}" opacity="0.7">'
+             + "".join(f'<line x1="{cx - w / 2 + 6}" y1="{y}" x2="{cx + w / 2 - 6}" y2="{y}" stroke-width="2.5"/>'
+                       for y in range(int(top + 22), int(base - 4), 18))
+             + '</g>'
+             + "".join(f'<rect x="{x - 2.5}" y="{top}" width="5" height="{h}" fill="{GOLD_LIGHT}" opacity="0.9"/>'
+                       for x in (cx - w / 2 + 3, cx + 9, cx + w / 2 - 3))
+             + f'<rect x="{cx - w / 2 + 3}" y="{top - 4}" width="{w - 6}" height="4" fill="{GOLD_LIGHT}" opacity="0.9"/>')
+    dome = (f'<path d="M{cx - 13},{top - 22} A13,13 0 0 1 {cx + 13},{top - 22} Z" fill="{BLUE_NILE}" '
+            f'stroke="{SKYLINE}" stroke-width="3"/>'
+            f'<line x1="{cx}" y1="{top - 35}" x2="{cx}" y2="{top - 80}" stroke="{SKYLINE}" stroke-width="3"/>'
+            f'<circle cx="{cx}" cy="{top - 36}" r="3" fill="{SKYLINE}"/>')
+    return body + glass + dome
+
+
 def _city():
     """A few low blocks, so the landmarks read as a city."""
     blocks = [(120, 54, 44), (176, 84, 34), (424, 70, 30)]
@@ -283,7 +309,7 @@ def layers(ext=0):
                 f'height="{HORIZON + ext}"/></clipPath></defs>'
                 f'<g clip-path="url(#{cid})"><g transform="{grow}">{body}</g></g>')
     back = _sky(ext) + _rivers(ext) + above_water("sunclip", _sun())
-    front = (above_water("land", _city() + _nilein() + _university() + _nile_tower() + _corinthia())
+    front = (above_water("land", _city() + _nilein() + _university() + _domed_tower() + _nile_tower() + _corinthia())
              + _bridge(ext))
     return back, front
 
