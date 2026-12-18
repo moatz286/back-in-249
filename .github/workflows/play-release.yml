@@ -79,7 +79,8 @@ jobs:
         # R8 needs more heap than android/gradle.properties keeps for local use.
         env:
           GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
-        run: flutter build appbundle --release
+        # Native feed ad unit (public id, ships inside the app). Without it release builds show no ads.
+        run: flutter build appbundle --release --dart-define=ADMOB_NATIVE_ANDROID=ca-app-pub-2404850250749919/5912915922
 
       - name: Upload to Google Play
         uses: r0adkll/upload-google-play@v1
