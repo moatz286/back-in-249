@@ -5,6 +5,7 @@ import 'package:back_in_249/features/feed/widgets/post_filter_sheet.dart';
 import 'package:back_in_249/features/map/pages/memory_map_page.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
@@ -119,6 +120,12 @@ class _SearchPageState extends ConsumerState<SearchPage>
         backgroundColor: theme.cardColor,
         appBar: AppBar(
           backgroundColor: theme.cardColor,
+          // Sand/dark-surface bar: icons and status bar must contrast with it
+          // (the app theme's AppBar defaults are light-on-teal).
+          actionsIconTheme: IconThemeData(color: theme.textTheme.bodyLarge?.color),
+          systemOverlayStyle: theme.brightness == Brightness.dark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark,
           actions: [
             IconButton(
               tooltip: localizations?.filter ?? 'Filter',

@@ -329,7 +329,23 @@ class _MyAppState extends ConsumerState<MyApp> {
             textScaler: MediaQuery.textScalerOf(context)
                 .clamp(minScaleFactor: 0.9, maxScaleFactor: 1.4),
           ),
-          child: ConnectivityBanner(child: child ?? const SizedBox.shrink()),
+          // Pages without a teal AppBar (feed, search, add post, notifications)
+          // sit on sand/ink, so the clock and battery must contrast with that.
+          // AppBar pages keep the light-on-teal style Flutter gives them.
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: Theme.of(context).brightness == Brightness.dark
+                ? const SystemUiOverlayStyle(
+                    statusBarColor: Colors.transparent,
+                    statusBarIconBrightness: Brightness.light,
+                    statusBarBrightness: Brightness.dark,
+                  )
+                : const SystemUiOverlayStyle(
+                    statusBarColor: Colors.transparent,
+                    statusBarIconBrightness: Brightness.dark,
+                    statusBarBrightness: Brightness.light,
+                  ),
+            child: ConnectivityBanner(child: child ?? const SizedBox.shrink()),
+          ),
         ),
         home: asyncAuth.when(
           loading: () => _buildLoadingScreen(context),
