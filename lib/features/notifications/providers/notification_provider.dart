@@ -236,8 +236,17 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
     const AndroidInitializationSettings initializationSettingsAndroid =
         AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    const InitializationSettings initializationSettings =
-        InitializationSettings(android: initializationSettingsAndroid);
+    // iOS needs Darwin settings too or initialize() throws (Crashlytics:
+    // "iOS settings must be set when targeting iOS"). Permission is requested
+    // separately through Firebase Messaging.
+    const InitializationSettings initializationSettings = InitializationSettings(
+      android: initializationSettingsAndroid,
+      iOS: DarwinInitializationSettings(
+        requestAlertPermission: false,
+        requestBadgePermission: false,
+        requestSoundPermission: false,
+      ),
+    );
 
     await _notificationsPlugin.initialize(
       initializationSettings,
