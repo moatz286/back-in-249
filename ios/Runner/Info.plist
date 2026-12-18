@@ -93,6 +93,17 @@
 					<string>back249</string>
 				</array>
 			</dict>
+			<dict>
+				<!-- Firebase Auth (Google sign-in via signInWithProvider) redirects back through
+				     the reversed client ID of the iOS app; without it the app crashes on tap. -->
+				<key>CFBundleURLName</key>
+				<string>firebase-auth-google</string>
+				<key>CFBundleURLSchemes</key>
+				<array>
+					<string>com.googleusercontent.apps.36984846566-v55n2mh3hkd89l401du0ic62s1fc0jro</string>
+					<string>app-1-36984846566-ios-eae6d1c473c92c3250a327</string>
+				</array>
+			</dict>
 		</array>
 		<key>UIStatusBarHidden</key>
 		<false/>
