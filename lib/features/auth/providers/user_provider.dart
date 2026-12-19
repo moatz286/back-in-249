@@ -18,6 +18,11 @@ import 'package:back_in_249/core/navigation/pages_provider.dart';
 import 'package:back_in_249/core/providers/account_reset.dart';
 import 'package:back_in_249/features/feed/services/images_preloader.dart' show RootKey;
 
+/// Handlers are stored lowercase, without spaces or '@' (the same rules the
+/// edit-profile form enforces).
+String normalizeHandler(String input) =>
+    input.replaceAll('@', '').replaceAll(RegExp(r'\s+'), '').toLowerCase();
+
 // Define the state for UserProvider
 
 class UserState {
@@ -150,6 +155,7 @@ class UserNotifier extends StateNotifier<UserState> {
   Future<void> fetchUserDetails(String uid, {bool forceRefresh = false}) async {
     try {
       if (uid.isEmpty) return;
+      _watchOwnDoc(uid);
 
       state = state.copyWith(isLoading: true);
 
@@ -207,6 +213,39 @@ class UserNotifier extends StateNotifier<UserState> {
     _userCache.clear();
   }
 
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _ownDocSub;
+  String? _watchedUid;
+
+  /// Keeps the signed-in user's own profile live. Other people change it
+  /// (they accept your follow request, follow you, ...), and without this the
+  /// follow buttons kept showing "Requested" until the app was restarted.
+  void _watchOwnDoc(String uid) {
+    if (_watchedUid == uid || uid != _auth.currentUser?.uid) return;
+    _ownDocSub?.cancel();
+    _watchedUid = uid;
+    _ownDocSub = _firestore.collection('users').doc(uid).snapshots().listen(
+      (doc) async {
+        final data = doc.data();
+        if (!mounted || data == null || doc.metadata.isFromCache) return;
+        try {
+          final model = UserModel.fromMap(data);
+          _userCache[uid] = model;
+          state = state.copyWith(userModel: model);
+          await _dbHelper.createUser(model);
+        } catch (e) {
+          debugPrint('Own profile stream error: $e');
+        }
+      },
+      onError: (Object e) => debugPrint('Own profile stream error: $e'),
+    );
+  }
+
+  void _stopWatchingOwnDoc() {
+    _ownDocSub?.cancel();
+    _ownDocSub = null;
+    _watchedUid = null;
+  }
+
   // The auth-state change that follows a successful sign-in rebuilds
   // [userProvider] and disposes this notifier while sign-in is still running
   // (saving FCM token, loading the profile). StateNotifier asserts (in debug
@@ -223,6 +262,7 @@ class UserNotifier extends StateNotifier<UserState> {
 
   @override
   void dispose() {
+    _stopWatchingOwnDoc();
     clearCache();
     super.dispose();
   }
@@ -250,7 +290,7 @@ class UserNotifier extends StateNotifier<UserState> {
       isPrivate: false,
       email: email,
       name: name,
-      handler: handler,
+      handler: normalizeHandler(handler),
       bio: '',
       profilePicUrl: '',
       password: '',
@@ -502,10 +542,9 @@ Future<void> signInWithGoogle(String handler, WidgetRef ref,
 
   // Helper method to generate default handler
   String _generateDefaultHandler(User user) {
-    final baseName = user.displayName?.replaceAll(' ', '').toLowerCase() ??
-                    user.email?.split('@').first ??
-                    'user';
-    return '$baseName${user.uid.substring(0, 6)}';
+    final raw = user.displayName ?? user.email?.split('@').first ?? 'user';
+    final baseName = normalizeHandler(raw);
+    return '${baseName.isEmpty ? 'user' : baseName}${user.uid.substring(0, 6).toLowerCase()}';
   }
 
   // Enhanced web redirect handler
@@ -565,6 +604,7 @@ Future<void> signInWithGoogle(String handler, WidgetRef ref,
       pageController.setPage(0);
       pageController.reset(); // Reset the PageController
       postNotifier.reset();
+      _stopWatchingOwnDoc();
       clearCache();
 
       await _auth.signOut();

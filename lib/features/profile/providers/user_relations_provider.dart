@@ -87,6 +87,7 @@ class UserRelationsNotifier extends StateNotifier<UserRelationsState> {
   }
 
   Future<void> acceptFollowRequest(String userId, String followerId) async {
+    if (userId == followerId) return;
     await _userRepo.deleteFollowRequestsFrom(
         targetUserId: userId, followerId: followerId);
 
@@ -156,7 +157,7 @@ class UserRelationsNotifier extends StateNotifier<UserRelationsState> {
   Future<void> _toggleSingleFollow(String profileUserId) async {
     try {
       final currentUserId = _auth.currentUser?.uid;
-      if (currentUserId == null) return;
+      if (currentUserId == null || currentUserId == profileUserId) return;
 
       final userRef = _firestore.collection('users').doc(currentUserId);
       final profileUserRef = _firestore.collection('users').doc(profileUserId);
@@ -215,7 +216,7 @@ class UserRelationsNotifier extends StateNotifier<UserRelationsState> {
           );
         }
       }
-      await _ref.read(userProvider.notifier).fetchUserDetails(currentUserId);
+      await _ref.read(userProvider.notifier).fetchUserDetails(currentUserId, forceRefresh: true);
     } catch (error) {
       state = state.copyWith(
           errorMessage: "Error toggling follow: ${error.toString()}");
@@ -226,8 +227,10 @@ class UserRelationsNotifier extends StateNotifier<UserRelationsState> {
   /// [toggleFollow], failures are thrown so the UI can tell the user, and the
   /// result says how many of each happened.
   Future<({int followed, int requested})> followMany(
-      List<String> userIds) async {
+      List<String> rawUserIds) async {
     final currentUserId = _auth.currentUser?.uid;
+    // Never follow yourself.
+    final userIds = rawUserIds.where((id) => id != currentUserId).toList();
     if (currentUserId == null || userIds.isEmpty) {
       return (followed: 0, requested: 0);
     }
@@ -286,7 +289,7 @@ class UserRelationsNotifier extends StateNotifier<UserRelationsState> {
           .update((s) => {...s, ...privateUsers});
     }
 
-    await _ref.read(userProvider.notifier).fetchUserDetails(currentUserId);
+    await _ref.read(userProvider.notifier).fetchUserDetails(currentUserId, forceRefresh: true);
     return (followed: publicUsers.length, requested: privateUsers.length);
   }
 

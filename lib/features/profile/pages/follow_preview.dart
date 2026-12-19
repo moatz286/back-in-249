@@ -8,27 +8,42 @@ import 'package:back_in_249/core/theme/theme_provider.dart';
 import 'package:back_in_249/features/profile/widgets/profile_image.dart';
 import 'package:back_in_249/core/widgets/loading.dart';
 
-class FollowersPage extends ConsumerWidget {
+class FollowersPage extends ConsumerStatefulWidget {
   final List<String> userIds; // Assume this is passed when calling FollowersPage
   final String title;
   const FollowersPage({super.key, required this.userIds, required this.title});
 
+  @override
+  ConsumerState<FollowersPage> createState() => _FollowersPageState();
+}
+
+class _FollowersPageState extends ConsumerState<FollowersPage> {
+  // Created once. Building the future inside build() reloaded the whole list
+  // (second spinner) every time the page rebuilt, e.g. on coming back from a
+  // profile.
+  late final Future<List<Map<String, dynamic>>> _future = fetchFollowers();
+
   Future<List<Map<String, dynamic>>> fetchFollowers() async {
+    final userIds = widget.userIds;
     if (userIds.isEmpty) return [];
 
-    // Fetch all followers' data in a single query
-    final followersSnapshot = await FirebaseFirestore.instance
-        .collection('users')
-        .where(FieldPath.documentId, whereIn: userIds)
-        .get();
+    // whereIn accepts at most 30 ids per query.
+    final chunks = <List<String>>[
+      for (var i = 0; i < userIds.length; i += 30)
+        userIds.sublist(i, (i + 30).clamp(0, userIds.length)),
+    ];
+    final snaps = await Future.wait([
+      for (final c in chunks)
+        FirebaseFirestore.instance
+            .collection('users')
+            .where(FieldPath.documentId, whereIn: c)
+            .get(),
+    ]);
 
-    return followersSnapshot.docs.map((doc) {
-      final data = doc.data();
-      return {
-        'id': doc.id,
-        ...data,
-      };
-    }).toList();
+    return [
+      for (final snap in snaps)
+        for (final doc in snap.docs) {'id': doc.id, ...doc.data()},
+    ];
   }
 
   String capitalizeName(String name) {
@@ -40,7 +55,8 @@ class FollowersPage extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final title = widget.title;
     final localizations = AppLocalizations.of(context);
     final themeState = ref.watch(themeProvider);
     final theme = Theme.of(context);
@@ -51,7 +67,7 @@ class FollowersPage extends ConsumerWidget {
           : Colors.white,
           appBar: AppBar(title: Text(title),centerTitle: true,),
       body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: fetchFollowers(),
+        future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: LoadingIndicator());

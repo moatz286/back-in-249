@@ -126,11 +126,17 @@ class UserRepository {
   Future<void> deleteFollowRequestsFrom({
     required String targetUserId,
     required String followerId,
-  }) {
-    return _userDoc(targetUserId)
-        .collection('follow_requests')
-        .doc(followerId)
-        .delete();
+  }) async {
+    final requests = _userDoc(targetUserId).collection('follow_requests');
+    // Older app versions filed requests under random ids (sometimes twice),
+    // so deleting by follower id alone left them pending. Remove them all.
+    final legacy = await requests.where('followerId', isEqualTo: followerId).get();
+    final batch = (requests.firestore).batch();
+    batch.delete(requests.doc(followerId));
+    for (final d in legacy.docs) {
+      if (d.id != followerId) batch.delete(d.reference);
+    }
+    await batch.commit();
   }
 
   Future<bool> isPostBookmarked(String userId, String postId) async {
