@@ -46,7 +46,8 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage>
   Timer? _poll;
   Timer? _cooldownTicker;
   int _cooldownLeft = 0;
-  bool _checking = false;
+  bool _checking = false; // a check the user asked for: shows the spinner
+  bool _polling = false; // a silent background check: never shows it
   bool _busy = false;
   bool _done = false;
 
@@ -116,12 +117,15 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage>
   }
 
   Future<void> _check({bool quiet = false}) async {
-    if (_checking || _done || _busy) return;
+    if (_done || _busy || _checking || (quiet && _polling)) return;
     final user = _auth.currentUser;
     if (user == null) return;
     final l = AppLocalizations.of(context)!;
-    if (!quiet) setState(() => _checking = true);
-    _checking = true;
+    if (quiet) {
+      _polling = true;
+    } else {
+      setState(() => _checking = true);
+    }
     try {
       await user.reload();
       final fresh = _auth.currentUser;
@@ -149,8 +153,12 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage>
     } catch (_) {
       if (!quiet) _toast(l.verifyEmailFailed);
     } finally {
-      _checking = false;
-      if (mounted && !quiet) setState(() {});
+      if (quiet) {
+        _polling = false;
+      } else {
+        _checking = false;
+        if (mounted) setState(() {});
+      }
     }
   }
 
