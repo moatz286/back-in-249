@@ -153,13 +153,14 @@ void main() {
       ..reauthError = null
       ..updateError = FirebaseAuthException(code: 'email-already-in-use');
     await _fill(tester, 'sara@gmail.com', 'secret1');
-    expect(find.text('Another account already uses this email.'),
-        findsOneWidget);
+    expect(
+        find.text('Another account already uses this email.'), findsOneWidget);
     // Still open, so they can fix it.
     expect(find.byType(ChangeEmailDialog), findsOneWidget);
   });
 
-  testWidgets('banner: change email, then sign out once Firebase ends the '
+  testWidgets(
+      'banner: change email, then sign out once Firebase ends the '
       'session', (tester) async {
     final user = _FakeUser();
     var signOuts = 0;
@@ -197,6 +198,16 @@ void main() {
       expect(await syncProfileEmail(db, 'u1', 'new@x.com'), isTrue);
       expect((await db.collection('users').doc('u1').get()).data()!['email'],
           'new@x.com');
+    });
+    test('never adds an email to a profile that has none', () async {
+      final db = FakeFirebaseFirestore();
+      await db.collection('users').doc('u1').set({'name': 'A'});
+      expect(await syncProfileEmail(db, 'u1', 'new@x.com'), isFalse);
+      expect(
+          (await db.collection('users').doc('u1').get())
+              .data()!
+              .containsKey('email'),
+          isFalse);
     });
     test('leaves matching or missing profiles alone', () async {
       final db = FakeFirebaseFirestore();

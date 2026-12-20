@@ -33,17 +33,24 @@ bool needsEmailVerificationFor({
   return !createdAt.toUtc().isBefore(emailVerificationRequiredSince);
 }
 
-/// Copies the sign-in address onto the profile when they differ, which
-/// happens after someone changes their email (Firebase updates the account
-/// once the link is opened, but the profile still holds the old address).
-/// Best effort: returns whether it wrote.
+/// Keeps an address that is ALREADY on the profile in step with the sign-in
+/// address, which differs after someone changes their email (Firebase updates
+/// the account once the link is opened). It never adds an `email` field:
+/// profiles are readable by every signed-in user, so new profiles must not
+/// carry one (see UserModel.toMap). Best effort: returns whether it wrote.
 Future<bool> syncProfileEmail(
     FirebaseFirestore firestore, String uid, String? email) async {
   if (email == null || email.isEmpty) return false;
   try {
     final doc = firestore.collection('users').doc(uid);
     final snap = await doc.get();
-    if (!snap.exists || snap.data()?['email'] == email) return false;
+    final stored = snap.data()?['email'];
+    if (!snap.exists ||
+        stored is! String ||
+        stored.isEmpty ||
+        stored == email) {
+      return false;
+    }
     await doc.update({'email': email});
     return true;
   } catch (e) {
