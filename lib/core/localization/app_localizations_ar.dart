@@ -487,7 +487,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get confirmLocation => 'استخدم هذا المكان';
 
   @override
-  String get tapMapToPin => 'اضغط على الخريطة لتحديد المكان';
+  String get tapMapToPin => 'أو اضغط على الخريطة لتحديد المكان';
 
   @override
   String get noPinnedMemories =>
@@ -936,4 +936,15 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get emailReminderChangePending =>
       'افتح الرابط الذي أرسلناه إلى بريدك الجديد، ثم اضغط «تم» وسجّل الدخول به مجدداً.';
+
+  @override
+  String get searchPlacesHint => 'ابحث عن مكان';
+
+  @override
+  String get searchPlacesNone =>
+      'لم نجد أماكن. جرّب كتابة أخرى، أو اضغط على الخريطة.';
+
+  @override
+  String get searchPlacesFailed =>
+      'تعذّر البحث. تحقّق من اتصالك، أو اضغط على الخريطة.';
 }

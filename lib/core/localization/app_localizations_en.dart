@@ -485,7 +485,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmLocation => 'Use this location';
 
   @override
-  String get tapMapToPin => 'Tap the map to drop a pin';
+  String get tapMapToPin => 'Or tap the map to drop a pin';
 
   @override
   String get noPinnedMemories =>
@@ -939,4 +939,15 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get emailReminderChangePending =>
       'Open the link we sent to your new address, then tap Done and sign in again with it.';
+
+  @override
+  String get searchPlacesHint => 'Search for a place';
+
+  @override
+  String get searchPlacesNone =>
+      'No places found. Try another spelling, or tap the map.';
+
+  @override
+  String get searchPlacesFailed =>
+      'Couldn\'t search. Check your connection, or tap the map.';
 }

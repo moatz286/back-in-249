@@ -323,7 +323,7 @@
   "@pinnedOnMap": {},
   "confirmLocation": "استخدم هذا المكان",
   "@confirmLocation": {},
-  "tapMapToPin": "اضغط على الخريطة لتحديد المكان",
+  "tapMapToPin": "أو اضغط على الخريطة لتحديد المكان",
   "@tapMapToPin": {},
   "noPinnedMemories": "ما في ذكريات محددة على الخريطة لسه. حدد مكان لما تنشر.",
   "@noPinnedMemories": {},
@@ -645,5 +645,11 @@
     }
   },
   "emailReminderChangePending": "افتح الرابط الذي أرسلناه إلى بريدك الجديد، ثم اضغط «تم» وسجّل الدخول به مجدداً.",
-  "@emailReminderChangePending": {}
+  "@emailReminderChangePending": {},
+  "searchPlacesHint": "ابحث عن مكان",
+  "@searchPlacesHint": {},
+  "searchPlacesNone": "لم نجد أماكن. جرّب كتابة أخرى، أو اضغط على الخريطة.",
+  "@searchPlacesNone": {},
+  "searchPlacesFailed": "تعذّر البحث. تحقّق من اتصالك، أو اضغط على الخريطة.",
+  "@searchPlacesFailed": {}
 }

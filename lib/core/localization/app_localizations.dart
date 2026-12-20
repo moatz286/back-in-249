@@ -1022,7 +1022,7 @@ abstract class AppLocalizations {
   /// No description provided for @tapMapToPin.
   ///
   /// In en, this message translates to:
-  /// **'Tap the map to drop a pin'**
+  /// **'Or tap the map to drop a pin'**
   String get tapMapToPin;
 
   /// No description provided for @noPinnedMemories.
@@ -1852,6 +1852,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open the link we sent to your new address, then tap Done and sign in again with it.'**
   String get emailReminderChangePending;
+
+  /// No description provided for @searchPlacesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a place'**
+  String get searchPlacesHint;
+
+  /// No description provided for @searchPlacesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No places found. Try another spelling, or tap the map.'**
+  String get searchPlacesNone;
+
+  /// No description provided for @searchPlacesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t search. Check your connection, or tap the map.'**
+  String get searchPlacesFailed;
 }
 
 class _AppLocalizationsDelegate

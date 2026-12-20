@@ -328,7 +328,7 @@
   "@pinnedOnMap": {},
   "confirmLocation": "Use this location",
   "@confirmLocation": {},
-  "tapMapToPin": "Tap the map to drop a pin",
+  "tapMapToPin": "Or tap the map to drop a pin",
   "@tapMapToPin": {},
   "noPinnedMemories": "No pinned memories yet. Drop a pin when you post.",
   "@noPinnedMemories": {},
@@ -650,5 +650,11 @@
     }
   },
   "emailReminderChangePending": "Open the link we sent to your new address, then tap Done and sign in again with it.",
-  "@emailReminderChangePending": {}
+  "@emailReminderChangePending": {},
+  "searchPlacesHint": "Search for a place",
+  "@searchPlacesHint": {},
+  "searchPlacesNone": "No places found. Try another spelling, or tap the map.",
+  "@searchPlacesNone": {},
+  "searchPlacesFailed": "Couldn't search. Check your connection, or tap the map.",
+  "@searchPlacesFailed": {}
 }
