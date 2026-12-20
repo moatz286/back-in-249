@@ -603,5 +603,17 @@
   "verifyEmailWrongConfirm": "سيُحذف الحساب الذي أنشأته للتو، لتتمكن من التسجيل مجدداً بالبريد الصحيح.",
   "@verifyEmailWrongConfirm": {},
   "verifyEmailWrongAction": "احذف وابدأ من جديد",
-  "@verifyEmailWrongAction": {}
+  "@verifyEmailWrongAction": {},
+  "emailReminderText": "أكّد بريدك الإلكتروني حتى تتمكن من استعادة حسابك إذا سجّلت الخروج أو نسيت كلمة السر.",
+  "@emailReminderText": {},
+  "emailReminderSentText": "أرسلنا رابطاً إلى هذا البريد. افتحه، ثم اضغط «تم».",
+  "@emailReminderSentText": {},
+  "emailReminderSend": "أرسل الرابط",
+  "@emailReminderSend": {},
+  "emailReminderLater": "لاحقاً",
+  "@emailReminderLater": {},
+  "emailReminderDone": "تم",
+  "@emailReminderDone": {},
+  "emailReminderConfirmed": "تم تأكيد بريدك. شكراً!",
+  "@emailReminderConfirmed": {}
 }

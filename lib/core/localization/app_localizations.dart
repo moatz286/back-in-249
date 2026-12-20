@@ -1744,6 +1744,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove and start over'**
   String get verifyEmailWrongAction;
+
+  /// No description provided for @emailReminderText.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email so you can get back into your account if you ever log out or forget your password.'**
+  String get emailReminderText;
+
+  /// No description provided for @emailReminderSentText.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to this address. Open it, then tap Done.'**
+  String get emailReminderSentText;
+
+  /// No description provided for @emailReminderSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send link'**
+  String get emailReminderSend;
+
+  /// No description provided for @emailReminderLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get emailReminderLater;
+
+  /// No description provided for @emailReminderDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get emailReminderDone;
+
+  /// No description provided for @emailReminderConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Email confirmed. Thank you!'**
+  String get emailReminderConfirmed;
 }
 
 class _AppLocalizationsDelegate

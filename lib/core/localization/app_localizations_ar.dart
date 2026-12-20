@@ -876,4 +876,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get verifyEmailWrongAction => 'احذف وابدأ من جديد';
+
+  @override
+  String get emailReminderText =>
+      'أكّد بريدك الإلكتروني حتى تتمكن من استعادة حسابك إذا سجّلت الخروج أو نسيت كلمة السر.';
+
+  @override
+  String get emailReminderSentText =>
+      'أرسلنا رابطاً إلى هذا البريد. افتحه، ثم اضغط «تم».';
+
+  @override
+  String get emailReminderSend => 'أرسل الرابط';
+
+  @override
+  String get emailReminderLater => 'لاحقاً';
+
+  @override
+  String get emailReminderDone => 'تم';
+
+  @override
+  String get emailReminderConfirmed => 'تم تأكيد بريدك. شكراً!';
 }

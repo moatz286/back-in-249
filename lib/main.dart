@@ -28,6 +28,7 @@ import 'package:back_in_249/features/profile/pages/user_suggestions_page.dart';
 import 'package:back_in_249/features/auth/pages/auth_page.dart';
 import 'package:back_in_249/features/auth/pages/verify_email_page.dart';
 import 'package:back_in_249/features/auth/services/email_verification.dart';
+import 'package:back_in_249/features/auth/widgets/email_reminder_banner.dart';
 import 'package:back_in_249/core/navigation/home.dart';
 import 'package:back_in_249/features/auth/pages/welcome_page.dart';
 import 'package:back_in_249/features/auth/providers/auth_provider.dart';
@@ -413,7 +414,10 @@ class _MyAppState extends ConsumerState<MyApp> {
                           onComplete: () => _completeSuggestions(user.uid),
                           isComplete: false,
                         )
-                      : const Home();
+                      : EmailReminderBanner(
+                          key: ValueKey('email-reminder-${user.uid}'),
+                          child: const Home(),
+                        );
                 });
           },
         ));

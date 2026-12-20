@@ -608,5 +608,17 @@
   "verifyEmailWrongConfirm": "This removes the account you just made, so you can sign up again with the right email.",
   "@verifyEmailWrongConfirm": {},
   "verifyEmailWrongAction": "Remove and start over",
-  "@verifyEmailWrongAction": {}
+  "@verifyEmailWrongAction": {},
+  "emailReminderText": "Confirm your email so you can get back into your account if you ever log out or forget your password.",
+  "@emailReminderText": {},
+  "emailReminderSentText": "We sent a link to this address. Open it, then tap Done.",
+  "@emailReminderSentText": {},
+  "emailReminderSend": "Send link",
+  "@emailReminderSend": {},
+  "emailReminderLater": "Later",
+  "@emailReminderLater": {},
+  "emailReminderDone": "Done",
+  "@emailReminderDone": {},
+  "emailReminderConfirmed": "Email confirmed. Thank you!",
+  "@emailReminderConfirmed": {}
 }

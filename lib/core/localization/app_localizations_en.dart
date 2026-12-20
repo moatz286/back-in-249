@@ -879,4 +879,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get verifyEmailWrongAction => 'Remove and start over';
+
+  @override
+  String get emailReminderText =>
+      'Confirm your email so you can get back into your account if you ever log out or forget your password.';
+
+  @override
+  String get emailReminderSentText =>
+      'We sent a link to this address. Open it, then tap Done.';
+
+  @override
+  String get emailReminderSend => 'Send link';
+
+  @override
+  String get emailReminderLater => 'Later';
+
+  @override
+  String get emailReminderDone => 'Done';
+
+  @override
+  String get emailReminderConfirmed => 'Email confirmed. Thank you!';
 }
