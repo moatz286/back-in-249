@@ -328,7 +328,7 @@
   "@pinnedOnMap": {},
   "confirmLocation": "Use this location",
   "@confirmLocation": {},
-  "tapMapToPin": "Tap the map to drop a pin",
+  "tapMapToPin": "Or tap the map to drop a pin",
   "@tapMapToPin": {},
   "noPinnedMemories": "No pinned memories yet. Drop a pin when you post.",
   "@noPinnedMemories": {},
@@ -576,5 +576,85 @@
         "type": "String"
       }
     }
-  }
+  },
+  "verifyEmailTitle": "Confirm your email",
+  "@verifyEmailTitle": {},
+  "verifyEmailBody": "We sent a link to this address. Open it to finish signing up, then come back here.",
+  "@verifyEmailBody": {},
+  "verifyEmailCheckSpam": "Can't find it? Check your spam or junk folder.",
+  "@verifyEmailCheckSpam": {},
+  "verifyEmailDone": "I've confirmed it",
+  "@verifyEmailDone": {},
+  "verifyEmailNotYet": "Not confirmed yet. Open the link in the email first.",
+  "@verifyEmailNotYet": {},
+  "verifyEmailResend": "Send the link again",
+  "@verifyEmailResend": {},
+  "verifyEmailResendIn": "Send again in {seconds}s",
+  "@verifyEmailResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "verifyEmailSent": "Link sent. Check your inbox.",
+  "@verifyEmailSent": {},
+  "verifyEmailTooMany": "Too many tries. Wait a few minutes and try again.",
+  "@verifyEmailTooMany": {},
+  "verifyEmailFailed": "Something went wrong. Check your connection and try again.",
+  "@verifyEmailFailed": {},
+  "verifyEmailWrong": "Wrong email? Sign up again",
+  "@verifyEmailWrong": {},
+  "verifyEmailWrongConfirm": "This removes the account you just made, so you can sign up again with the right email.",
+  "@verifyEmailWrongConfirm": {},
+  "verifyEmailWrongAction": "Remove and start over",
+  "@verifyEmailWrongAction": {},
+  "emailReminderText": "Confirm your email so you can get back into your account if you ever log out or forget your password.",
+  "@emailReminderText": {},
+  "emailReminderSentText": "We sent a link to this address. Open it, then tap Done.",
+  "@emailReminderSentText": {},
+  "emailReminderSend": "Send link",
+  "@emailReminderSend": {},
+  "emailReminderLater": "Later",
+  "@emailReminderLater": {},
+  "emailReminderDone": "Done",
+  "@emailReminderDone": {},
+  "emailReminderConfirmed": "Email confirmed. Thank you!",
+  "@emailReminderConfirmed": {},
+  "changeEmail": "Change email",
+  "@changeEmail": {},
+  "changeEmailHint": "Your email stays the same until you open the link we send to the new address.",
+  "@changeEmailHint": {},
+  "changeEmailNew": "New email",
+  "@changeEmailNew": {},
+  "changeEmailPassword": "Current password",
+  "@changeEmailPassword": {},
+  "changeEmailPasswordEmpty": "Enter your current password.",
+  "@changeEmailPasswordEmpty": {},
+  "changeEmailInvalid": "Enter a valid email address.",
+  "@changeEmailInvalid": {},
+  "changeEmailSame": "That's already your email.",
+  "@changeEmailSame": {},
+  "changeEmailWrongPassword": "Wrong password.",
+  "@changeEmailWrongPassword": {},
+  "changeEmailInUse": "Another account already uses this email.",
+  "@changeEmailInUse": {},
+  "changeEmailSentTitle": "Check your new email",
+  "@changeEmailSentTitle": {},
+  "changeEmailSentBody": "We sent a link to {email}. Open it to switch to this address, then sign in again with it.",
+  "@changeEmailSentBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "emailReminderChangePending": "Open the link we sent to your new address, then tap Done and sign in again with it.",
+  "@emailReminderChangePending": {},
+  "searchPlacesHint": "Search for a place",
+  "@searchPlacesHint": {},
+  "searchPlacesNone": "No places found. Try another spelling, or tap the map.",
+  "@searchPlacesNone": {},
+  "searchPlacesFailed": "Couldn't search. Check your connection, or tap the map.",
+  "@searchPlacesFailed": {}
 }

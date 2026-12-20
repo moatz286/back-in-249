@@ -1,3 +1,4 @@
+import 'package:back_in_249/features/auth/widgets/email_reminder_banner.dart';
 import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:back_in_249/core/navigation/home.dart';
 import 'dart:async';
@@ -82,7 +83,7 @@ class _UserSuggestionsPageState extends ConsumerState<UserSuggestionsPage> {
         Navigator.of(context).pop();
       } else {
         Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (ctx) => Home()),
+          MaterialPageRoute(builder: (ctx) => _homeWithReminder()),
         );
       }
     } catch (e) {
@@ -157,6 +158,15 @@ class _UserSuggestionsPageState extends ConsumerState<UserSuggestionsPage> {
       }
     });
   }
+
+  /// Home with the email reminder (older, unconfirmed accounts), the same
+  /// wrapper main.dart uses, so finishing this screen doesn't drop the banner.
+  Widget _homeWithReminder() => EmailReminderBanner(
+        key: ValueKey(
+            'email-reminder-${FirebaseAuth.instance.currentUser?.uid}'),
+        onSignOut: () => ref.read(userProvider.notifier).signOut(ref),
+        child: const Home(),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -270,7 +280,7 @@ class _UserSuggestionsPageState extends ConsumerState<UserSuggestionsPage> {
                                   Navigator.of(context).pop();
                                 } else {
                                   Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute(builder: (ctx) => Home()),
+                                    MaterialPageRoute(builder: (ctx) => _homeWithReminder()),
                                   );
                                 }
                               },

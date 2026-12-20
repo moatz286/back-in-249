@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1025,7 +1022,7 @@ abstract class AppLocalizations {
   /// No description provided for @tapMapToPin.
   ///
   /// In en, this message translates to:
-  /// **'Tap the map to drop a pin'**
+  /// **'Or tap the map to drop a pin'**
   String get tapMapToPin;
 
   /// No description provided for @noPinnedMemories.
@@ -1669,6 +1666,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo by {name}'**
   String a11yPostPhoto(String name);
+
+  /// No description provided for @verifyEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email'**
+  String get verifyEmailTitle;
+
+  /// No description provided for @verifyEmailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to this address. Open it to finish signing up, then come back here.'**
+  String get verifyEmailBody;
+
+  /// No description provided for @verifyEmailCheckSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t find it? Check your spam or junk folder.'**
+  String get verifyEmailCheckSpam;
+
+  /// No description provided for @verifyEmailDone.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve confirmed it'**
+  String get verifyEmailDone;
+
+  /// No description provided for @verifyEmailNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed yet. Open the link in the email first.'**
+  String get verifyEmailNotYet;
+
+  /// No description provided for @verifyEmailResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the link again'**
+  String get verifyEmailResend;
+
+  /// No description provided for @verifyEmailResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again in {seconds}s'**
+  String verifyEmailResendIn(int seconds);
+
+  /// No description provided for @verifyEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Link sent. Check your inbox.'**
+  String get verifyEmailSent;
+
+  /// No description provided for @verifyEmailTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait a few minutes and try again.'**
+  String get verifyEmailTooMany;
+
+  /// No description provided for @verifyEmailFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Check your connection and try again.'**
+  String get verifyEmailFailed;
+
+  /// No description provided for @verifyEmailWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email? Sign up again'**
+  String get verifyEmailWrong;
+
+  /// No description provided for @verifyEmailWrongConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the account you just made, so you can sign up again with the right email.'**
+  String get verifyEmailWrongConfirm;
+
+  /// No description provided for @verifyEmailWrongAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove and start over'**
+  String get verifyEmailWrongAction;
+
+  /// No description provided for @emailReminderText.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email so you can get back into your account if you ever log out or forget your password.'**
+  String get emailReminderText;
+
+  /// No description provided for @emailReminderSentText.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to this address. Open it, then tap Done.'**
+  String get emailReminderSentText;
+
+  /// No description provided for @emailReminderSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send link'**
+  String get emailReminderSend;
+
+  /// No description provided for @emailReminderLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get emailReminderLater;
+
+  /// No description provided for @emailReminderDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get emailReminderDone;
+
+  /// No description provided for @emailReminderConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Email confirmed. Thank you!'**
+  String get emailReminderConfirmed;
+
+  /// No description provided for @changeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get changeEmail;
+
+  /// No description provided for @changeEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email stays the same until you open the link we send to the new address.'**
+  String get changeEmailHint;
+
+  /// No description provided for @changeEmailNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New email'**
+  String get changeEmailNew;
+
+  /// No description provided for @changeEmailPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get changeEmailPassword;
+
+  /// No description provided for @changeEmailPasswordEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password.'**
+  String get changeEmailPasswordEmpty;
+
+  /// No description provided for @changeEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get changeEmailInvalid;
+
+  /// No description provided for @changeEmailSame.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s already your email.'**
+  String get changeEmailSame;
+
+  /// No description provided for @changeEmailWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password.'**
+  String get changeEmailWrongPassword;
+
+  /// No description provided for @changeEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Another account already uses this email.'**
+  String get changeEmailInUse;
+
+  /// No description provided for @changeEmailSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your new email'**
+  String get changeEmailSentTitle;
+
+  /// No description provided for @changeEmailSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to {email}. Open it to switch to this address, then sign in again with it.'**
+  String changeEmailSentBody(String email);
+
+  /// No description provided for @emailReminderChangePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the link we sent to your new address, then tap Done and sign in again with it.'**
+  String get emailReminderChangePending;
+
+  /// No description provided for @searchPlacesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a place'**
+  String get searchPlacesHint;
+
+  /// No description provided for @searchPlacesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No places found. Try another spelling, or tap the map.'**
+  String get searchPlacesNone;
+
+  /// No description provided for @searchPlacesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t search. Check your connection, or tap the map.'**
+  String get searchPlacesFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -13,9 +13,9 @@ import 'package:back_in_249/core/widgets/post_image_fallback.dart';
 /// whole photo is always shown (`BoxFit.contain`); any spare space is filled
 /// with a blurred copy of the photo, so nothing is cropped.
 ///
-/// 4:5 is the tallest shape that still keeps the feed scrollable, and it fits
-/// typical portrait phone photos (3:4) almost edge to edge.
-const double kPostImageAspectPortrait = 4 / 5;
+/// 3:4 matches typical portrait phone photos, so they fill the area edge to
+/// edge with no blurred bars (it was 4:5, which left bars and felt short).
+const double kPostImageAspectPortrait = 3 / 4;
 const double kPostImageAspectLandscape = 16 / 9;
 
 /// The images of one post: a single photo, or a swipeable gallery with a page
@@ -159,18 +159,28 @@ class _PostImagesState extends State<PostImages> {
               ),
             ),
           ),
-          ZoomOverlay(
-            twoTouchOnly: true,
-            child: CachedNetworkImage(
-              imageUrl: url,
-              fit: BoxFit.contain,
-              width: double.infinity,
-              height: double.infinity,
-              // The blurred copy behind shows while this fades in.
-              fadeInDuration: const Duration(milliseconds: 300),
-              fadeInCurve: Curves.easeOut,
-              memCacheWidth: 1440,
-              errorWidget: (_, __, ___) => const SizedBox.shrink(),
+          // The pinch overlay re-parents this child under the screen-sized
+          // Overlay, where `double.infinity` would stretch it to the whole
+          // screen (zoomed copy huge and shifted). Give it the card's exact
+          // size so the zoomed copy starts precisely over the original.
+          LayoutBuilder(
+            builder: (context, box) => ZoomOverlay(
+              twoTouchOnly: true,
+              child: SizedBox(
+                width: box.maxWidth,
+                height: box.maxHeight,
+                child: CachedNetworkImage(
+                  imageUrl: url,
+                  fit: BoxFit.contain,
+                  width: box.maxWidth,
+                  height: box.maxHeight,
+                  // The blurred copy behind shows while this fades in.
+                  fadeInDuration: const Duration(milliseconds: 300),
+                  fadeInCurve: Curves.easeOut,
+                  memCacheWidth: 1440,
+                  errorWidget: (_, __, ___) => const SizedBox.shrink(),
+                ),
+              ),
             ),
           ),
         ],

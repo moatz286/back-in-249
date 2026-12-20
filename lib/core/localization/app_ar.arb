@@ -323,7 +323,7 @@
   "@pinnedOnMap": {},
   "confirmLocation": "استخدم هذا المكان",
   "@confirmLocation": {},
-  "tapMapToPin": "اضغط على الخريطة لتحديد المكان",
+  "tapMapToPin": "أو اضغط على الخريطة لتحديد المكان",
   "@tapMapToPin": {},
   "noPinnedMemories": "ما في ذكريات محددة على الخريطة لسه. حدد مكان لما تنشر.",
   "@noPinnedMemories": {},
@@ -571,5 +571,85 @@
         "type": "String"
       }
     }
-  }
+  },
+  "verifyEmailTitle": "أكّد بريدك الإلكتروني",
+  "@verifyEmailTitle": {},
+  "verifyEmailBody": "أرسلنا رابطاً إلى هذا البريد. افتحه لإكمال التسجيل، ثم ارجع إلى هنا.",
+  "@verifyEmailBody": {},
+  "verifyEmailCheckSpam": "لم تجده؟ تحقّق من مجلد الرسائل غير المرغوب فيها.",
+  "@verifyEmailCheckSpam": {},
+  "verifyEmailDone": "أكّدته",
+  "@verifyEmailDone": {},
+  "verifyEmailNotYet": "لم يتم التأكيد بعد. افتح الرابط في البريد أولاً.",
+  "@verifyEmailNotYet": {},
+  "verifyEmailResend": "أعد إرسال الرابط",
+  "@verifyEmailResend": {},
+  "verifyEmailResendIn": "إعادة الإرسال بعد {seconds} ث",
+  "@verifyEmailResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "verifyEmailSent": "تم إرسال الرابط. تحقّق من بريدك.",
+  "@verifyEmailSent": {},
+  "verifyEmailTooMany": "محاولات كثيرة. انتظر بضع دقائق ثم حاول مجدداً.",
+  "@verifyEmailTooMany": {},
+  "verifyEmailFailed": "حدث خطأ. تحقّق من اتصالك وحاول مجدداً.",
+  "@verifyEmailFailed": {},
+  "verifyEmailWrong": "البريد خطأ؟ سجّل من جديد",
+  "@verifyEmailWrong": {},
+  "verifyEmailWrongConfirm": "سيُحذف الحساب الذي أنشأته للتو، لتتمكن من التسجيل مجدداً بالبريد الصحيح.",
+  "@verifyEmailWrongConfirm": {},
+  "verifyEmailWrongAction": "احذف وابدأ من جديد",
+  "@verifyEmailWrongAction": {},
+  "emailReminderText": "أكّد بريدك الإلكتروني حتى تتمكن من استعادة حسابك إذا سجّلت الخروج أو نسيت كلمة السر.",
+  "@emailReminderText": {},
+  "emailReminderSentText": "أرسلنا رابطاً إلى هذا البريد. افتحه، ثم اضغط «تم».",
+  "@emailReminderSentText": {},
+  "emailReminderSend": "أرسل الرابط",
+  "@emailReminderSend": {},
+  "emailReminderLater": "لاحقاً",
+  "@emailReminderLater": {},
+  "emailReminderDone": "تم",
+  "@emailReminderDone": {},
+  "emailReminderConfirmed": "تم تأكيد بريدك. شكراً!",
+  "@emailReminderConfirmed": {},
+  "changeEmail": "تغيير البريد الإلكتروني",
+  "@changeEmail": {},
+  "changeEmailHint": "يبقى بريدك كما هو حتى تفتح الرابط الذي نرسله إلى البريد الجديد.",
+  "@changeEmailHint": {},
+  "changeEmailNew": "البريد الجديد",
+  "@changeEmailNew": {},
+  "changeEmailPassword": "كلمة السر الحالية",
+  "@changeEmailPassword": {},
+  "changeEmailPasswordEmpty": "أدخل كلمة السر الحالية.",
+  "@changeEmailPasswordEmpty": {},
+  "changeEmailInvalid": "أدخل بريداً إلكترونياً صحيحاً.",
+  "@changeEmailInvalid": {},
+  "changeEmailSame": "هذا هو بريدك الحالي.",
+  "@changeEmailSame": {},
+  "changeEmailWrongPassword": "كلمة السر غير صحيحة.",
+  "@changeEmailWrongPassword": {},
+  "changeEmailInUse": "هذا البريد مستخدم في حساب آخر.",
+  "@changeEmailInUse": {},
+  "changeEmailSentTitle": "تحقّق من بريدك الجديد",
+  "@changeEmailSentTitle": {},
+  "changeEmailSentBody": "أرسلنا رابطاً إلى {email}. افتحه للتحويل إلى هذا البريد، ثم سجّل الدخول به مجدداً.",
+  "@changeEmailSentBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "emailReminderChangePending": "افتح الرابط الذي أرسلناه إلى بريدك الجديد، ثم اضغط «تم» وسجّل الدخول به مجدداً.",
+  "@emailReminderChangePending": {},
+  "searchPlacesHint": "ابحث عن مكان",
+  "@searchPlacesHint": {},
+  "searchPlacesNone": "لم نجد أماكن. جرّب كتابة أخرى، أو اضغط على الخريطة.",
+  "@searchPlacesNone": {},
+  "searchPlacesFailed": "تعذّر البحث. تحقّق من اتصالك، أو اضغط على الخريطة.",
+  "@searchPlacesFailed": {}
 }

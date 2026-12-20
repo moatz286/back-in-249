@@ -136,6 +136,20 @@ class _PostState extends ConsumerState<AddPostPage> {
     if (mounted && filled && !_filledNote) setState(() => _filledNote = true);
   }
 
+  /// Puts the chosen place's name in the Location field, unless the author
+  /// already typed something there themselves. A searched place brings its
+  /// name; a hand-dropped pin is looked up.
+  Future<void> _fillPlaceName(PickedPlace picked) async {
+    bool free() => _locationController.text.trim().isEmpty || _autoLocText;
+    if (!free()) return;
+    final name = picked.name ?? await reverseGeocodeName(picked.point);
+    if (!mounted || name == null || name.isEmpty || !free()) return;
+    _settingText = true;
+    _locationController.text = name;
+    _settingText = false;
+    _autoLocText = true;
+  }
+
   Future<void> _pickDate() async {
     final now = DateTime.now();
     final picked = await showDatePicker(
@@ -512,14 +526,15 @@ class _PostState extends ConsumerState<AddPostPage> {
                             OutlinedButton.icon(
                               onPressed: () async {
                                 final picked = await Navigator.of(context)
-                                    .push<LatLng>(MaterialPageRoute(
+                                    .push<PickedPlace>(MaterialPageRoute(
                                         builder: (_) =>
                                             LocationPickerPage(initial: _pin)));
                                 if (picked != null && mounted) {
                                   setState(() {
-                                    _pin = picked;
+                                    _pin = picked.point;
                                     _autoPin = false;
                                   });
+                                  await _fillPlaceName(picked);
                                 }
                               },
                               icon: const Icon(Icons.map_outlined),

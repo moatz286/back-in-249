@@ -8,6 +8,7 @@ import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:back_in_249/features/profile/providers/profile_provider.dart';
 import 'package:back_in_249/core/theme/theme_provider.dart';
 import 'package:back_in_249/features/auth/providers/user_provider.dart';
+import 'package:back_in_249/features/auth/widgets/change_email_dialog.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -59,6 +60,17 @@ class SettingsPage extends ConsumerWidget {
                     builder: (ctx) => const BlockedAccountsPage(muted: true)));
               },
             ),
+            // Email accounts only: a Google account's address is Google's.
+            if (canChangeEmail(FirebaseAuth.instance.currentUser))
+              ListTile(
+                title: Text(localizations.changeEmail),
+                subtitle: Text(
+                  FirebaseAuth.instance.currentUser?.email ?? '',
+                  textDirection: TextDirection.ltr,
+                ),
+                trailing: const Icon(Icons.alternate_email),
+                onTap: () => showChangeEmailDialog(context),
+              ),
             ListTile(
               title: Text(localizations.delete_account),
               trailing: const Icon(Icons.delete_outline_sharp, color: Colors.redAccent,),

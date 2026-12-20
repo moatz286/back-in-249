@@ -487,7 +487,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get confirmLocation => 'استخدم هذا المكان';
 
   @override
-  String get tapMapToPin => 'اضغط على الخريطة لتحديد المكان';
+  String get tapMapToPin => 'أو اضغط على الخريطة لتحديد المكان';
 
   @override
   String get noPinnedMemories =>
@@ -830,4 +830,121 @@ class AppLocalizationsAr extends AppLocalizations {
   String a11yPostPhoto(String name) {
     return 'صورة من $name';
   }
+
+  @override
+  String get verifyEmailTitle => 'أكّد بريدك الإلكتروني';
+
+  @override
+  String get verifyEmailBody =>
+      'أرسلنا رابطاً إلى هذا البريد. افتحه لإكمال التسجيل، ثم ارجع إلى هنا.';
+
+  @override
+  String get verifyEmailCheckSpam =>
+      'لم تجده؟ تحقّق من مجلد الرسائل غير المرغوب فيها.';
+
+  @override
+  String get verifyEmailDone => 'أكّدته';
+
+  @override
+  String get verifyEmailNotYet =>
+      'لم يتم التأكيد بعد. افتح الرابط في البريد أولاً.';
+
+  @override
+  String get verifyEmailResend => 'أعد إرسال الرابط';
+
+  @override
+  String verifyEmailResendIn(int seconds) {
+    return 'إعادة الإرسال بعد $seconds ث';
+  }
+
+  @override
+  String get verifyEmailSent => 'تم إرسال الرابط. تحقّق من بريدك.';
+
+  @override
+  String get verifyEmailTooMany =>
+      'محاولات كثيرة. انتظر بضع دقائق ثم حاول مجدداً.';
+
+  @override
+  String get verifyEmailFailed => 'حدث خطأ. تحقّق من اتصالك وحاول مجدداً.';
+
+  @override
+  String get verifyEmailWrong => 'البريد خطأ؟ سجّل من جديد';
+
+  @override
+  String get verifyEmailWrongConfirm =>
+      'سيُحذف الحساب الذي أنشأته للتو، لتتمكن من التسجيل مجدداً بالبريد الصحيح.';
+
+  @override
+  String get verifyEmailWrongAction => 'احذف وابدأ من جديد';
+
+  @override
+  String get emailReminderText =>
+      'أكّد بريدك الإلكتروني حتى تتمكن من استعادة حسابك إذا سجّلت الخروج أو نسيت كلمة السر.';
+
+  @override
+  String get emailReminderSentText =>
+      'أرسلنا رابطاً إلى هذا البريد. افتحه، ثم اضغط «تم».';
+
+  @override
+  String get emailReminderSend => 'أرسل الرابط';
+
+  @override
+  String get emailReminderLater => 'لاحقاً';
+
+  @override
+  String get emailReminderDone => 'تم';
+
+  @override
+  String get emailReminderConfirmed => 'تم تأكيد بريدك. شكراً!';
+
+  @override
+  String get changeEmail => 'تغيير البريد الإلكتروني';
+
+  @override
+  String get changeEmailHint =>
+      'يبقى بريدك كما هو حتى تفتح الرابط الذي نرسله إلى البريد الجديد.';
+
+  @override
+  String get changeEmailNew => 'البريد الجديد';
+
+  @override
+  String get changeEmailPassword => 'كلمة السر الحالية';
+
+  @override
+  String get changeEmailPasswordEmpty => 'أدخل كلمة السر الحالية.';
+
+  @override
+  String get changeEmailInvalid => 'أدخل بريداً إلكترونياً صحيحاً.';
+
+  @override
+  String get changeEmailSame => 'هذا هو بريدك الحالي.';
+
+  @override
+  String get changeEmailWrongPassword => 'كلمة السر غير صحيحة.';
+
+  @override
+  String get changeEmailInUse => 'هذا البريد مستخدم في حساب آخر.';
+
+  @override
+  String get changeEmailSentTitle => 'تحقّق من بريدك الجديد';
+
+  @override
+  String changeEmailSentBody(String email) {
+    return 'أرسلنا رابطاً إلى $email. افتحه للتحويل إلى هذا البريد، ثم سجّل الدخول به مجدداً.';
+  }
+
+  @override
+  String get emailReminderChangePending =>
+      'افتح الرابط الذي أرسلناه إلى بريدك الجديد، ثم اضغط «تم» وسجّل الدخول به مجدداً.';
+
+  @override
+  String get searchPlacesHint => 'ابحث عن مكان';
+
+  @override
+  String get searchPlacesNone =>
+      'لم نجد أماكن. جرّب كتابة أخرى، أو اضغط على الخريطة.';
+
+  @override
+  String get searchPlacesFailed =>
+      'تعذّر البحث. تحقّق من اتصالك، أو اضغط على الخريطة.';
 }

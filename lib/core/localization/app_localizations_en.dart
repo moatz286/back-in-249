@@ -485,7 +485,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmLocation => 'Use this location';
 
   @override
-  String get tapMapToPin => 'Tap the map to drop a pin';
+  String get tapMapToPin => 'Or tap the map to drop a pin';
 
   @override
   String get noPinnedMemories =>
@@ -832,4 +832,122 @@ class AppLocalizationsEn extends AppLocalizations {
   String a11yPostPhoto(String name) {
     return 'Photo by $name';
   }
+
+  @override
+  String get verifyEmailTitle => 'Confirm your email';
+
+  @override
+  String get verifyEmailBody =>
+      'We sent a link to this address. Open it to finish signing up, then come back here.';
+
+  @override
+  String get verifyEmailCheckSpam =>
+      'Can\'t find it? Check your spam or junk folder.';
+
+  @override
+  String get verifyEmailDone => 'I\'ve confirmed it';
+
+  @override
+  String get verifyEmailNotYet =>
+      'Not confirmed yet. Open the link in the email first.';
+
+  @override
+  String get verifyEmailResend => 'Send the link again';
+
+  @override
+  String verifyEmailResendIn(int seconds) {
+    return 'Send again in ${seconds}s';
+  }
+
+  @override
+  String get verifyEmailSent => 'Link sent. Check your inbox.';
+
+  @override
+  String get verifyEmailTooMany =>
+      'Too many tries. Wait a few minutes and try again.';
+
+  @override
+  String get verifyEmailFailed =>
+      'Something went wrong. Check your connection and try again.';
+
+  @override
+  String get verifyEmailWrong => 'Wrong email? Sign up again';
+
+  @override
+  String get verifyEmailWrongConfirm =>
+      'This removes the account you just made, so you can sign up again with the right email.';
+
+  @override
+  String get verifyEmailWrongAction => 'Remove and start over';
+
+  @override
+  String get emailReminderText =>
+      'Confirm your email so you can get back into your account if you ever log out or forget your password.';
+
+  @override
+  String get emailReminderSentText =>
+      'We sent a link to this address. Open it, then tap Done.';
+
+  @override
+  String get emailReminderSend => 'Send link';
+
+  @override
+  String get emailReminderLater => 'Later';
+
+  @override
+  String get emailReminderDone => 'Done';
+
+  @override
+  String get emailReminderConfirmed => 'Email confirmed. Thank you!';
+
+  @override
+  String get changeEmail => 'Change email';
+
+  @override
+  String get changeEmailHint =>
+      'Your email stays the same until you open the link we send to the new address.';
+
+  @override
+  String get changeEmailNew => 'New email';
+
+  @override
+  String get changeEmailPassword => 'Current password';
+
+  @override
+  String get changeEmailPasswordEmpty => 'Enter your current password.';
+
+  @override
+  String get changeEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get changeEmailSame => 'That\'s already your email.';
+
+  @override
+  String get changeEmailWrongPassword => 'Wrong password.';
+
+  @override
+  String get changeEmailInUse => 'Another account already uses this email.';
+
+  @override
+  String get changeEmailSentTitle => 'Check your new email';
+
+  @override
+  String changeEmailSentBody(String email) {
+    return 'We sent a link to $email. Open it to switch to this address, then sign in again with it.';
+  }
+
+  @override
+  String get emailReminderChangePending =>
+      'Open the link we sent to your new address, then tap Done and sign in again with it.';
+
+  @override
+  String get searchPlacesHint => 'Search for a place';
+
+  @override
+  String get searchPlacesNone =>
+      'No places found. Try another spelling, or tap the map.';
+
+  @override
+  String get searchPlacesFailed =>
+      'Couldn\'t search. Check your connection, or tap the map.';
 }

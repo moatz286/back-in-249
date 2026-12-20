@@ -252,7 +252,11 @@ class _HomeScreenState extends ConsumerState<Home> {
     }
 
     final String name = user?.name ?? 'User';
-    final String email = user?.email ?? 'email';
+    // Profiles don't store the address (readable by every signed-in user), so
+    // show the one the account signs in with.
+    final String email = (user?.email.isNotEmpty ?? false)
+        ? user!.email
+        : (FirebaseAuth.instance.currentUser?.email ?? '');
     final String picture = user?.profilePicUrl ?? '';
 
     final disabledColor = Colors.black12.withValues(alpha: 0.5);
