@@ -1,3 +1,4 @@
+import 'package:back_in_249/core/utils/capitlize_name.dart';
 import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'; // Import Riverpod
@@ -49,9 +50,7 @@ class _ProfileHeaderState extends ConsumerState<ProfileHeader> {
 
   String capitalizeName(String name) {
     return name.split(' ').map((word) {
-      return word.isEmpty
-          ? ''
-          : word[0].toUpperCase() + word.substring(1).toLowerCase();
+      return capitalizeWord(word);
     }).join(' ');
   }
 

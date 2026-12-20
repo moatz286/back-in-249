@@ -1,3 +1,4 @@
+import 'package:back_in_249/core/utils/capitlize_name.dart';
 import 'package:back_in_249/features/profile/pages/profile.dart';
 import 'package:flutter/material.dart';
 import 'package:back_in_249/features/profile/providers/user_relations_provider.dart';
@@ -140,9 +141,7 @@ class _FollowRequestsPageState extends ConsumerState<FollowRequestsPage> {
 
   String capitalizeName(String name) {
     return name.split(' ').map((word) {
-      return word.isEmpty
-          ? ''
-          : word[0].toUpperCase() + word.substring(1).toLowerCase();
+      return capitalizeWord(word);
     }).join(' ');
   }
 

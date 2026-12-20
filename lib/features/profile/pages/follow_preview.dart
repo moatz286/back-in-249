@@ -1,3 +1,4 @@
+import 'package:back_in_249/core/utils/capitlize_name.dart';
 import 'package:flutter/material.dart';
 import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -48,9 +49,7 @@ class _FollowersPageState extends ConsumerState<FollowersPage> {
 
   String capitalizeName(String name) {
     return name.split(' ').map((word) {
-      return word.isEmpty
-          ? ''
-          : word[0].toUpperCase() + word.substring(1).toLowerCase();
+      return capitalizeWord(word);
     }).join(' ');
   }
 
@@ -103,7 +102,7 @@ class _FollowersPageState extends ConsumerState<FollowersPage> {
                   backgroundImage: profileImage(follower),
                   child: profileImage(follower) == null
                       ? Text(
-                          follower['name'].substring(0, 1).toUpperCase(),
+                          firstChar('${follower['name']}').toUpperCase(),
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,

@@ -1,3 +1,4 @@
+import 'package:back_in_249/core/utils/capitlize_name.dart';
 import 'package:back_in_249/core/widgets/adaptive.dart';
 import 'package:flutter/material.dart';
 import 'package:back_in_249/core/localization/app_localizations.dart';
@@ -17,9 +18,7 @@ class NotificationsPage extends ConsumerWidget {
   const NotificationsPage({required this.receiverId, super.key});
   String capitalizeName(String name) {
     return name.split(' ').map((word) {
-      return word.isEmpty
-          ? ''
-          : word[0].toUpperCase() + word.substring(1).toLowerCase();
+      return capitalizeWord(word);
     }).join(' ');
   }
 

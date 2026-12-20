@@ -1,3 +1,4 @@
+import 'package:back_in_249/core/utils/capitlize_name.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
@@ -28,7 +29,7 @@ class UserAvatar extends StatelessWidget {
   });
 
   String get _initial =>
-      name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : '?';
+      name.trim().isNotEmpty ? firstChar(name.trim()).toUpperCase() : '?';
 
   @override
   Widget build(BuildContext context) {
