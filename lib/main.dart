@@ -416,6 +416,8 @@ class _MyAppState extends ConsumerState<MyApp> {
                         )
                       : EmailReminderBanner(
                           key: ValueKey('email-reminder-${user.uid}'),
+                          onSignOut: () =>
+                              ref.read(userProvider.notifier).signOut(ref),
                           child: const Home(),
                         );
                 });

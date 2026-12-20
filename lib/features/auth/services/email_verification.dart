@@ -1,4 +1,6 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 
 /// Email accounts made from this day on must confirm their address before
 /// they can use the app. Older accounts were created when the app never asked
@@ -29,4 +31,23 @@ bool needsEmailVerificationFor({
   // Unknown creation time: be safe and ask.
   if (createdAt == null) return true;
   return !createdAt.toUtc().isBefore(emailVerificationRequiredSince);
+}
+
+/// Copies the sign-in address onto the profile when they differ, which
+/// happens after someone changes their email (Firebase updates the account
+/// once the link is opened, but the profile still holds the old address).
+/// Best effort: returns whether it wrote.
+Future<bool> syncProfileEmail(
+    FirebaseFirestore firestore, String uid, String? email) async {
+  if (email == null || email.isEmpty) return false;
+  try {
+    final doc = firestore.collection('users').doc(uid);
+    final snap = await doc.get();
+    if (!snap.exists || snap.data()?['email'] == email) return false;
+    await doc.update({'email': email});
+    return true;
+  } catch (e) {
+    debugPrint('Profile email sync failed: $e');
+    return false;
+  }
 }

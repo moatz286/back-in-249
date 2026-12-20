@@ -896,4 +896,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get emailReminderConfirmed => 'تم تأكيد بريدك. شكراً!';
+
+  @override
+  String get changeEmail => 'تغيير البريد الإلكتروني';
+
+  @override
+  String get changeEmailHint =>
+      'يبقى بريدك كما هو حتى تفتح الرابط الذي نرسله إلى البريد الجديد.';
+
+  @override
+  String get changeEmailNew => 'البريد الجديد';
+
+  @override
+  String get changeEmailPassword => 'كلمة السر الحالية';
+
+  @override
+  String get changeEmailPasswordEmpty => 'أدخل كلمة السر الحالية.';
+
+  @override
+  String get changeEmailInvalid => 'أدخل بريداً إلكترونياً صحيحاً.';
+
+  @override
+  String get changeEmailSame => 'هذا هو بريدك الحالي.';
+
+  @override
+  String get changeEmailWrongPassword => 'كلمة السر غير صحيحة.';
+
+  @override
+  String get changeEmailInUse => 'هذا البريد مستخدم في حساب آخر.';
+
+  @override
+  String get changeEmailSentTitle => 'تحقّق من بريدك الجديد';
+
+  @override
+  String changeEmailSentBody(String email) {
+    return 'أرسلنا رابطاً إلى $email. افتحه للتحويل إلى هذا البريد، ثم سجّل الدخول به مجدداً.';
+  }
+
+  @override
+  String get emailReminderChangePending =>
+      'افتح الرابط الذي أرسلناه إلى بريدك الجديد، ثم اضغط «تم» وسجّل الدخول به مجدداً.';
 }

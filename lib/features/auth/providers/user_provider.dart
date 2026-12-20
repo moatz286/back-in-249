@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:back_in_249/core/connectivity/internet_connection_provider.dart';
+import 'package:back_in_249/features/auth/services/email_verification.dart';
 import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -334,6 +335,10 @@ class UserNotifier extends StateNotifier<UserState> {
     var credential = await _auth.signInWithEmailAndPassword(
         email: email, password: password);
     await fetchUserDetails(credential.user!.uid);
+    // After an email change the account has the new address but the profile
+    // still has the old one; the own-profile stream picks up the fix.
+    unawaited(syncProfileEmail(
+        _firestore, credential.user!.uid, credential.user!.email));
     // await fetchUserPosts(credential.user!.uid);
     // if(!isSkiaWeb) {
     await NotificationsServices.saveFCMTokenToServer(credential.user!.uid);

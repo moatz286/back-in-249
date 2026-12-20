@@ -899,4 +899,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emailReminderConfirmed => 'Email confirmed. Thank you!';
+
+  @override
+  String get changeEmail => 'Change email';
+
+  @override
+  String get changeEmailHint =>
+      'Your email stays the same until you open the link we send to the new address.';
+
+  @override
+  String get changeEmailNew => 'New email';
+
+  @override
+  String get changeEmailPassword => 'Current password';
+
+  @override
+  String get changeEmailPasswordEmpty => 'Enter your current password.';
+
+  @override
+  String get changeEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get changeEmailSame => 'That\'s already your email.';
+
+  @override
+  String get changeEmailWrongPassword => 'Wrong password.';
+
+  @override
+  String get changeEmailInUse => 'Another account already uses this email.';
+
+  @override
+  String get changeEmailSentTitle => 'Check your new email';
+
+  @override
+  String changeEmailSentBody(String email) {
+    return 'We sent a link to $email. Open it to switch to this address, then sign in again with it.';
+  }
+
+  @override
+  String get emailReminderChangePending =>
+      'Open the link we sent to your new address, then tap Done and sign in again with it.';
 }

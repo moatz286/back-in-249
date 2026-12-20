@@ -1780,6 +1780,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Email confirmed. Thank you!'**
   String get emailReminderConfirmed;
+
+  /// No description provided for @changeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get changeEmail;
+
+  /// No description provided for @changeEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email stays the same until you open the link we send to the new address.'**
+  String get changeEmailHint;
+
+  /// No description provided for @changeEmailNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New email'**
+  String get changeEmailNew;
+
+  /// No description provided for @changeEmailPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get changeEmailPassword;
+
+  /// No description provided for @changeEmailPasswordEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password.'**
+  String get changeEmailPasswordEmpty;
+
+  /// No description provided for @changeEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get changeEmailInvalid;
+
+  /// No description provided for @changeEmailSame.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s already your email.'**
+  String get changeEmailSame;
+
+  /// No description provided for @changeEmailWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password.'**
+  String get changeEmailWrongPassword;
+
+  /// No description provided for @changeEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Another account already uses this email.'**
+  String get changeEmailInUse;
+
+  /// No description provided for @changeEmailSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your new email'**
+  String get changeEmailSentTitle;
+
+  /// No description provided for @changeEmailSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to {email}. Open it to switch to this address, then sign in again with it.'**
+  String changeEmailSentBody(String email);
+
+  /// No description provided for @emailReminderChangePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the link we sent to your new address, then tap Done and sign in again with it.'**
+  String get emailReminderChangePending;
 }
 
 class _AppLocalizationsDelegate

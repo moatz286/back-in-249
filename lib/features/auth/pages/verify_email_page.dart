@@ -8,6 +8,7 @@ import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:back_in_249/core/widgets/sudan_wallpaper.dart';
 import 'package:back_in_249/core/widgets/web_max_width.dart';
 import 'package:back_in_249/features/auth/providers/auth_provider.dart';
+import 'package:back_in_249/features/auth/widgets/change_email_dialog.dart';
 
 /// Shown after an email sign-up until the address is confirmed. Firebase
 /// mails a link; this screen sends it, lets the person send it again, checks
@@ -137,7 +138,10 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage>
       if (!quiet) _toast(l.verifyEmailNotYet);
     } on FirebaseAuthException catch (e) {
       // The account was deleted or disabled elsewhere.
-      if (e.code == 'user-not-found' || e.code == 'user-disabled') {
+      // After an email change Firebase ends the session (user-token-expired):
+      // sign out so they sign in with the new address.
+      if (const {'user-token-expired', 'user-not-found', 'user-disabled'}
+          .contains(e.code)) {
         await widget.onSignOut();
         return;
       }
@@ -256,6 +260,11 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage>
                           : l.verifyEmailResend),
                     ),
                     const SizedBox(height: 20),
+                    TextButton(
+                      onPressed:
+                          _busy ? null : () => showChangeEmailDialog(context),
+                      child: Text(l.changeEmail),
+                    ),
                     TextButton(
                       onPressed: _busy ? null : _startOver,
                       child: Text(l.verifyEmailWrong),

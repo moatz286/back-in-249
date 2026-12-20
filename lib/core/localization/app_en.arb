@@ -620,5 +620,35 @@
   "emailReminderDone": "Done",
   "@emailReminderDone": {},
   "emailReminderConfirmed": "Email confirmed. Thank you!",
-  "@emailReminderConfirmed": {}
+  "@emailReminderConfirmed": {},
+  "changeEmail": "Change email",
+  "@changeEmail": {},
+  "changeEmailHint": "Your email stays the same until you open the link we send to the new address.",
+  "@changeEmailHint": {},
+  "changeEmailNew": "New email",
+  "@changeEmailNew": {},
+  "changeEmailPassword": "Current password",
+  "@changeEmailPassword": {},
+  "changeEmailPasswordEmpty": "Enter your current password.",
+  "@changeEmailPasswordEmpty": {},
+  "changeEmailInvalid": "Enter a valid email address.",
+  "@changeEmailInvalid": {},
+  "changeEmailSame": "That's already your email.",
+  "@changeEmailSame": {},
+  "changeEmailWrongPassword": "Wrong password.",
+  "@changeEmailWrongPassword": {},
+  "changeEmailInUse": "Another account already uses this email.",
+  "@changeEmailInUse": {},
+  "changeEmailSentTitle": "Check your new email",
+  "@changeEmailSentTitle": {},
+  "changeEmailSentBody": "We sent a link to {email}. Open it to switch to this address, then sign in again with it.",
+  "@changeEmailSentBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "emailReminderChangePending": "Open the link we sent to your new address, then tap Done and sign in again with it.",
+  "@emailReminderChangePending": {}
 }

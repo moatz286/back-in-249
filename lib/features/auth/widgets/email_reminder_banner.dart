@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:back_in_249/core/theme/theme.dart';
 import 'package:back_in_249/features/auth/providers/auth_provider.dart';
+import 'package:back_in_249/features/auth/widgets/change_email_dialog.dart';
 
 /// Whether [user] should see the gentle reminder: an email/password account
 /// (Google confirms addresses itself) that has not confirmed its address.
@@ -26,7 +27,12 @@ class EmailReminderBanner extends ConsumerStatefulWidget {
     super.key,
     required this.child,
     this.snooze = const Duration(days: 7),
+    this.onSignOut,
   });
+
+  /// Signs out once Firebase has ended the session, which it does after the
+  /// email is changed (the person then signs in with the new address).
+  final Future<void> Function()? onSignOut;
 
   final Widget child;
   final Duration snooze;
@@ -43,6 +49,9 @@ class _EmailReminderBannerState extends ConsumerState<EmailReminderBanner>
   bool _visible = false;
   bool _sent = false;
   bool _busy = false;
+
+  /// The new address a change-email link was sent to, if any.
+  String? _pendingEmail;
 
   FirebaseAuth get _auth => ref.read(firebaseAuthProvider);
 
@@ -62,7 +71,9 @@ class _EmailReminderBannerState extends ConsumerState<EmailReminderBanner>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // People come back from their mail app after tapping the link.
-    if (state == AppLifecycleState.resumed && _visible && _sent) {
+    if (state == AppLifecycleState.resumed &&
+        _visible &&
+        (_sent || _pendingEmail != null)) {
       _check(quiet: true);
     }
   }
@@ -130,11 +141,25 @@ class _EmailReminderBannerState extends ConsumerState<EmailReminderBanner>
       } else if (!quiet) {
         _toast(l.verifyEmailNotYet);
       }
+    } on FirebaseAuthException catch (e) {
+      // The email was changed (or the account removed): Firebase ended this
+      // session, so sign out and let them sign in again.
+      if (const {'user-token-expired', 'user-not-found', 'user-disabled'}
+          .contains(e.code)) {
+        await widget.onSignOut?.call();
+        return;
+      }
+      if (!quiet) _toast(l.verifyEmailFailed);
     } catch (_) {
       if (!quiet) _toast(l.verifyEmailFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<void> _changeEmail() async {
+    final sentTo = await showChangeEmailDialog(context);
+    if (sentTo != null && mounted) setState(() => _pendingEmail = sentTo);
   }
 
   @override
@@ -180,9 +205,11 @@ class _EmailReminderBannerState extends ConsumerState<EmailReminderBanner>
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      _sent
-                                          ? l.emailReminderSentText
-                                          : l.emailReminderText,
+                                      _pendingEmail != null
+                                          ? l.emailReminderChangePending
+                                          : _sent
+                                              ? l.emailReminderSentText
+                                              : l.emailReminderText,
                                       style: TextStyle(
                                           color: fg,
                                           fontSize: 13.5,
@@ -193,7 +220,7 @@ class _EmailReminderBannerState extends ConsumerState<EmailReminderBanner>
                                     Directionality(
                                       textDirection: TextDirection.ltr,
                                       child: Text(
-                                        email,
+                                        _pendingEmail ?? email,
                                         style: TextStyle(
                                             color: fg,
                                             fontSize: 13.5,
@@ -205,9 +232,14 @@ class _EmailReminderBannerState extends ConsumerState<EmailReminderBanner>
                               ),
                             ],
                           ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
+                          Wrap(
+                            alignment: WrapAlignment.end,
                             children: [
+                              TextButton(
+                                onPressed: _busy ? null : _changeEmail,
+                                style: TextButton.styleFrom(foregroundColor: fg),
+                                child: Text(l.changeEmail),
+                              ),
                               TextButton(
                                 onPressed: _busy ? null : _later,
                                 style: TextButton.styleFrom(foregroundColor: fg),
@@ -216,7 +248,9 @@ class _EmailReminderBannerState extends ConsumerState<EmailReminderBanner>
                               TextButton(
                                 onPressed: _busy
                                     ? null
-                                    : (_sent ? () => _check() : _send),
+                                    : (_sent || _pendingEmail != null
+                                        ? () => _check()
+                                        : _send),
                                 style: TextButton.styleFrom(
                                     foregroundColor: fg,
                                     // Keep the app font; only the weight
@@ -226,7 +260,7 @@ class _EmailReminderBannerState extends ConsumerState<EmailReminderBanner>
                                         .labelLarge
                                         ?.copyWith(
                                             fontWeight: FontWeight.w700)),
-                                child: Text(_sent
+                                child: Text(_sent || _pendingEmail != null
                                     ? l.emailReminderDone
                                     : l.emailReminderSend),
                               ),

@@ -615,5 +615,35 @@
   "emailReminderDone": "تم",
   "@emailReminderDone": {},
   "emailReminderConfirmed": "تم تأكيد بريدك. شكراً!",
-  "@emailReminderConfirmed": {}
+  "@emailReminderConfirmed": {},
+  "changeEmail": "تغيير البريد الإلكتروني",
+  "@changeEmail": {},
+  "changeEmailHint": "يبقى بريدك كما هو حتى تفتح الرابط الذي نرسله إلى البريد الجديد.",
+  "@changeEmailHint": {},
+  "changeEmailNew": "البريد الجديد",
+  "@changeEmailNew": {},
+  "changeEmailPassword": "كلمة السر الحالية",
+  "@changeEmailPassword": {},
+  "changeEmailPasswordEmpty": "أدخل كلمة السر الحالية.",
+  "@changeEmailPasswordEmpty": {},
+  "changeEmailInvalid": "أدخل بريداً إلكترونياً صحيحاً.",
+  "@changeEmailInvalid": {},
+  "changeEmailSame": "هذا هو بريدك الحالي.",
+  "@changeEmailSame": {},
+  "changeEmailWrongPassword": "كلمة السر غير صحيحة.",
+  "@changeEmailWrongPassword": {},
+  "changeEmailInUse": "هذا البريد مستخدم في حساب آخر.",
+  "@changeEmailInUse": {},
+  "changeEmailSentTitle": "تحقّق من بريدك الجديد",
+  "@changeEmailSentTitle": {},
+  "changeEmailSentBody": "أرسلنا رابطاً إلى {email}. افتحه للتحويل إلى هذا البريد، ثم سجّل الدخول به مجدداً.",
+  "@changeEmailSentBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "emailReminderChangePending": "افتح الرابط الذي أرسلناه إلى بريدك الجديد، ثم اضغط «تم» وسجّل الدخول به مجدداً.",
+  "@emailReminderChangePending": {}
 }
