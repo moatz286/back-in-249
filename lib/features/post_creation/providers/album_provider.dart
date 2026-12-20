@@ -70,9 +70,10 @@ class AlbumNotifier extends StateNotifier<AlbumState> {
       ),
     );
     state = state.copyWith(isAuth: result.isAuth);
-    if (!result.isAuth) {
-      throw Exception('Permission denied');
-    }
+    // Denied is a normal answer, not an error: isAuth=false already shows the
+    // "allow access" prompt. Callers don't await this, so throwing here ended
+    // up as an unhandled (fatal, on iOS) error.
+    if (!result.isAuth) return;
     await fetchAlbums();
   }
 
