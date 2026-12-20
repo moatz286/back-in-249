@@ -26,6 +26,8 @@ import 'package:back_in_249/models/notification.dart';
 import 'package:back_in_249/models/post.dart';
 import 'package:back_in_249/features/profile/pages/user_suggestions_page.dart';
 import 'package:back_in_249/features/auth/pages/auth_page.dart';
+import 'package:back_in_249/features/auth/pages/verify_email_page.dart';
+import 'package:back_in_249/features/auth/services/email_verification.dart';
 import 'package:back_in_249/core/navigation/home.dart';
 import 'package:back_in_249/features/auth/pages/welcome_page.dart';
 import 'package:back_in_249/features/auth/providers/auth_provider.dart';
@@ -387,6 +389,17 @@ class _MyAppState extends ConsumerState<MyApp> {
                         ? const AuthPage()
                         : const WelcomeScreen();
                   });
+            }
+
+            // New email accounts confirm their address first; reload() in
+            // that page updates currentUser, not this stream's user.
+            final current = ref.read(firebaseAuthProvider).currentUser ?? user;
+            if (needsEmailVerification(current)) {
+              return VerifyEmailPage(
+                key: ValueKey('verify-${user.uid}'),
+                onVerified: () => setState(() {}),
+                onSignOut: () => ref.read(userProvider.notifier).signOut(ref),
+              );
             }
 
             return FutureBuilder<bool>(

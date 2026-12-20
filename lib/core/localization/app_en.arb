@@ -576,5 +576,37 @@
         "type": "String"
       }
     }
-  }
+  },
+  "verifyEmailTitle": "Confirm your email",
+  "@verifyEmailTitle": {},
+  "verifyEmailBody": "We sent a link to this address. Open it to finish signing up, then come back here.",
+  "@verifyEmailBody": {},
+  "verifyEmailCheckSpam": "Can't find it? Check your spam or junk folder.",
+  "@verifyEmailCheckSpam": {},
+  "verifyEmailDone": "I've confirmed it",
+  "@verifyEmailDone": {},
+  "verifyEmailNotYet": "Not confirmed yet. Open the link in the email first.",
+  "@verifyEmailNotYet": {},
+  "verifyEmailResend": "Send the link again",
+  "@verifyEmailResend": {},
+  "verifyEmailResendIn": "Send again in {seconds}s",
+  "@verifyEmailResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "verifyEmailSent": "Link sent. Check your inbox.",
+  "@verifyEmailSent": {},
+  "verifyEmailTooMany": "Too many tries. Wait a few minutes and try again.",
+  "@verifyEmailTooMany": {},
+  "verifyEmailFailed": "Something went wrong. Check your connection and try again.",
+  "@verifyEmailFailed": {},
+  "verifyEmailWrong": "Wrong email? Sign up again",
+  "@verifyEmailWrong": {},
+  "verifyEmailWrongConfirm": "This removes the account you just made, so you can sign up again with the right email.",
+  "@verifyEmailWrongConfirm": {},
+  "verifyEmailWrongAction": "Remove and start over",
+  "@verifyEmailWrongAction": {}
 }

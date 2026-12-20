@@ -571,5 +571,37 @@
         "type": "String"
       }
     }
-  }
+  },
+  "verifyEmailTitle": "أكّد بريدك الإلكتروني",
+  "@verifyEmailTitle": {},
+  "verifyEmailBody": "أرسلنا رابطاً إلى هذا البريد. افتحه لإكمال التسجيل، ثم ارجع إلى هنا.",
+  "@verifyEmailBody": {},
+  "verifyEmailCheckSpam": "لم تجده؟ تحقّق من مجلد الرسائل غير المرغوب فيها.",
+  "@verifyEmailCheckSpam": {},
+  "verifyEmailDone": "أكّدته",
+  "@verifyEmailDone": {},
+  "verifyEmailNotYet": "لم يتم التأكيد بعد. افتح الرابط في البريد أولاً.",
+  "@verifyEmailNotYet": {},
+  "verifyEmailResend": "أعد إرسال الرابط",
+  "@verifyEmailResend": {},
+  "verifyEmailResendIn": "إعادة الإرسال بعد {seconds} ث",
+  "@verifyEmailResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "verifyEmailSent": "تم إرسال الرابط. تحقّق من بريدك.",
+  "@verifyEmailSent": {},
+  "verifyEmailTooMany": "محاولات كثيرة. انتظر بضع دقائق ثم حاول مجدداً.",
+  "@verifyEmailTooMany": {},
+  "verifyEmailFailed": "حدث خطأ. تحقّق من اتصالك وحاول مجدداً.",
+  "@verifyEmailFailed": {},
+  "verifyEmailWrong": "البريد خطأ؟ سجّل من جديد",
+  "@verifyEmailWrong": {},
+  "verifyEmailWrongConfirm": "سيُحذف الحساب الذي أنشأته للتو، لتتمكن من التسجيل مجدداً بالبريد الصحيح.",
+  "@verifyEmailWrongConfirm": {},
+  "verifyEmailWrongAction": "احذف وابدأ من جديد",
+  "@verifyEmailWrongAction": {}
 }

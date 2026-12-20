@@ -830,4 +830,50 @@ class AppLocalizationsAr extends AppLocalizations {
   String a11yPostPhoto(String name) {
     return 'صورة من $name';
   }
+
+  @override
+  String get verifyEmailTitle => 'أكّد بريدك الإلكتروني';
+
+  @override
+  String get verifyEmailBody =>
+      'أرسلنا رابطاً إلى هذا البريد. افتحه لإكمال التسجيل، ثم ارجع إلى هنا.';
+
+  @override
+  String get verifyEmailCheckSpam =>
+      'لم تجده؟ تحقّق من مجلد الرسائل غير المرغوب فيها.';
+
+  @override
+  String get verifyEmailDone => 'أكّدته';
+
+  @override
+  String get verifyEmailNotYet =>
+      'لم يتم التأكيد بعد. افتح الرابط في البريد أولاً.';
+
+  @override
+  String get verifyEmailResend => 'أعد إرسال الرابط';
+
+  @override
+  String verifyEmailResendIn(int seconds) {
+    return 'إعادة الإرسال بعد $seconds ث';
+  }
+
+  @override
+  String get verifyEmailSent => 'تم إرسال الرابط. تحقّق من بريدك.';
+
+  @override
+  String get verifyEmailTooMany =>
+      'محاولات كثيرة. انتظر بضع دقائق ثم حاول مجدداً.';
+
+  @override
+  String get verifyEmailFailed => 'حدث خطأ. تحقّق من اتصالك وحاول مجدداً.';
+
+  @override
+  String get verifyEmailWrong => 'البريد خطأ؟ سجّل من جديد';
+
+  @override
+  String get verifyEmailWrongConfirm =>
+      'سيُحذف الحساب الذي أنشأته للتو، لتتمكن من التسجيل مجدداً بالبريد الصحيح.';
+
+  @override
+  String get verifyEmailWrongAction => 'احذف وابدأ من جديد';
 }

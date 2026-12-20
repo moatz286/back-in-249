@@ -832,4 +832,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String a11yPostPhoto(String name) {
     return 'Photo by $name';
   }
+
+  @override
+  String get verifyEmailTitle => 'Confirm your email';
+
+  @override
+  String get verifyEmailBody =>
+      'We sent a link to this address. Open it to finish signing up, then come back here.';
+
+  @override
+  String get verifyEmailCheckSpam =>
+      'Can\'t find it? Check your spam or junk folder.';
+
+  @override
+  String get verifyEmailDone => 'I\'ve confirmed it';
+
+  @override
+  String get verifyEmailNotYet =>
+      'Not confirmed yet. Open the link in the email first.';
+
+  @override
+  String get verifyEmailResend => 'Send the link again';
+
+  @override
+  String verifyEmailResendIn(int seconds) {
+    return 'Send again in ${seconds}s';
+  }
+
+  @override
+  String get verifyEmailSent => 'Link sent. Check your inbox.';
+
+  @override
+  String get verifyEmailTooMany =>
+      'Too many tries. Wait a few minutes and try again.';
+
+  @override
+  String get verifyEmailFailed =>
+      'Something went wrong. Check your connection and try again.';
+
+  @override
+  String get verifyEmailWrong => 'Wrong email? Sign up again';
+
+  @override
+  String get verifyEmailWrongConfirm =>
+      'This removes the account you just made, so you can sign up again with the right email.';
+
+  @override
+  String get verifyEmailWrongAction => 'Remove and start over';
 }

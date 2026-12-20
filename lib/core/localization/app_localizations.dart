@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1669,6 +1666,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo by {name}'**
   String a11yPostPhoto(String name);
+
+  /// No description provided for @verifyEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email'**
+  String get verifyEmailTitle;
+
+  /// No description provided for @verifyEmailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to this address. Open it to finish signing up, then come back here.'**
+  String get verifyEmailBody;
+
+  /// No description provided for @verifyEmailCheckSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t find it? Check your spam or junk folder.'**
+  String get verifyEmailCheckSpam;
+
+  /// No description provided for @verifyEmailDone.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve confirmed it'**
+  String get verifyEmailDone;
+
+  /// No description provided for @verifyEmailNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed yet. Open the link in the email first.'**
+  String get verifyEmailNotYet;
+
+  /// No description provided for @verifyEmailResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the link again'**
+  String get verifyEmailResend;
+
+  /// No description provided for @verifyEmailResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again in {seconds}s'**
+  String verifyEmailResendIn(int seconds);
+
+  /// No description provided for @verifyEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Link sent. Check your inbox.'**
+  String get verifyEmailSent;
+
+  /// No description provided for @verifyEmailTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait a few minutes and try again.'**
+  String get verifyEmailTooMany;
+
+  /// No description provided for @verifyEmailFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Check your connection and try again.'**
+  String get verifyEmailFailed;
+
+  /// No description provided for @verifyEmailWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email? Sign up again'**
+  String get verifyEmailWrong;
+
+  /// No description provided for @verifyEmailWrongConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the account you just made, so you can sign up again with the right email.'**
+  String get verifyEmailWrongConfirm;
+
+  /// No description provided for @verifyEmailWrongAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove and start over'**
+  String get verifyEmailWrongAction;
 }
 
 class _AppLocalizationsDelegate
