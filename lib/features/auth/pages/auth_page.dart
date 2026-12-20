@@ -7,6 +7,10 @@ import 'package:back_in_249/features/auth/providers/auth_provider.dart';
 import 'package:back_in_249/core/theme/theme_provider.dart';
 import 'package:back_in_249/core/navigation/home.dart';
 import 'package:back_in_249/features/auth/widgets/auth_form.dart';
+import 'package:back_in_249/features/auth/pages/verify_email_page.dart';
+import 'package:back_in_249/features/auth/providers/user_provider.dart';
+import 'package:back_in_249/features/auth/services/email_verification.dart';
+import 'package:back_in_249/features/auth/widgets/email_reminder_banner.dart';
 
 class AuthPage extends ConsumerStatefulWidget {
   const AuthPage({super.key});
@@ -73,7 +77,24 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                   ),
                 );
               }
-              return const Home();
+              // On a fresh install this page replaces the welcome screen, so it
+              // is the app's root and must apply the same email gate and
+              // reminder as main.dart (otherwise a new, unconfirmed account
+              // would land on the feed).
+              final current =
+                  ref.read(firebaseAuthProvider).currentUser ?? user;
+              if (needsEmailVerification(current)) {
+                return VerifyEmailPage(
+                  key: ValueKey('verify-${user.uid}'),
+                  onVerified: () => setState(() {}),
+                  onSignOut: () => ref.read(userProvider.notifier).signOut(ref),
+                );
+              }
+              return EmailReminderBanner(
+                key: ValueKey('email-reminder-${user.uid}'),
+                onSignOut: () => ref.read(userProvider.notifier).signOut(ref),
+                child: const Home(),
+              );
             },
           ),
         ),
