@@ -1,0 +1,129 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow App Check verified requests OR development environment
+    function isAppVerified() {
+      // return request.app != null || request.app.verified;
+      return true;
+    }
+    
+    function isAuthenticated() {
+      return request.auth != null && isAppVerified();
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function userExists() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+    
+    // Notifications rules
+match /notifications/{notificationId} {
+  allow read: if isAuthenticated();
+
+  // Receiver can mark their own notifications as read (only the 'read' field)
+  allow update: if isAuthenticated()
+                && resource.data.receiverId == request.auth.uid
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+
+  // Receiver can delete their own notifications (single delete and clear-all)
+  allow delete: if isAuthenticated()
+                && resource.data.receiverId == request.auth.uid;
+}
+    
+    // Posts rules
+match /posts/{postId} {
+  // Creating: the NEW document must be owned by the signed-in user.
+  function isCreatingOwnPost() {
+    return isAuthenticated() &&
+           userExists() &&
+           request.resource.data.userId == request.auth.uid;
+  }
+
+  // Updating or deleting: the STORED document must belong to the signed-in user.
+  function isPostOwner() {
+    return isAuthenticated() &&
+           userExists() &&
+           resource.data.userId == request.auth.uid;
+  }
+
+  function isAuthenticatedUser() {
+    return isAuthenticated() && userExists();
+  }
+
+  function isValidPost() {
+    return request.resource.data.image is list &&
+           request.resource.data.image.size() > 0;
+  }
+
+  function isOnlyUpdatingReactions() {
+    // Get the keys of all changed fields
+    let changedFields = request.resource.data.diff(resource.data).affectedKeys();
+    // Check if reactions is the only field being changed
+    return changedFields.hasOnly(['emojis','totalReactions']);
+  }
+
+  allow read: if isAuthenticated();
+  allow create: if isCreatingOwnPost() && isValidPost();
+
+  // The owner can edit their post but can't hand it to someone else;
+  // everyone else can only change the reactions.
+  allow update: if (isPostOwner() &&
+                    request.resource.data.userId == resource.data.userId) ||
+                   (isAuthenticatedUser() && isOnlyUpdatingReactions());
+
+  allow delete: if isPostOwner();
+}
+    
+    
+   // User profile rules
+match /users/{uid} {
+  function isOnlyUpdatingFollow() {
+    // Get the keys of all changed fields
+    let changedFields = request.resource.data.diff(resource.data).affectedKeys();
+    // Check if reactions is the only field being changed
+    return changedFields.hasOnly(['followers','following']);
+  }
+  
+  // FIXED: Allow any authenticated user to read user profiles
+  allow read: if isAuthenticated();
+  allow create: if isOwner(uid);
+  allow update: if isOwner(uid) || isOnlyUpdatingFollow();
+  allow delete: if isOwner(uid);
+  
+  match /fcmTokens/{tokenId} {
+    allow write: if isOwner(uid);
+  }
+  
+  match /follow_requests/{requestId} {
+    // Allow the profile owner to read all follow requests
+    allow read: if isOwner(uid);
+    
+    // Allow authenticated users to create follow requests
+    allow create: if isAuthenticated() && 
+      request.auth.uid != uid && // Can't request to follow yourself
+      request.resource.data.followerId == request.auth.uid; // Must set own UID as follower
+    
+    // Allow users to delete/cancel their own follow requests
+    allow delete: if isAuthenticated() && 
+      (isOwner(uid) || resource.data.followerId == request.auth.uid);
+      
+    // Allow profile owner to update (approve/deny) follow requests
+    allow update: if isOwner(uid);
+  }
+  
+  match /blocked_users/{blockedUserId} {
+    // Users can see who they've blocked
+    allow read: if isOwner(uid);
+    
+    // Users can block/unblock others
+    allow write: if isOwner(uid);
+    
+    // Users can check if they're blocked by someone
+    allow get: if isAuthenticated() && blockedUserId == request.auth.uid;
+  }
+}
+}
+}

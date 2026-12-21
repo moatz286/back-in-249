@@ -55,43 +55,38 @@ class SuggestedPostsNotifier extends StateNotifier<SuggestedPostsState> {
   FirebaseFirestore get _firestore =>
       _firestoreOverride ??= FirebaseFirestore.instance;
   FirebaseAuth get _auth => _authOverride ??= FirebaseAuth.instance;
-  // First screen shows up to 100 posts; later pages are smaller.
+  // First screen asks for up to 100 posts; later pages are smaller.
   static const int _initialSize = 100;
   static const int _pageSize = 50;
-  // Firestore whereIn supports at most 30 values, so public users are split
-  // into chunks that are queried in parallel, each with its own cursor.
-  static const int _chunkSize = 30;
-  final Map<int, DocumentSnapshot> _cursors = {};
-  final Set<int> _exhausted = {};
-  List<String>? _cachedPublicUserIds;
+  // Posts are read straight from the collection (newest or most reacted
+  // first) with one cursor. Posts of private accounts and your own are
+  // dropped on the client, so a page can come back shorter than asked for;
+  // "no more" is decided by the raw page, not the filtered one.
+  DocumentSnapshot? _cursor;
+  bool _exhausted = false;
+  Set<String>? _privateUserIds;
 
-  Future<List<String>> _getPublicUserIds() async {
-    if (_cachedPublicUserIds != null) return _cachedPublicUserIds!;
-    final currentUserId = _auth.currentUser?.uid;
+  Future<Set<String>> _getPrivateUserIds() async {
+    if (_privateUserIds != null) return _privateUserIds!;
     final snapshot = await _firestore
         .collection('users')
-        .where('isPrivate', isEqualTo: false)
-        .limit(120)
+        .where('isPrivate', isEqualTo: true)
         .get();
-    _cachedPublicUserIds = snapshot.docs
-        .map((doc) => doc.id)
-        .where((id) => id != currentUserId)
-        .toList();
-    return _cachedPublicUserIds!;
+    return _privateUserIds = snapshot.docs.map((d) => d.id).toSet();
   }
 
   Future<void> loadInitial() async {
     if (!mounted) return;
     state = state.copyWith(isLoading: true, posts: [], error: null);
-    _cursors.clear();
-    _exhausted.clear();
+    _cursor = null;
+    _exhausted = false;
     try {
       final posts = await _fetchPage();
       if (!mounted) return;
       state = state.copyWith(
         posts: posts,
         isLoading: false,
-        hasMore: _exhausted.length < _chunkCount,
+        hasMore: !_exhausted,
       );
     } catch (e) {
       if (!mounted) return;
@@ -109,7 +104,7 @@ class SuggestedPostsNotifier extends StateNotifier<SuggestedPostsState> {
       state = state.copyWith(
         posts: _merge(state.posts, posts),
         isLoadingMore: false,
-        hasMore: posts.isNotEmpty && _exhausted.length < _chunkCount,
+        hasMore: !_exhausted,
       );
     } catch (e) {
       if (!mounted) return;
@@ -132,13 +127,8 @@ class SuggestedPostsNotifier extends StateNotifier<SuggestedPostsState> {
   }
 
   void refresh() {
-    _cachedPublicUserIds = null;
+    _privateUserIds = null;
     loadInitial();
-  }
-
-  int get _chunkCount {
-    final n = _cachedPublicUserIds?.length ?? 0;
-    return (n / _chunkSize).ceil();
   }
 
   List<PostModel> _merge(List<PostModel> a, List<PostModel> b) {
@@ -147,53 +137,29 @@ class SuggestedPostsNotifier extends StateNotifier<SuggestedPostsState> {
   }
 
   Future<List<PostModel>> _fetchPage() async {
-    if (_auth.currentUser == null) return [];
-    final publicUserIds = await _getPublicUserIds();
-    if (publicUserIds.isEmpty) return [];
-
-    final isInitial = _cursors.isEmpty && _exhausted.isEmpty;
-    final total = isInitial ? _initialSize : _pageSize;
-    final chunks = <List<String>>[];
-    for (var i = 0; i < publicUserIds.length; i += _chunkSize) {
-      chunks.add(publicUserIds.sublist(
-          i, (i + _chunkSize).clamp(0, publicUserIds.length)));
-    }
+    final me = _auth.currentUser?.uid;
+    if (me == null) return [];
+    final isInitial = _cursor == null;
+    final limit = isInitial ? _initialSize : _pageSize;
     final trending = state.sortMode == PostSortMode.trending;
-    final orderField = trending ? 'totalReactions' : 'timestamp';
 
-    final results = await Future.wait([
-      for (var i = 0; i < chunks.length; i++)
-        if (!_exhausted.contains(i)) _fetchChunk(i, chunks[i], orderField, total),
-    ]);
+    final privateIds = await _getPrivateUserIds();
+    Query<Map<String, dynamic>> query = _firestore
+        .collection('posts')
+        .orderBy(trending ? 'totalReactions' : 'timestamp', descending: true)
+        .limit(limit);
+    if (_cursor != null) query = query.startAfterDocument(_cursor!);
+    final snapshot = await query.get();
+    if (snapshot.docs.isNotEmpty) _cursor = snapshot.docs.last;
+    if (snapshot.docs.length < limit) _exhausted = true;
 
-    final all = results.expand((r) => r).toList();
-    all.sort((a, b) => trending
-        ? b.totalReactions.compareTo(a.totalReactions)
-        : b.timestamp.compareTo(a.timestamp));
-    return all.where((p) => p.image.isNotEmpty).toList();
-  }
-
-  Future<List<PostModel>> _fetchChunk(
-      int index, List<String> ids, String orderField, int limit) async {
-    try {
-      Query<Map<String, dynamic>> query = _firestore
-          .collection('posts')
-          .where('userId', whereIn: ids)
-          .orderBy(orderField, descending: true)
-          .limit(limit);
-      final cursor = _cursors[index];
-      if (cursor != null) query = query.startAfterDocument(cursor);
-      final snapshot = await query.get();
-      if (snapshot.docs.isNotEmpty) _cursors[index] = snapshot.docs.last;
-      if (snapshot.docs.length < limit) _exhausted.add(index);
-      return snapshot.docs
-          .map((doc) => PostModel.fromDoc(doc.id, doc.data()))
-          .toList();
-    } catch (_) {
-      // One failing chunk shouldn't blank the whole grid.
-      _exhausted.add(index);
-      return [];
-    }
+    return snapshot.docs
+        .map((doc) => PostModel.fromDoc(doc.id, doc.data()))
+        .where((p) =>
+            p.image.isNotEmpty &&
+            p.userId != me &&
+            !privateIds.contains(p.userId))
+        .toList();
   }
 }
 

@@ -31,13 +31,14 @@ class PostModelAdapter extends TypeAdapter<PostModel> {
       bio: fields[11] as String,
       latitude: fields[12] as double?,
       longitude: fields[13] as double?,
+      takenAt: fields[14] as DateTime?,
     );
   }
 
   @override
   void write(BinaryWriter writer, PostModel obj) {
     writer
-      ..writeByte(14)
+      ..writeByte(15)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -65,7 +66,9 @@ class PostModelAdapter extends TypeAdapter<PostModel> {
       ..writeByte(12)
       ..write(obj.latitude)
       ..writeByte(13)
-      ..write(obj.longitude);
+      ..write(obj.longitude)
+      ..writeByte(14)
+      ..write(obj.takenAt);
   }
 
   @override

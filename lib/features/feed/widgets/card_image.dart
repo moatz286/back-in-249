@@ -13,9 +13,9 @@ import 'package:back_in_249/core/widgets/post_image_fallback.dart';
 /// whole photo is always shown (`BoxFit.contain`); any spare space is filled
 /// with a blurred copy of the photo, so nothing is cropped.
 ///
-/// 4:5 is the tallest shape that still keeps the feed scrollable, and it fits
-/// typical portrait phone photos (3:4) almost edge to edge.
-const double kPostImageAspectPortrait = 4 / 5;
+/// 3:4 matches typical portrait phone photos, so they fill the area edge to
+/// edge with no blurred bars (it was 4:5, which left bars and felt short).
+const double kPostImageAspectPortrait = 3 / 4;
 const double kPostImageAspectLandscape = 16 / 9;
 
 /// The images of one post: a single photo, or a swipeable gallery with a page
@@ -25,7 +25,19 @@ class PostImages extends StatefulWidget {
   final List<String> images;
   final String location;
 
-  const PostImages({super.key, required this.images, required this.location});
+  /// Read aloud by screen readers in place of the photo (e.g. the caption or
+  /// "Photo by NAME").
+  final String? description;
+
+  /// Called on a double tap on the photo (the card uses it to add a heart).
+  final VoidCallback? onDoubleTap;
+
+  const PostImages(
+      {super.key,
+      required this.images,
+      required this.location,
+      this.description,
+      this.onDoubleTap});
 
   @override
   State<PostImages> createState() => _PostImagesState();
@@ -33,6 +45,15 @@ class PostImages extends StatefulWidget {
 
 class _PostImagesState extends State<PostImages> {
   int _page = 0;
+  bool _heart = false;
+
+  void _doubleTap() {
+    widget.onDoubleTap?.call();
+    setState(() => _heart = true);
+    Future.delayed(const Duration(milliseconds: 750), () {
+      if (mounted) setState(() => _heart = false);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +69,9 @@ class _PostImagesState extends State<PostImages> {
         child: AspectRatio(
           aspectRatio:
               isLandscape ? kPostImageAspectLandscape : kPostImageAspectPortrait,
-          child: Stack(
+          child: GestureDetector(
+            onDoubleTap: widget.onDoubleTap == null ? null : _doubleTap,
+            child: Stack(
             fit: StackFit.expand,
             children: [
               if (images.isEmpty)
@@ -81,16 +104,16 @@ class _PostImagesState extends State<PostImages> {
                   ),
                 ),
               if (widget.location.isNotEmpty)
-                Positioned(
-                  left: 12,
+                PositionedDirectional(
+                  start: 12,
                   bottom: 10,
-                  right: many ? 90 : 12,
+                  end: many ? 90 : 12,
                   child: IgnorePointer(child: _locationLabel(widget.location)),
                 ),
               if (many) ...[
-                Positioned(
+                PositionedDirectional(
                   top: 10,
-                  right: 10,
+                  end: 10,
                   child: IgnorePointer(
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -109,20 +132,50 @@ class _PostImagesState extends State<PostImages> {
                     ),
                   ),
                 ),
-                Positioned(
-                  right: 12,
+                PositionedDirectional(
+                  end: 12,
                   bottom: 14,
                   child: IgnorePointer(child: _dots(images.length)),
                 ),
               ],
+              // Big heart that pops up on a double tap.
+              Center(
+                child: IgnorePointer(
+                  child: AnimatedScale(
+                    scale: _heart ? 1.0 : 0.4,
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOutBack,
+                    child: AnimatedOpacity(
+                      opacity: _heart ? 1 : 0,
+                      duration: const Duration(milliseconds: 200),
+                      child: const Icon(Icons.favorite,
+                          size: 110,
+                          color: Colors.white,
+                          shadows: [
+                            Shadow(blurRadius: 16, color: Colors.black54)
+                          ]),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
+        ),
         ),
       ),
     );
   }
 
-  Widget _photo(String url) => Stack(
+  Widget _photo(String url) => Semantics(
+        image: true,
+        label: [
+          if ((widget.description ?? '').isNotEmpty) widget.description,
+          if (widget.location.isNotEmpty) widget.location,
+        ].join(', '),
+        child: _photoStack(url),
+      );
+
+  Widget _photoStack(String url) => Stack(
         fit: StackFit.expand,
         children: [
           // Blurred copy of the photo fills the space the photo itself
@@ -142,14 +195,28 @@ class _PostImagesState extends State<PostImages> {
               ),
             ),
           ),
-          ZoomOverlay(
-            twoTouchOnly: true,
-            child: CachedNetworkImage(
-              imageUrl: url,
-              fit: BoxFit.contain,
-              width: double.infinity,
-              height: double.infinity,
-              errorWidget: (_, __, ___) => const SizedBox.shrink(),
+          // The pinch overlay re-parents this child under the screen-sized
+          // Overlay, where `double.infinity` would stretch it to the whole
+          // screen (zoomed copy huge and shifted). Give it the card's exact
+          // size so the zoomed copy starts precisely over the original.
+          LayoutBuilder(
+            builder: (context, box) => ZoomOverlay(
+              twoTouchOnly: true,
+              child: SizedBox(
+                width: box.maxWidth,
+                height: box.maxHeight,
+                child: CachedNetworkImage(
+                  imageUrl: url,
+                  fit: BoxFit.contain,
+                  width: box.maxWidth,
+                  height: box.maxHeight,
+                  // The blurred copy behind shows while this fades in.
+                  fadeInDuration: const Duration(milliseconds: 300),
+                  fadeInCurve: Curves.easeOut,
+                  memCacheWidth: 1440,
+                  errorWidget: (_, __, ___) => const SizedBox.shrink(),
+                ),
+              ),
             ),
           ),
         ],

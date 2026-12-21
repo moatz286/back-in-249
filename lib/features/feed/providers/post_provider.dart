@@ -22,6 +22,10 @@ class PostState {
   /// loading skeleton instead of flashing the "no posts yet" message.
   final bool hasLoaded;
 
+  /// Older posts exist beyond what is loaded; the feed shows a footer that
+  /// loads the next page.
+  final bool hasMore;
+
   PostState({
     required this.postsFromFollowers,
     this.publicPosts = const [], // Initialize empty list
@@ -29,6 +33,7 @@ class PostState {
     this.isBookmarked = false,
     this.errorMessage = '',
     this.hasLoaded = false,
+    this.hasMore = false,
   });
 
   PostState copyWith({
@@ -38,6 +43,7 @@ class PostState {
     bool? isBookmarked,
     String? errorMessage,
     bool? hasLoaded,
+    bool? hasMore,
   }) {
     return PostState(
       postsFromFollowers: postsFromFollowers ?? this.postsFromFollowers,
@@ -46,6 +52,7 @@ class PostState {
       isBookmarked: isBookmarked ?? this.isBookmarked,
       errorMessage: errorMessage ?? this.errorMessage,
       hasLoaded: hasLoaded ?? this.hasLoaded,
+      hasMore: hasMore ?? this.hasMore,
     );
   }
 }
@@ -161,7 +168,10 @@ class PostNotifier extends StateNotifier<PostState> {
         if (validPosts != null) {
           await _repository.replaceCachedPosts(validPosts);
           state = state.copyWith(
-              postsFromFollowers: validPosts, isLoading: false, hasLoaded: true);
+              postsFromFollowers: validPosts,
+              isLoading: false,
+              hasLoaded: true,
+              hasMore: _repository.feedHasMore);
         } else {
           state = state.copyWith(isLoading: false, hasLoaded: true);
         }
@@ -175,6 +185,43 @@ class PostNotifier extends StateNotifier<PostState> {
         isLoading: false,
         hasLoaded: true,
       );
+    }
+  }
+
+  bool _loadingMore = false;
+
+  /// Loads the next page of older posts and appends it. On a failure paging
+  /// stops (pull to refresh starts over), so a broken connection can't loop.
+  Future<void> loadMore() async {
+    if (_loadingMore || !state.hasMore || state.isLoading) return;
+    final user = _auth.currentUser;
+    if (user == null || !_ref.read(internetConnectionProvider)) return;
+    final loaded = state.postsFromFollowers;
+    if (loaded.isEmpty) return;
+    _loadingMore = true;
+    try {
+      final oldest = loaded
+          .map((p) => p.timestamp)
+          .reduce((a, b) => a.isBefore(b) ? a : b);
+      final older =
+          await _repository.fetchFollowingPosts(user.uid, before: oldest);
+      if (older == null) {
+        state = state.copyWith(hasMore: false);
+        return;
+      }
+      final known = state.postsFromFollowers.map((p) => p.id).toSet();
+      final fresh = older.where((p) => !known.contains(p.id)).toList();
+      state = state.copyWith(
+        postsFromFollowers: [...state.postsFromFollowers, ...fresh],
+        // A page with nothing new means we are at the end (or stuck on one
+        // shared timestamp): stop rather than ask again.
+        hasMore: fresh.isNotEmpty && _repository.feedHasMore,
+      );
+    } catch (e) {
+      debugPrint('Could not load more posts: $e');
+      state = state.copyWith(hasMore: false);
+    } finally {
+      _loadingMore = false;
     }
   }
 

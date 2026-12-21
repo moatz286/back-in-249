@@ -260,10 +260,28 @@ class ProfileNotifier extends StateNotifier<ProfileState> {
     final currentUserId = _auth.currentUser?.uid;
     if (currentUserId == null) return;
 
-    _requestsSubscription = _firestore
-        .collection('users')
-        .doc(userId)
-        .collection('follow_requests')
+    final collection =
+        _firestore.collection('users').doc(userId).collection('follow_requests');
+
+    // Someone else's profile: we may only read the requests WE sent, which is
+    // what tells us whether "Requested" is still true (the owner may have
+    // rejected it, or it may have been accepted).
+    if (currentUserId != userId) {
+      _requestsSubscription = collection
+          .where('followerId', isEqualTo: currentUserId)
+          .snapshots()
+          .handleError((error) {
+        // Older rules: keep whatever the optimistic flag says.
+      }).listen((snapshot) {
+        if (_isDisposed) return;
+        state = state.copyWith(
+            hasSentRequest: snapshot.docs.any(
+                (d) => (d.data()['status'] ?? 'pending') == 'pending'));
+      });
+      return;
+    }
+
+    _requestsSubscription = collection
         .orderBy('timestamp', descending: true)
         .snapshots()
         .handleError((error) {

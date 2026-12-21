@@ -1,14 +1,16 @@
+import 'package:back_in_249/core/widgets/connectivity_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, kIsWeb;
-import 'dart:async' show Future, StreamSubscription;
+    show TargetPlatform, defaultTargetPlatform, kDebugMode, kIsWeb;
+import 'dart:async' show Completer, Future, StreamSubscription;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:path_provider/path_provider.dart';
@@ -24,6 +26,9 @@ import 'package:back_in_249/models/notification.dart';
 import 'package:back_in_249/models/post.dart';
 import 'package:back_in_249/features/profile/pages/user_suggestions_page.dart';
 import 'package:back_in_249/features/auth/pages/auth_page.dart';
+import 'package:back_in_249/features/auth/pages/verify_email_page.dart';
+import 'package:back_in_249/features/auth/services/email_verification.dart';
+import 'package:back_in_249/features/auth/widgets/email_reminder_banner.dart';
 import 'package:back_in_249/core/navigation/home.dart';
 import 'package:back_in_249/features/auth/pages/welcome_page.dart';
 import 'package:back_in_249/features/auth/providers/auth_provider.dart';
@@ -55,6 +60,17 @@ void main() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+
+    // Crash reporting (mobile only; the plugin has no web support). Release
+    // builds only, so debugging sessions don't pollute the dashboard.
+    if (!kIsWeb && !kDebugMode) {
+      await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
+      FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+      PlatformDispatcher.instance.onError = (error, stack) {
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        return true;
+      };
+    }
 
     // Initialize DatabaseHelper after Hive
     await DatabaseHelper.init();
@@ -88,7 +104,13 @@ void main() async {
         child: MyApp(),
       ),
     );
-  } catch (error) {
+  } catch (error, stack) {
+    debugPrint('App initialization failed: $error');
+    if (!kIsWeb && !kDebugMode) {
+      try {
+        await FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      } catch (_) {}
+    }
     // Fallback: run app without some features but with proper error handling
     runApp(
       ProviderScope(
@@ -96,7 +118,7 @@ void main() async {
           home: Scaffold(
             body: Center(
               child: Text(
-                'App initialization failed. Please restart the app.\nError: $error',
+                'Something went wrong while starting the app.\nPlease close it and open it again.',
                 textAlign: TextAlign.center,
               ),
             ),
@@ -161,12 +183,37 @@ Future<void> _initializeAds() async {
 
     if (defaultTargetPlatform == TargetPlatform.android ||
         defaultTargetPlatform == TargetPlatform.iOS) {
-      await MobileAds.instance.initialize();
+      // Ask for consent first where the law requires it (EEA/UK); the form is
+      // configured in the AdMob console and is a no-op elsewhere. A timeout
+      // keeps a slow network from delaying app start.
+      await _requestAdConsent().timeout(const Duration(seconds: 8),
+          onTimeout: () => debugPrint('Ad consent check timed out'));
+      if (await ConsentInformation.instance.canRequestAds()) {
+        await MobileAds.instance.initialize();
+      }
     }
   } catch (e) {
     // Continue without ads
     debugPrint('Ads initialization failed: $e');
   }
+}
+
+Future<void> _requestAdConsent() async {
+  final done = Completer<void>();
+  ConsentInformation.instance.requestConsentInfoUpdate(
+    ConsentRequestParameters(),
+    () async {
+      await ConsentForm.loadAndShowConsentFormIfRequired((error) {
+        if (error != null) debugPrint('Consent form error: ${error.message}');
+      });
+      if (!done.isCompleted) done.complete();
+    },
+    (error) {
+      debugPrint('Consent info error: ${error.message}');
+      if (!done.isCompleted) done.complete();
+    },
+  );
+  await done.future;
 }
 
 class MyApp extends ConsumerStatefulWidget {
@@ -278,6 +325,31 @@ class _MyAppState extends ConsumerState<MyApp> {
         darkTheme: darkTheme,
         themeMode: themeState.isDarkMode ? ThemeMode.dark : ThemeMode.light,
         debugShowCheckedModeBanner: false,
+        // Respect the system font size, but cap it so fixed-size chrome (tab
+        // bar, cards, carousels) stays usable at the largest accessibility sizes.
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: MediaQuery.textScalerOf(context)
+                .clamp(minScaleFactor: 0.9, maxScaleFactor: 1.4),
+          ),
+          // Pages without a teal AppBar (feed, search, add post, notifications)
+          // sit on sand/ink, so the clock and battery must contrast with that.
+          // AppBar pages keep the light-on-teal style Flutter gives them.
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: Theme.of(context).brightness == Brightness.dark
+                ? const SystemUiOverlayStyle(
+                    statusBarColor: Colors.transparent,
+                    statusBarIconBrightness: Brightness.light,
+                    statusBarBrightness: Brightness.dark,
+                  )
+                : const SystemUiOverlayStyle(
+                    statusBarColor: Colors.transparent,
+                    statusBarIconBrightness: Brightness.dark,
+                    statusBarBrightness: Brightness.light,
+                  ),
+            child: ConnectivityBanner(child: child ?? const SizedBox.shrink()),
+          ),
+        ),
         home: asyncAuth.when(
           loading: () => _buildLoadingScreen(context),
           error: (e, st) => Builder(
@@ -320,6 +392,17 @@ class _MyAppState extends ConsumerState<MyApp> {
                   });
             }
 
+            // New email accounts confirm their address first; reload() in
+            // that page updates currentUser, not this stream's user.
+            final current = ref.read(firebaseAuthProvider).currentUser ?? user;
+            if (needsEmailVerification(current)) {
+              return VerifyEmailPage(
+                key: ValueKey('verify-${user.uid}'),
+                onVerified: () => setState(() {}),
+                onSignOut: () => ref.read(userProvider.notifier).signOut(ref),
+              );
+            }
+
             return FutureBuilder<bool>(
                 future: _shouldShowSuggestions(user.uid),
                 builder: (context, snapshot) {
@@ -331,7 +414,12 @@ class _MyAppState extends ConsumerState<MyApp> {
                           onComplete: () => _completeSuggestions(user.uid),
                           isComplete: false,
                         )
-                      : const Home();
+                      : EmailReminderBanner(
+                          key: ValueKey('email-reminder-${user.uid}'),
+                          onSignOut: () =>
+                              ref.read(userProvider.notifier).signOut(ref),
+                          child: const Home(),
+                        );
                 });
           },
         ));
@@ -440,43 +528,9 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     await NotificationsServices.createNotificationChannels();
   }
 
-  // Show the notification
-  final notification = message.notification;
-  if (notification != null && !kIsWeb) {
-    String channelId = NotificationsServices.defaultChannel.id;
-    String channelName = NotificationsServices.defaultChannel.name;
-
-    if (message.data['type'] == 'follow_request') {
-      channelId = NotificationsServices.followRequestChannel.id;
-      channelName = NotificationsServices.followRequestChannel.name;
-    } else if (message.data['type'] == 'reaction') {
-      channelId = NotificationsServices.reactionChannel.id;
-      channelName = NotificationsServices.reactionChannel.name;
-    }
-
-    final AndroidNotificationDetails androidPlatformChannelSpecifics =
-        AndroidNotificationDetails(
-      channelId,
-      channelName,
-      channelDescription: 'Notification channel',
-      importance: Importance.max,
-      priority: Priority.high,
-    );
-
-    final NotificationDetails platformChannelSpecifics =
-        NotificationDetails(android: androidPlatformChannelSpecifics);
-
-    final FlutterLocalNotificationsPlugin notificationsPlugin =
-        FlutterLocalNotificationsPlugin();
-
-    await notificationsPlugin.show(
-      message.hashCode,
-      notification.title,
-      notification.body,
-      platformChannelSpecifics,
-      payload: message.data.toString(),
-    );
-  }
+  // Nothing to show here: Android already displays an FCM message that carries
+  // a `notification` payload while the app is in the background. Posting a
+  // local copy as well made every push appear twice.
 
   // Save to pending notifications if needed
   if (message.data['receiverId'] != null) {

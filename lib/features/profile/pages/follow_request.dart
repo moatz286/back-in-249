@@ -1,3 +1,4 @@
+import 'package:back_in_249/core/utils/capitlize_name.dart';
 import 'package:back_in_249/features/profile/pages/profile.dart';
 import 'package:flutter/material.dart';
 import 'package:back_in_249/features/profile/providers/user_relations_provider.dart';
@@ -49,32 +50,22 @@ class _FollowRequestsPageState extends ConsumerState<FollowRequestsPage> {
         });
         return;
       }
-      QuerySnapshot followRequestsSnapshot;
-
-      // Try cache first
-      try {
-        followRequestsSnapshot = await _firestore
-            .collection('users')
-            .doc(currentUserId)
-            .collection('follow_requests')
-            .limit(30)
-            .get(const GetOptions(source: Source.cache))
-            .timeout(const Duration(seconds: 5));
-      } catch (e) {
-        // If cache fails, try server
-        followRequestsSnapshot = await _firestore
-            .collection('users')
-            .doc(currentUserId)
-            .collection('follow_requests')
-            .limit(30)
-            .get(const GetOptions(source: Source.server))
-            .timeout(const Duration(seconds: 10));
-      }
+      // Always from the server: a cached list kept showing requests that
+      // were already accepted or declined.
+      final followRequestsSnapshot = await _firestore
+          .collection('users')
+          .doc(currentUserId)
+          .collection('follow_requests')
+          .limit(60)
+          .get(const GetOptions(source: Source.server))
+          .timeout(const Duration(seconds: 10));
 
       if (!mounted) return;
 
       setState(() {
+        final seen = <String>{};
         followRequests = followRequestsSnapshot.docs
+            .where((doc) => seen.add(doc['followerId'] as String))
             .map((doc) => {
                   'followerId': doc['followerId'],
                   'timestamp': doc['timestamp'],
@@ -150,16 +141,14 @@ class _FollowRequestsPageState extends ConsumerState<FollowRequestsPage> {
 
   String capitalizeName(String name) {
     return name.split(' ').map((word) {
-      return word.isEmpty
-          ? ''
-          : word[0].toUpperCase() + word.substring(1).toLowerCase();
+      return capitalizeWord(word);
     }).join(' ');
   }
 
   @override
-  void didChangeDependencies() {
+  void initState() {
+    super.initState();
     fetchFollowRequests();
-    super.didChangeDependencies();
   }
 
   @override
@@ -211,7 +200,7 @@ class _FollowRequestsPageState extends ConsumerState<FollowRequestsPage> {
                                 onRetry: fetchFollowRequests,
                               )
                             : EmptyStateWidget(
-                                icon: Icons.person_add_alt_outlined,
+                                icon: Icons.how_to_reg_outlined,
                                 title: localizations.noFollowRequests,
                               ))
                         : ListView.builder(

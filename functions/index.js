@@ -209,7 +209,7 @@ async function renderPost(req, res, lang) {
   const body = `<div class="card">
 <div class="who">${avatar ? `<img src="${esc(avatar)}" alt="">` : '<span class="av"></span>'}<div><b>${esc(name)}</b><small>${esc(handle)}</small></div></div>
 <div class="pics">${images.map((u) => `<img src="${esc(u)}" alt="${esc(caption || name)}" loading="lazy">`).join('')}</div>
-<div class="txt">${loc ? `<div class="loc">📍 ${esc(loc)}</div>` : ''}${caption ? `<div>${esc(p.caption)}</div>` : ''}<div class="meta">${esc(dateText(p.timestamp, lang))}</div></div>
+<div class="txt">${loc ? `<div class="loc">📍 ${esc(loc)}</div>` : ''}${caption ? `<div>${esc(p.caption)}</div>` : ''}<div class="meta">${esc(dateText(p.takenAt || p.timestamp, lang))}</div></div>
 </div>`;
   return send(res, fillKind(page({
     lang, url, title, description, body, image: images[0] || DEFAULT_IMAGE,

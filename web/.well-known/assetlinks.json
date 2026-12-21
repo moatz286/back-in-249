@@ -1,0 +1,17 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.t2h2soft.back_in_249",
+      "sha256_cert_fingerprints": [
+        "2B:C3:DC:76:33:70:42:2B:6B:7D:5C:7D:83:4E:95:5A:53:35:BC:EB:AE:38:B2:AE:86:B6:9D:2F:D8:F4:81:35",
+        "2A:FA:4C:FA:8D:D2:A2:13:90:2B:1C:32:16:73:21:80:EB:1C:6F:8D:8F:E5:6F:EA:DB:53:75:8C:8E:A4:32:75",
+        "58:E2:BF:11:02:EB:1A:84:58:0B:21:19:88:6D:3C:88:29:EB:51:63:52:AE:65:E6:92:51:9C:D3:8C:2C:C0:E6"
+      ]
+    }
+  }
+]

@@ -59,12 +59,13 @@ class UserModel {
     return {
       'id': id,
       'isPrivate': isPrivate,
-      'email': email,
+      // `email` and `password` are deliberately NOT written: user documents are
+      // readable by every signed-in user, and the address/credentials already
+      // live in Firebase Auth (the password is never stored in plain text).
       'name': name,
       'handler': handler,
       'bio': bio,
       'profilePicUrl': profilePicUrl,
-      'password': password,
       'bookmarks': bookmarks,
       'posts': posts,
       'followers': followers,
@@ -76,7 +77,7 @@ class UserModel {
     return UserModel(
       id: map['id'],
       isPrivate: map['isPrivate'],
-      email: map['email'],
+      email: map['email'] ?? '',
       name: map['name'],
       handler: map['handler'],
       bio: map['bio'],

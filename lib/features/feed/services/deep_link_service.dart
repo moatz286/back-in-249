@@ -28,7 +28,7 @@ class FirebaseHostingLinkService {
 
   // Generate platform-specific deep link
   static String generateDeepLink(String postId) {
-    return 'yourapp://post/$postId';
+    return 'back249://post/$postId';
   }
 
   // Share post with Firebase Hosting link
@@ -164,7 +164,7 @@ class FirebaseHostingLinkService {
       }
     }
     // Handle custom scheme links (app deep links)
-    else if (uri.scheme == 'yourapp') {
+    else if (uri.scheme == 'back249') {
       if (uri.pathSegments.isNotEmpty && uri.pathSegments.first == 'post') {
         if (uri.pathSegments.length > 1) {
           final String postId = uri.pathSegments[1];
@@ -179,8 +179,7 @@ class FirebaseHostingLinkService {
       }
     }
     // Handle Universal Links (iOS) and App Links (Android)
-    else if (uri.host == 'yourdomain.com' ||
-        uri.host == 'mobile-back-in-249.web.app') {
+    else if (uri.host == 'mobile-back-in-249.web.app') {
       if (uri.path == '/post' && uri.queryParameters.containsKey('id')) {
         final String postId = uri.queryParameters['id']!;
         _navigateToPost(context, postId);
@@ -232,9 +231,6 @@ class FirebaseHostingLinkService {
       BuildContext context, String userId) async {
     // Implement navigation to user profile
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Navigate to profile: $userId')),
-      );
       // You would typically navigate to a ProfilePage here
       Navigator.push(context, MaterialPageRoute(builder: (context) => ProfilePage(userId: userId)));
     }

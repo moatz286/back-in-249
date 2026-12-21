@@ -385,6 +385,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get label_show_less => 'عرض أقل';
 
   @override
+  String get unknownUser => 'مستخدم غير معروف';
+
+  @override
   String get label_no_bio => 'لا يوجد ملف تعريفي ';
 
   @override
@@ -487,7 +490,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get confirmLocation => 'استخدم هذا المكان';
 
   @override
-  String get tapMapToPin => 'اضغط على الخريطة لتحديد المكان';
+  String get tapMapToPin => 'أو اضغط على الخريطة لتحديد المكان';
 
   @override
   String get noPinnedMemories =>
@@ -654,4 +657,311 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get galleryEmpty => 'ما في صور هنا';
+
+  @override
+  String get noInternetBanner => 'لا يوجد اتصال بالإنترنت';
+
+  @override
+  String get backOnlineBanner => 'رجع الاتصال';
+
+  @override
+  String get noInternetSignIn =>
+      'ما في اتصال بالإنترنت. اتأكد من الواي فاي أو بيانات الموبايل وجرّب تاني.';
+
+  @override
+  String get blockedAccounts => 'الحسابات المحظورة';
+
+  @override
+  String get noBlockedAccounts => 'ما عملت بلوك لأي زول.';
+
+  @override
+  String get searchPeople => 'ابحث عن ناس';
+
+  @override
+  String get followSuggestionsDone =>
+      'تمام! تابعنا الحسابات العامة، والحسابات الخاصة جاها طلب المتابعة.';
+
+  @override
+  String get followFailed => 'ما قدرنا نتابع هسّه. اتأكد من النت وجرّب تاني.';
+
+  @override
+  String get followBack => 'تابعو بالمثل';
+
+  @override
+  String get peopleYouMayKnow => 'ناس ممكن تعرفهم';
+
+  @override
+  String get suggestedForYou => 'مقترح ليك';
+
+  @override
+  String get followsYou => 'بتابعك';
+
+  @override
+  String get seeAll => 'شوف الكل';
+
+  @override
+  String get photoDate => 'تاريخ الصورة';
+
+  @override
+  String get addPhotoDate => 'أضف تاريخ الصورة';
+
+  @override
+  String get filledFromPhoto => 'الموقع والتاريخ اتعبّوا من الصورة';
+
+  @override
+  String uploadingProgress(int current, int total) {
+    return 'جاري رفع الصورة $current من $total';
+  }
+
+  @override
+  String get uploadFailedRetry => 'ما قدرنا نكمّل النشر. صورك وكلامك محفوظين.';
+
+  @override
+  String get muteUser => 'كتم';
+
+  @override
+  String get unmute => 'إلغاء الكتم';
+
+  @override
+  String get userMuted => 'اتكتم. ما حتشوف بوستاتو في صفحتك.';
+
+  @override
+  String get mutedAccounts => 'الحسابات المكتومة';
+
+  @override
+  String get noMutedAccounts => 'ما كتمت أي زول.';
+
+  @override
+  String get undo => 'تراجع';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get deleteAccountTitle => 'تحذف حسابك؟';
+
+  @override
+  String get deleteAccountBody =>
+      'ده بمسح ملفك وبوستاتك وصورك ومتابعينك نهائي. ما في رجعة.';
+
+  @override
+  String get deleteAccountPasswordHint => 'اكتب كلمة السر عشان تأكد';
+
+  @override
+  String get deleteAccountConfirm => 'احذف نهائي';
+
+  @override
+  String get deleteAccountWrongPassword => 'كلمة السر دي غلط.';
+
+  @override
+  String get deleteAccountFailed =>
+      'ما قدرنا نحذف الحساب. اتأكد من النت وجرب تاني.';
+
+  @override
+  String get accountSetPrivate => 'الحساب بقى خاص';
+
+  @override
+  String get accountSetPublic => 'الحساب بقى عام';
+
+  @override
+  String unfollowConfirmTitle(String name) {
+    return 'تشيل المتابعة من $name؟';
+  }
+
+  @override
+  String get unfollowConfirmBody => 'بوستاتو حتختفي من الفيد بتاعك.';
+
+  @override
+  String get locationApproximate =>
+      'الموقع اتقرّب لحوالي كيلو عشان خصوصيتك. حرّك الدبوس لو عايز تغيّرو.';
+
+  @override
+  String get errorLoadingProfile => 'ما قدرنا نفتح الملف.';
+
+  @override
+  String get languageChangedTo => 'اللغة اتغيرت للعربي';
+
+  @override
+  String get openSettings => 'افتح الإعدادات';
+
+  @override
+  String get galleryPermissionNeeded =>
+      'اسمح بالوصول للصور عشان تختار من الاستوديو.';
+
+  @override
+  String get photosEmpty => 'ما في صور في الألبوم ده لسه.';
+
+  @override
+  String get dateFilledFromPhoto => 'التاريخ اتعبى من الصورة';
+
+  @override
+  String get a11yReact => 'تفاعل';
+
+  @override
+  String get a11yShare => 'شارك';
+
+  @override
+  String get a11yBookmark => 'احفظ';
+
+  @override
+  String get a11yMoreOptions => 'خيارات تانية';
+
+  @override
+  String get a11yClose => 'اقفل';
+
+  @override
+  String get a11yMenu => 'القائمة';
+
+  @override
+  String get a11yTogglePassword => 'أظهر أو أخفي كلمة السر';
+
+  @override
+  String get a11yClear => 'امسح';
+
+  @override
+  String get reviewPhotos => 'راجع الصور';
+
+  @override
+  String get seeWhoReacted => 'شوف منو تفاعل';
+
+  @override
+  String get noReactionsYet => 'لسه ما في تفاعلات';
+
+  @override
+  String reactedBy(int count) {
+    return 'التفاعلات ($count)';
+  }
+
+  @override
+  String get a11yRemovePhoto => 'شيل الصورة';
+
+  @override
+  String get a11yAddPhoto => 'زيد صور';
+
+  @override
+  String a11yRate(int stars) {
+    return 'قيّم $stars نجوم';
+  }
+
+  @override
+  String a11yPostPhoto(String name) {
+    return 'صورة من $name';
+  }
+
+  @override
+  String get verifyEmailTitle => 'أكّد بريدك الإلكتروني';
+
+  @override
+  String get verifyEmailBody =>
+      'أرسلنا رابطاً إلى هذا البريد. افتحه لإكمال التسجيل، ثم ارجع إلى هنا.';
+
+  @override
+  String get verifyEmailCheckSpam =>
+      'لم تجده؟ تحقّق من مجلد الرسائل غير المرغوب فيها.';
+
+  @override
+  String get verifyEmailDone => 'أكّدته';
+
+  @override
+  String get verifyEmailNotYet =>
+      'لم يتم التأكيد بعد. افتح الرابط في البريد أولاً.';
+
+  @override
+  String get verifyEmailResend => 'أعد إرسال الرابط';
+
+  @override
+  String verifyEmailResendIn(int seconds) {
+    return 'إعادة الإرسال بعد $seconds ث';
+  }
+
+  @override
+  String get verifyEmailSent => 'تم إرسال الرابط. تحقّق من بريدك.';
+
+  @override
+  String get verifyEmailTooMany =>
+      'محاولات كثيرة. انتظر بضع دقائق ثم حاول مجدداً.';
+
+  @override
+  String get verifyEmailFailed => 'حدث خطأ. تحقّق من اتصالك وحاول مجدداً.';
+
+  @override
+  String get verifyEmailWrong => 'البريد خطأ؟ سجّل من جديد';
+
+  @override
+  String get verifyEmailWrongConfirm =>
+      'سيُحذف الحساب الذي أنشأته للتو، لتتمكن من التسجيل مجدداً بالبريد الصحيح.';
+
+  @override
+  String get verifyEmailWrongAction => 'احذف وابدأ من جديد';
+
+  @override
+  String get emailReminderText =>
+      'أكّد بريدك الإلكتروني حتى تتمكن من استعادة حسابك إذا سجّلت الخروج أو نسيت كلمة السر.';
+
+  @override
+  String get emailReminderSentText =>
+      'أرسلنا رابطاً إلى هذا البريد. افتحه، ثم اضغط «تم».';
+
+  @override
+  String get emailReminderSend => 'أرسل الرابط';
+
+  @override
+  String get emailReminderLater => 'لاحقاً';
+
+  @override
+  String get emailReminderDone => 'تم';
+
+  @override
+  String get emailReminderConfirmed => 'تم تأكيد بريدك. شكراً!';
+
+  @override
+  String get changeEmail => 'تغيير البريد الإلكتروني';
+
+  @override
+  String get changeEmailHint =>
+      'يبقى بريدك كما هو حتى تفتح الرابط الذي نرسله إلى البريد الجديد.';
+
+  @override
+  String get changeEmailNew => 'البريد الجديد';
+
+  @override
+  String get changeEmailPassword => 'كلمة السر الحالية';
+
+  @override
+  String get changeEmailPasswordEmpty => 'أدخل كلمة السر الحالية.';
+
+  @override
+  String get changeEmailInvalid => 'أدخل بريداً إلكترونياً صحيحاً.';
+
+  @override
+  String get changeEmailSame => 'هذا هو بريدك الحالي.';
+
+  @override
+  String get changeEmailWrongPassword => 'كلمة السر غير صحيحة.';
+
+  @override
+  String get changeEmailInUse => 'هذا البريد مستخدم في حساب آخر.';
+
+  @override
+  String get changeEmailSentTitle => 'تحقّق من بريدك الجديد';
+
+  @override
+  String changeEmailSentBody(String email) {
+    return 'أرسلنا رابطاً إلى $email. افتحه للتحويل إلى هذا البريد، ثم سجّل الدخول به مجدداً.';
+  }
+
+  @override
+  String get emailReminderChangePending =>
+      'افتح الرابط الذي أرسلناه إلى بريدك الجديد، ثم اضغط «تم» وسجّل الدخول به مجدداً.';
+
+  @override
+  String get searchPlacesHint => 'ابحث عن مكان';
+
+  @override
+  String get searchPlacesNone =>
+      'لم نجد أماكن. جرّب كتابة أخرى، أو اضغط على الخريطة.';
+
+  @override
+  String get searchPlacesFailed =>
+      'تعذّر البحث. تحقّق من اتصالك، أو اضغط على الخريطة.';
 }

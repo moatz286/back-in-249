@@ -127,7 +127,26 @@ jobs:
         run: |
           flutter build ipa --release \
             --build-number=${{ github.run_number }} \
-            --export-options-plist=ios/ExportOptions.plist
+            --export-options-plist=ios/ExportOptions.plist \
+            --dart-define=ADMOB_NATIVE_IOS=ca-app-pub-2404850250749919/3773837744
+
+      - name: Keep dSYMs as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-dsyms-${{ github.run_number }}
+          path: build/ios/archive/Runner.xcarchive/dSYMs
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Upload dSYMs to Crashlytics
+        continue-on-error: true
+        run: |
+          UPLOAD=$(find build ios "$HOME/Library/Developer/Xcode/DerivedData" "$HOME/Library/Caches" -name upload-symbols -type f 2>/dev/null | head -1)
+          echo "upload-symbols: ${UPLOAD:-not found}"
+          if [ -z "$UPLOAD" ]; then echo "::warning::upload-symbols not found; upload the dSYM artifact manually in the Firebase console"; exit 1; fi
+          chmod +x "$UPLOAD"
+          "$UPLOAD" -gsp ios/Runner/GoogleService-Info.plist -p ios build/ios/archive/Runner.xcarchive/dSYMs
 
       - name: Upload to TestFlight
         run: |

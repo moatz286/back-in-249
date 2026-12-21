@@ -818,6 +818,12 @@ abstract class AppLocalizations {
   /// **'show less'**
   String get label_show_less;
 
+  /// No description provided for @unknownUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown user'**
+  String get unknownUser;
+
   /// No description provided for @label_no_bio.
   ///
   /// In en, this message translates to:
@@ -1025,7 +1031,7 @@ abstract class AppLocalizations {
   /// No description provided for @tapMapToPin.
   ///
   /// In en, this message translates to:
-  /// **'Tap the map to drop a pin'**
+  /// **'Or tap the map to drop a pin'**
   String get tapMapToPin;
 
   /// No description provided for @noPinnedMemories.
@@ -1345,6 +1351,558 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No photos here'**
   String get galleryEmpty;
+
+  /// No description provided for @noInternetBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get noInternetBanner;
+
+  /// No description provided for @backOnlineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Back online'**
+  String get backOnlineBanner;
+
+  /// No description provided for @noInternetSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Check your Wi-Fi or mobile data and try again.'**
+  String get noInternetSignIn;
+
+  /// No description provided for @blockedAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked accounts'**
+  String get blockedAccounts;
+
+  /// No description provided for @noBlockedAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t blocked anyone.'**
+  String get noBlockedAccounts;
+
+  /// No description provided for @searchPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Search people'**
+  String get searchPeople;
+
+  /// No description provided for @followSuggestionsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done! Public accounts were followed. Private accounts will see your request.'**
+  String get followSuggestionsDone;
+
+  /// No description provided for @followFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t follow right now. Check your connection and try again.'**
+  String get followFailed;
+
+  /// No description provided for @followBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow back'**
+  String get followBack;
+
+  /// No description provided for @peopleYouMayKnow.
+  ///
+  /// In en, this message translates to:
+  /// **'People you may know'**
+  String get peopleYouMayKnow;
+
+  /// No description provided for @suggestedForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested for you'**
+  String get suggestedForYou;
+
+  /// No description provided for @followsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows you'**
+  String get followsYou;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @photoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo date'**
+  String get photoDate;
+
+  /// No description provided for @addPhotoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo date'**
+  String get addPhotoDate;
+
+  /// No description provided for @filledFromPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Location and date filled in from your photo'**
+  String get filledFromPhoto;
+
+  /// No description provided for @uploadingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading photo {current} of {total}'**
+  String uploadingProgress(int current, int total);
+
+  /// No description provided for @uploadFailedRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t finish posting. Your photos and text are kept.'**
+  String get uploadFailedRetry;
+
+  /// No description provided for @muteUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get muteUser;
+
+  /// No description provided for @unmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get unmute;
+
+  /// No description provided for @userMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted. You won\'t see their posts in your feed.'**
+  String get userMuted;
+
+  /// No description provided for @mutedAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted accounts'**
+  String get mutedAccounts;
+
+  /// No description provided for @noMutedAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t muted anyone.'**
+  String get noMutedAccounts;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your profile, posts, photos and followers. You can\'t undo it.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password to confirm'**
+  String get deleteAccountPasswordHint;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete forever'**
+  String get deleteAccountConfirm;
+
+  /// No description provided for @deleteAccountWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'That password isn\'t right.'**
+  String get deleteAccountWrongPassword;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the account. Check your connection and try again.'**
+  String get deleteAccountFailed;
+
+  /// No description provided for @accountSetPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Account set to private'**
+  String get accountSetPrivate;
+
+  /// No description provided for @accountSetPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Account set to public'**
+  String get accountSetPublic;
+
+  /// No description provided for @unfollowConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfollow {name}?'**
+  String unfollowConfirmTitle(String name);
+
+  /// No description provided for @unfollowConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Their posts will disappear from your feed.'**
+  String get unfollowConfirmBody;
+
+  /// No description provided for @locationApproximate.
+  ///
+  /// In en, this message translates to:
+  /// **'Location rounded to about 1 km to protect your privacy. Move the pin to change it.'**
+  String get locationApproximate;
+
+  /// No description provided for @errorLoadingProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the profile.'**
+  String get errorLoadingProfile;
+
+  /// No description provided for @languageChangedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Language changed to English'**
+  String get languageChangedTo;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
+
+  /// No description provided for @galleryPermissionNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow photo access to pick pictures from your gallery.'**
+  String get galleryPermissionNeeded;
+
+  /// No description provided for @photosEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos in this album yet.'**
+  String get photosEmpty;
+
+  /// No description provided for @dateFilledFromPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Date filled in from your photo'**
+  String get dateFilledFromPhoto;
+
+  /// No description provided for @a11yReact.
+  ///
+  /// In en, this message translates to:
+  /// **'React'**
+  String get a11yReact;
+
+  /// No description provided for @a11yShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get a11yShare;
+
+  /// No description provided for @a11yBookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark'**
+  String get a11yBookmark;
+
+  /// No description provided for @a11yMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get a11yMoreOptions;
+
+  /// No description provided for @a11yClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get a11yClose;
+
+  /// No description provided for @a11yMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get a11yMenu;
+
+  /// No description provided for @a11yTogglePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide password'**
+  String get a11yTogglePassword;
+
+  /// No description provided for @a11yClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get a11yClear;
+
+  /// No description provided for @reviewPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Review photos'**
+  String get reviewPhotos;
+
+  /// No description provided for @seeWhoReacted.
+  ///
+  /// In en, this message translates to:
+  /// **'See who reacted'**
+  String get seeWhoReacted;
+
+  /// No description provided for @noReactionsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reactions yet'**
+  String get noReactionsYet;
+
+  /// No description provided for @reactedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactions ({count})'**
+  String reactedBy(int count);
+
+  /// No description provided for @a11yRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get a11yRemovePhoto;
+
+  /// No description provided for @a11yAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get a11yAddPhoto;
+
+  /// No description provided for @a11yRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate {stars} stars'**
+  String a11yRate(int stars);
+
+  /// No description provided for @a11yPostPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo by {name}'**
+  String a11yPostPhoto(String name);
+
+  /// No description provided for @verifyEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email'**
+  String get verifyEmailTitle;
+
+  /// No description provided for @verifyEmailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to this address. Open it to finish signing up, then come back here.'**
+  String get verifyEmailBody;
+
+  /// No description provided for @verifyEmailCheckSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t find it? Check your spam or junk folder.'**
+  String get verifyEmailCheckSpam;
+
+  /// No description provided for @verifyEmailDone.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve confirmed it'**
+  String get verifyEmailDone;
+
+  /// No description provided for @verifyEmailNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed yet. Open the link in the email first.'**
+  String get verifyEmailNotYet;
+
+  /// No description provided for @verifyEmailResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the link again'**
+  String get verifyEmailResend;
+
+  /// No description provided for @verifyEmailResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again in {seconds}s'**
+  String verifyEmailResendIn(int seconds);
+
+  /// No description provided for @verifyEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Link sent. Check your inbox.'**
+  String get verifyEmailSent;
+
+  /// No description provided for @verifyEmailTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait a few minutes and try again.'**
+  String get verifyEmailTooMany;
+
+  /// No description provided for @verifyEmailFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Check your connection and try again.'**
+  String get verifyEmailFailed;
+
+  /// No description provided for @verifyEmailWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email? Sign up again'**
+  String get verifyEmailWrong;
+
+  /// No description provided for @verifyEmailWrongConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the account you just made, so you can sign up again with the right email.'**
+  String get verifyEmailWrongConfirm;
+
+  /// No description provided for @verifyEmailWrongAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove and start over'**
+  String get verifyEmailWrongAction;
+
+  /// No description provided for @emailReminderText.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email so you can get back into your account if you ever log out or forget your password.'**
+  String get emailReminderText;
+
+  /// No description provided for @emailReminderSentText.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to this address. Open it, then tap Done.'**
+  String get emailReminderSentText;
+
+  /// No description provided for @emailReminderSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send link'**
+  String get emailReminderSend;
+
+  /// No description provided for @emailReminderLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get emailReminderLater;
+
+  /// No description provided for @emailReminderDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get emailReminderDone;
+
+  /// No description provided for @emailReminderConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Email confirmed. Thank you!'**
+  String get emailReminderConfirmed;
+
+  /// No description provided for @changeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Change email'**
+  String get changeEmail;
+
+  /// No description provided for @changeEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email stays the same until you open the link we send to the new address.'**
+  String get changeEmailHint;
+
+  /// No description provided for @changeEmailNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New email'**
+  String get changeEmailNew;
+
+  /// No description provided for @changeEmailPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get changeEmailPassword;
+
+  /// No description provided for @changeEmailPasswordEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password.'**
+  String get changeEmailPasswordEmpty;
+
+  /// No description provided for @changeEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get changeEmailInvalid;
+
+  /// No description provided for @changeEmailSame.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s already your email.'**
+  String get changeEmailSame;
+
+  /// No description provided for @changeEmailWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password.'**
+  String get changeEmailWrongPassword;
+
+  /// No description provided for @changeEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Another account already uses this email.'**
+  String get changeEmailInUse;
+
+  /// No description provided for @changeEmailSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your new email'**
+  String get changeEmailSentTitle;
+
+  /// No description provided for @changeEmailSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a link to {email}. Open it to switch to this address, then sign in again with it.'**
+  String changeEmailSentBody(String email);
+
+  /// No description provided for @emailReminderChangePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the link we sent to your new address, then tap Done and sign in again with it.'**
+  String get emailReminderChangePending;
+
+  /// No description provided for @searchPlacesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a place'**
+  String get searchPlacesHint;
+
+  /// No description provided for @searchPlacesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No places found. Try another spelling, or tap the map.'**
+  String get searchPlacesNone;
+
+  /// No description provided for @searchPlacesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t search. Check your connection, or tap the map.'**
+  String get searchPlacesFailed;
 }
 
 class _AppLocalizationsDelegate

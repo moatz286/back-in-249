@@ -29,8 +29,9 @@ void showOptionsMenu(BuildContext context, WidgetRef ref, String uid) {
       return Consumer(builder: (context, ref, _) {
         final profileNotifier = ref.read(profileProvider(uid).notifier);
         final currentPrivacy = profileState.userDetails?['isPrivate'] ?? false;
-        return SizedBox(
-          height: 300,
+        return SafeArea(
+            child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 300),
           child: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(
@@ -123,8 +124,7 @@ void showOptionsMenu(BuildContext context, WidgetRef ref, String uid) {
                     // signOut() closes this sheet (and any pushed pages) itself.
                     await ref.read(userProvider.notifier).signOut(ref);
                   },
-                  leading:
-                      const Icon(Icons.exit_to_app_outlined, color: Colors.red),
+                  leading: const Icon(Icons.logout, color: Colors.red),
                   title: Text(
                     localizations.logout,
                     style: TextStyle(
@@ -137,7 +137,7 @@ void showOptionsMenu(BuildContext context, WidgetRef ref, String uid) {
               ],
             ),
           ),
-        );
+        ));
       });
     },
   );

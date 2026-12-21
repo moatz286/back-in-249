@@ -1,6 +1,8 @@
+import 'package:back_in_249/core/utils/capitlize_name.dart';
 import 'package:back_in_249/core/widgets/adaptive.dart';
 import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:back_in_249/features/profile/providers/muted_users_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -32,9 +34,7 @@ class CardHeader extends ConsumerWidget {
 
   String capitalizeName(String name) {
     return name.split(' ').map((word) {
-      return word.isEmpty
-          ? ''
-          : word[0].toUpperCase() + word.substring(1).toLowerCase();
+      return capitalizeWord(word);
     }).join(' ');
   }
 
@@ -46,49 +46,65 @@ class CardHeader extends ConsumerWidget {
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 
+    // Some authors have no profile document (their account exists but the
+    // profile was never saved). Show a plain label and don't open a profile
+    // page that can only say "couldn't open".
+    final hasProfile = userName.trim().isNotEmpty;
+    final shownName =
+        hasProfile ? userName : (localizations?.unknownUser ?? 'Unknown user');
+
+    final VoidCallback? openProfile = !hasProfile
+        ? null
+        : () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => ProfilePage(userId: post.userId),
+              ),
+            );
+
     return Container(
       padding:
           EdgeInsets.symmetric(vertical: 4, horizontal: isLandscape ? 16 : 8),
       child: Row(
         children: [
           InkWell(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => ProfilePage(
-                  userId: post.userId,
-                ),
-              ),
-            ),
+            onTap: openProfile,
             child: UserAvatar(
               profilePicUrl: profilePicUrl,
-              name: userName,
+              name: shownName,
               radius: isLandscape ? 34 : 22,
             ),
           ),
           const SizedBox(width: 4),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(left: 8),
+              padding: const EdgeInsetsDirectional.only(start: 8),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    capitalizeName(userName),
-                    style: TextStyle(
-                      fontSize: isLandscape ? 20 : 16,
-                      fontWeight: FontWeight.w700,
-                      color: Theme.of(context).textTheme.bodyLarge!.color,
+                  InkWell(
+                    onTap: openProfile,
+                    child: Text(
+                      capitalizeName(shownName),
+                      style: TextStyle(
+                        fontSize: isLandscape ? 20 : 16,
+                        fontWeight: FontWeight.w700,
+                        color: Theme.of(context).textTheme.bodyLarge!.color,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    bio.isEmpty ? localizations!.label_no_bio : bio,
+                    bio.isEmpty ? (hasProfile ? localizations!.label_no_bio : '') : bio,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: isLandscape ? 14 : 12,
-                      color: Theme.of(context).textTheme.bodyLarge!.color?.withValues(alpha: 0.65),
+                      color: Theme.of(context)
+                          .textTheme
+                          .bodyLarge!
+                          .color
+                          ?.withValues(alpha: 0.65),
                     ),
                   ),
                 ],
@@ -96,14 +112,10 @@ class CardHeader extends ConsumerWidget {
             ),
           ),
           IconButton(
+            tooltip: AppLocalizations.of(context)!.a11yMoreOptions,
             onPressed: () {
-              _showOptionsBottomSheet(
-                context, 
-                ref, 
-                currentUserId, 
-                postProviderNotifier, 
-                localizations!
-              );
+              _showOptionsBottomSheet(context, ref, currentUserId,
+                  postProviderNotifier, localizations!);
             },
             icon: Icon(
               Icons.adaptive.more,
@@ -124,7 +136,8 @@ class CardHeader extends ConsumerWidget {
   ) {
     showModalBottomSheet(
       context: context,
-      builder: (context) => ListView(
+      builder: (context) => SafeArea(
+          child: ListView(
         padding: const EdgeInsets.symmetric(vertical: 16),
         shrinkWrap: true,
         children: [
@@ -148,15 +161,33 @@ class CardHeader extends ConsumerWidget {
           ],
           if (post.userId != currentUserId) ...[
             ListTile(
+              leading: const Icon(Icons.volume_off_outlined),
+              title: Text(localizations.muteUser),
+              onTap: () async {
+                Navigator.of(context).pop();
+                final messenger = ScaffoldMessenger.of(context);
+                final muted = ref.read(mutedUsersProvider.notifier);
+                await muted.mute(post.userId);
+                messenger.showSnackBar(SnackBar(
+                  content: Text(localizations.userMuted),
+                  action: SnackBarAction(
+                    label: localizations.undo,
+                    onPressed: () => muted.unmute(post.userId),
+                  ),
+                ));
+              },
+            ),
+            ListTile(
               leading: const Icon(Icons.block, color: Colors.orange),
               title: Text(localizations.label_block),
               onTap: () async {
                 Navigator.of(context).pop();
-                await _blockUser(context, ref, post.userId, postProviderNotifier, localizations);
+                await _blockUser(context, ref, post.userId,
+                    postProviderNotifier, localizations);
               },
             ),
             ListTile(
-              leading: const Icon(Icons.report, color: Colors.red),
+              leading: const Icon(Icons.flag_outlined, color: Colors.red),
               title: Text(localizations.label_report),
               onTap: () {
                 Navigator.of(context).pop();
@@ -165,7 +196,7 @@ class CardHeader extends ConsumerWidget {
             ),
           ],
         ],
-      ),
+      )),
     );
   }
 
@@ -208,8 +239,8 @@ class CardHeader extends ConsumerWidget {
     if (!saved && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-              '${localizations.error}: ${postProviderNotifier.lastError}'),
+          content:
+              Text('${localizations.error}: ${postProviderNotifier.lastError}'),
           backgroundColor: Colors.red,
         ),
       );
@@ -226,9 +257,9 @@ class CardHeader extends ConsumerWidget {
     try {
       await ref.read(userRelationsProvider.notifier).blockUser(userId);
       await postProviderNotifier.fetchPosts();
-      
+
       if (!context.mounted) return;
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(localizations.user_blocked),
@@ -237,7 +268,7 @@ class CardHeader extends ConsumerWidget {
       );
     } catch (e) {
       if (!context.mounted) return;
-      
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('${localizations.error}: $e'),
@@ -287,11 +318,8 @@ class CardHeader extends ConsumerWidget {
     );
   }
 
-  void _confirmDelete(
-    BuildContext context, 
-    PostNotifier postProviderNotifier, 
-    AppLocalizations localizations
-  ) {
+  void _confirmDelete(BuildContext context, PostNotifier postProviderNotifier,
+      AppLocalizations localizations) {
     showAdaptiveDialog(
       context: context,
       builder: (BuildContext context) {
@@ -338,4 +366,3 @@ class CardHeader extends ConsumerWidget {
     );
   }
 }
-

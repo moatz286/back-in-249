@@ -67,8 +67,9 @@
 			<string>UIInterfaceOrientationLandscapeRight</string>
 		</array>
 		<key>GADApplicationIdentifier</key>
-		<!-- TODO: replace with the iOS AdMob app ID (Google's sample ID below) -->
-		<string>ca-app-pub-3940256099942544~1458002511</string>
+		<string>ca-app-pub-2404850250749919~1676965479</string>
+		<key>NSUserTrackingUsageDescription</key>
+		<string>This lets us show ads that are more relevant to you. You can say no and still use every feature.</string>
 		<key>FirebaseAppDelegateProxyEnabled</key>
 		<true/>
 		<key>UIBackgroundModes</key>
@@ -90,7 +91,18 @@
 				<string>com.t2h2soft.backIn249</string>
 				<key>CFBundleURLSchemes</key>
 				<array>
-					<string>yourapp</string>
+					<string>back249</string>
+				</array>
+			</dict>
+			<dict>
+				<!-- Firebase Auth (Google sign-in via signInWithProvider) redirects back through
+				     the reversed client ID of the iOS app; without it the app crashes on tap. -->
+				<key>CFBundleURLName</key>
+				<string>firebase-auth-google</string>
+				<key>CFBundleURLSchemes</key>
+				<array>
+					<string>com.googleusercontent.apps.36984846566-v55n2mh3hkd89l401du0ic62s1fc0jro</string>
+					<string>app-1-36984846566-ios-eae6d1c473c92c3250a327</string>
 				</array>
 			</dict>
 		</array>

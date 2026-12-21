@@ -5,6 +5,7 @@
 
     <!-- Devices running Android 13 (API level 33) or higher -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
 
     <!-- To handle the reselection within the app on devices running Android 14
@@ -42,7 +43,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="yourapp" android:host="post" />
+                <data android:scheme="back249" android:host="post" />
             </intent-filter>
     
             <!-- For Firebase Hosting links -->
@@ -52,6 +53,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="mobile-back-in-249.web.app" />
                 <data android:scheme="https" android:host="mobile-back-in-249.firebaseapp.com" />
+                <data android:pathPrefix="/post" />
+                <data android:pathPrefix="/profile" />
             </intent-filter>
         </activity>
        

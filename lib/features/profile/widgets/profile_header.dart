@@ -1,3 +1,4 @@
+import 'package:back_in_249/core/utils/capitlize_name.dart';
 import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'; // Import Riverpod
@@ -6,6 +7,7 @@ import 'package:back_in_249/core/theme/theme_provider.dart';
 import 'package:back_in_249/features/profile/providers/user_relations_provider.dart';
 import 'package:back_in_249/features/profile/widgets/follow_counts.dart';
 import 'package:back_in_249/core/widgets/user_avatar.dart';
+import 'package:back_in_249/features/profile/widgets/follow_button.dart' show confirmUnfollow;
 
 class ProfileHeader extends ConsumerStatefulWidget {
   final double height;
@@ -48,14 +50,17 @@ class _ProfileHeaderState extends ConsumerState<ProfileHeader> {
 
   String capitalizeName(String name) {
     return name.split(' ').map((word) {
-      return word.isEmpty
-          ? ''
-          : word[0].toUpperCase() + word.substring(1).toLowerCase();
+      return capitalizeWord(word);
     }).join(' ');
   }
 
   Future<void> _toggleFollow() async {
     final isCurrentlyFollowing = _isFollowing;
+    if (isCurrentlyFollowing &&
+        !await confirmUnfollow(
+            context, (widget.userDetails['name'] ?? '').toString())) {
+      return;
+    }
 
     // Update the local state to reflect the toggling
     if (!mounted) return;
@@ -141,7 +146,7 @@ class _ProfileHeaderState extends ConsumerState<ProfileHeader> {
                 (widget.userDetails['bio'] as String).trim(),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                    fontSize: 14,
+                    fontSize: 15,
                     color: themeState.isDarkMode
                         ? Colors.white70
                         : theme.primaryColor),
@@ -167,7 +172,7 @@ class _ProfileHeaderState extends ConsumerState<ProfileHeader> {
                           ),
                           child: Text(localizations!.unfollow,
                               style: const TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w800)),
+                                  fontSize: 16, fontWeight: FontWeight.w800)),
                         )
                       : ElevatedButton(
                           onPressed: _toggleFollow,
@@ -180,7 +185,7 @@ class _ProfileHeaderState extends ConsumerState<ProfileHeader> {
                                   ? localizations!.sendRequest
                                   : localizations!.follow,
                               style: const TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w800)),
+                                  fontSize: 16, fontWeight: FontWeight.w800)),
                         ),
                 ),
               ),

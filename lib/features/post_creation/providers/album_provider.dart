@@ -62,11 +62,18 @@ class AlbumNotifier extends StateNotifier<AlbumState> {
     }
 
     // Mobile implementation
-    final result = await PhotoManager.requestPermissionExtend();
+    // mediaLocation: lets us read the GPS position stored in photos (Android 10+).
+    final result = await PhotoManager.requestPermissionExtend(
+      requestOption: const PermissionRequestOption(
+        androidPermission:
+            AndroidPermission(type: RequestType.image, mediaLocation: true),
+      ),
+    );
     state = state.copyWith(isAuth: result.isAuth);
-    if (!result.isAuth) {
-      throw Exception('Permission denied');
-    }
+    // Denied is a normal answer, not an error: isAuth=false already shows the
+    // "allow access" prompt. Callers don't await this, so throwing here ended
+    // up as an unhandled (fatal, on iOS) error.
+    if (!result.isAuth) return;
     await fetchAlbums();
   }
 
@@ -84,7 +91,16 @@ class AlbumNotifier extends StateNotifier<AlbumState> {
     // Mobile implementation
     state = state.copyWith(isLoading: true);
     try {
-      final albums = await PhotoManager.getAssetPathList(type: RequestType.image);
+      // An explicit newest-first order is required: without one, Android 10
+      // devices build "ORDER BY LIMIT 60" and the query fails (empty picker).
+      final albums = await PhotoManager.getAssetPathList(
+        type: RequestType.image,
+        filterOption: FilterOptionGroup(
+          orders: [
+            const OrderOption(type: OrderOptionType.createDate, asc: false),
+          ],
+        ),
+      );
       albums.sort((a, b) {
         int rank(AssetPathEntity e) => e.isAll
             ? 0

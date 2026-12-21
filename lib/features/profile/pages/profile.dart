@@ -51,7 +51,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
         // Show error message using ScaffoldMessenger
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('Error loading profile: ${next.errorMessage}')),
+              content: Text(AppLocalizations.of(context)!.errorLoadingProfile)),
         );
       }
     });
@@ -93,7 +93,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
         leading: currentUser == _userId &&
                 (Scaffold.maybeOf(context)?.hasDrawer ?? false)
             ? IconButton(
-                tooltip: 'Menu',
+                tooltip: AppLocalizations.of(context)!.a11yMenu,
                 icon: const Icon(Icons.menu),
                 onPressed: () => Scaffold.maybeOf(context)?.openDrawer(),
               )
@@ -104,15 +104,16 @@ class _ProfileState extends ConsumerState<ProfilePage>
               children: [
                 if (isPrivate)
                   IconButton(
+                    tooltip: AppLocalizations.of(context)!.followRequestsTitle,
                     icon: followRequests.isNotEmpty
                         ? Badge(
                             label: Text(
                               followRequests.length.toString(),
                               style: const TextStyle(color: Colors.white),
                             ),
-                            child: const Icon(Icons.notifications),
+                            child: const Icon(Icons.how_to_reg_outlined),
                           )
-                        : const Icon(Icons.notifications),
+                        : const Icon(Icons.how_to_reg_outlined),
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
@@ -123,6 +124,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
                     },
                   ),
                 IconButton(
+                  tooltip: AppLocalizations.of(context)!.bookmarks,
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -133,6 +135,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
                   icon: const Icon(Icons.bookmark_border),
                 ),
                 IconButton(
+                  tooltip: AppLocalizations.of(context)!.peopleYouMayKnow,
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -143,9 +146,10 @@ class _ProfileState extends ConsumerState<ProfilePage>
                       ),
                     );
                   },
-                  icon: Icon(Icons.person_add_alt_outlined),
+                  icon: const Icon(Icons.group_add_outlined),
                 ),
                 IconButton(
+                  tooltip: AppLocalizations.of(context)!.a11yMoreOptions,
                   onPressed: () => showOptionsMenu(
                       context, ref, currentUser),
                   icon: Icon(Icons.adaptive.more),
@@ -154,6 +158,7 @@ class _ProfileState extends ConsumerState<ProfilePage>
             )
           else ...[
             IconButton(
+              tooltip: AppLocalizations.of(context)!.a11yMoreOptions,
               icon: Icon(Icons.adaptive.more),
               onPressed: () {
                 showOptionsMenu2(context, ref, _userId, profileState);
@@ -161,38 +166,31 @@ class _ProfileState extends ConsumerState<ProfilePage>
             ),
           ],
         ],
-        title: isPrivate ? Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (isPrivate) ...{
-              Icon(
-                Icons.lock,
-                size: 20,
-                color: Colors.white,
-              )
-            },
-            SizedBox(width: 5,),
-            Text(
-              profileState.userDetails != null
-                  ? AppDirection.isRTL(context)
-                      ? "$handler@"
-                      : "@$handler"
-                  : localizations!.profile,
-              style: theme.textTheme.titleLarge
-                  ?.copyWith(color: Colors.white, fontSize: 16),
-                  softWrap: true,
+            if (isPrivate) ...[
+              const Icon(Icons.lock, size: 18, color: Colors.white),
+              const SizedBox(width: 5),
+            ],
+            // Flexible + ellipsis so a long handle shrinks between the
+            // leading/action buttons instead of painting underneath them.
+            Flexible(
+              child: Text(
+                profileState.userDetails != null
+                    ? AppDirection.isRTL(context)
+                        ? "$handler@"
+                        : "@$handler"
+                    : localizations!.profile,
+                style: theme.textTheme.titleLarge
+                    ?.copyWith(color: Colors.white, fontSize: 16),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
-        ) : Text(
-              profileState.userDetails != null
-                  ? AppDirection.isRTL(context)
-                      ? "$handler@"
-                      : "@$handler"
-                  : localizations!.profile,
-              style: theme.textTheme.titleLarge
-                  ?.copyWith(color: Colors.white, fontSize: 16),
-                  softWrap: true,
-            ),
+        ),
         centerTitle: true,
       ),
       body: isBlocked
@@ -221,11 +219,8 @@ class _ProfileState extends ConsumerState<ProfilePage>
         .toList();
 
     final bool isFollowing = followers.contains(currentUser);
-    // `followRequests` comes from a Firestore stream only the profile
-    // owner can read -- the requester's own copy of it is always empty
-    // (PERMISSION_DENIED), so `hasSentRequest` is the optimistic flag set
-    // immediately after a request is sent and is what actually flips this
-    // button on the requester's device.
+    // `hasSentRequest` follows the requester's own request document live, so
+    // it clears by itself when the owner rejects the request.
     final bool isRequestSentToThisUser = profileState.hasSentRequest ||
         followRequests.any((request) =>
             request.followerId == currentUser && request.status == 'pending');
@@ -405,7 +400,7 @@ void showOptionsMenu2(
   showModalBottomSheet(
     context: context,
     builder: (context) {
-      return Wrap(
+      return SafeArea(child: Wrap(
         children: [
           ListTile(
             leading: const Icon(Icons.block),
@@ -436,7 +431,7 @@ void showOptionsMenu2(
             },
           ),
           ListTile(
-            leading: const Icon(Icons.report),
+            leading: const Icon(Icons.flag_outlined),
             title: Text(localizations.label_report),
             onTap: () {
               Navigator.of(context).pop();
@@ -464,7 +459,7 @@ void showOptionsMenu2(
             },
           ),
         ],
-      );
+      ));
     },
   );
 }

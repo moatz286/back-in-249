@@ -1,5 +1,6 @@
 import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:back_in_249/core/widgets/google_g_icon.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:math';
@@ -77,7 +78,7 @@ class _AuthFormState extends ConsumerState<AuthForm> {
     final result = ref.read(internetConnectionProvider);
     if (!result) {
       if (context.mounted) {
-        showErrorMessage(context, 'No Internet Connection');
+        showErrorMessage(context, AppLocalizations.of(context)!.noInternetSignIn);
         if (!mounted) return;
         setState(() {
           _loading = false;
@@ -344,7 +345,7 @@ class _AuthFormState extends ConsumerState<AuthForm> {
                     _loading = false;
                   });
                 },
-                icon: const Icon(Icons.g_mobiledata_outlined),
+                icon: const GoogleGIcon(size: 20),
                 label: Text(AppLocalizations.of(context)!.button_sign_in_with_google),
                 style: ElevatedButton.styleFrom(
                   foregroundColor: Colors.white,

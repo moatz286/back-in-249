@@ -5,11 +5,13 @@ import 'package:back_in_249/features/feed/widgets/post_filter_sheet.dart';
 import 'package:back_in_249/features/map/pages/memory_map_page.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 import 'package:back_in_249/features/feed/pages/post_page.dart';
 import 'package:back_in_249/features/profile/pages/profile.dart';
+import 'package:back_in_249/features/profile/widgets/follow_button.dart';
 import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:back_in_249/models/dirction.dart';
 import 'package:back_in_249/models/post.dart';
@@ -118,6 +120,12 @@ class _SearchPageState extends ConsumerState<SearchPage>
         backgroundColor: theme.cardColor,
         appBar: AppBar(
           backgroundColor: theme.cardColor,
+          // Sand/dark-surface bar: icons and status bar must contrast with it
+          // (the app theme's AppBar defaults are light-on-teal).
+          actionsIconTheme: IconThemeData(color: theme.textTheme.bodyLarge?.color),
+          systemOverlayStyle: theme.brightness == Brightness.dark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark,
           actions: [
             IconButton(
               tooltip: localizations?.filter ?? 'Filter',
@@ -157,6 +165,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
                 suffixIcon: _searchController.text.isEmpty
                     ? null
                     : IconButton(
+                        tooltip: AppLocalizations.of(context)!.a11yClear,
                         icon: const Icon(Icons.close),
                         onPressed: () {
                           _debounceTimer?.cancel();
@@ -365,9 +374,9 @@ class _SearchPageState extends ConsumerState<SearchPage>
               ),
               // Reactions badge
               if (post.totalReactions > 0)
-                Positioned(
+                PositionedDirectional(
                   top: 6,
-                  right: 6,
+                  end: 6,
                   child: Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
@@ -385,7 +394,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
                           _formatCount(post.totalReactions),
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -425,7 +434,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
                           post.name.isNotEmpty ? post.name : '@${post.handler}',
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
                           maxLines: 1,
@@ -515,6 +524,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
                     ? Colors.white38
                     : theme.appBarTheme.backgroundColor,
               ),
+              trailing: FollowButton(userId: user.id, displayName: user.name),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) =>

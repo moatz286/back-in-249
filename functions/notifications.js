@@ -55,7 +55,10 @@ async function notify({ type, senderId, receiverId, postId }) {
     userName(senderId),
   ]);
   if (!receiver.exists) return;
-  const token = receiver.data().fcmToken;
+  // The token lives in users/{uid}/private/push; older app versions still put
+  // it on the user document, so fall back to that.
+  const pushDoc = await receiver.ref.collection('private').doc('push').get().catch(() => null);
+  const token = (pushDoc && pushDoc.exists && pushDoc.data().fcmToken) || receiver.data().fcmToken;
   const c = COPY[type];
 
   let pushSent = false;
@@ -65,6 +68,8 @@ async function notify({ type, senderId, receiverId, postId }) {
       await admin.messaging().send({
         token,
         notification: { title: c.title, body: c.body(name) },
+        // Use the app's own channel (sound/importance) for the system-shown push.
+        android: { notification: { channelId: c.channel } },
         data: {
           type, senderId, screen: c.screen, channel: c.channel,
           click_action: 'FLUTTER_NOTIFICATION_CLICK',
@@ -76,7 +81,10 @@ async function notify({ type, senderId, receiverId, postId }) {
       reason = e.code || String(e);
       // A dead token: forget it so we stop trying.
       if (/registration-token-not-registered|invalid-argument|invalid-registration/.test(reason)) {
-        await receiver.ref.update({ fcmToken: FieldValue.delete() }).catch(() => {});
+        await Promise.allSettled([
+          receiver.ref.update({ fcmToken: FieldValue.delete() }),
+          receiver.ref.collection('private').doc('push').delete(),
+        ]);
       }
     }
   } else {
@@ -165,7 +173,16 @@ async function deletePostFiles(postId, images) {
       if (m) paths.add(decodeURIComponent(m[1]));
     } catch (_) { /* ignore */ }
   }
-  await Promise.allSettled([...paths].map((p) => bucket.file(p).delete({ ignoreNotFound: true })));
+  // Keep files that another post still points at (duplicated posts share one image).
+  const shared = new Set();
+  await Promise.allSettled((images || []).map(async (url) => {
+    const snap = await db.collection('posts').where('image', 'array-contains', url).limit(1).get();
+    if (!snap.empty) {
+      const m = new URL(url).pathname.match(/\/o\/(.+)$/);
+      if (m) shared.add(decodeURIComponent(m[1]));
+    }
+  }));
+  await Promise.allSettled([...paths].filter((p) => !shared.has(p)).map((p) => bucket.file(p).delete({ ignoreNotFound: true })));
   await bucket.deleteFiles({ prefix: `images/posts/${postId}/` }).catch(() => {});
 }
 
@@ -209,8 +226,17 @@ exports.onUserDelete = functionsV1.region(REGION).auth.user().onDelete(async (us
     void other;
   }
   const userRef = db.collection('users').doc(uid);
+  const userSnap = await userRef.get().catch(() => null);
   await db.recursiveDelete(userRef).catch(() => {});
-  await admin.storage().bucket().deleteFiles({ prefix: `images/profile/${uid}` }).catch(() => {});
+  const bucket = admin.storage().bucket();
+  // Profile pictures uploaded by older app versions live at a flat legacy path.
+  const pic = userSnap && userSnap.exists ? userSnap.data().profilePicUrl : null;
+  const picMatch = typeof pic === 'string' ? pic.match(/\/o\/([^?]+)/) : null;
+  if (picMatch) await bucket.file(decodeURIComponent(picMatch[1])).delete({ ignoreNotFound: true }).catch(() => {});
+  await Promise.allSettled([
+    bucket.deleteFiles({ prefix: `images/profile_pictures/${uid}/` }),
+    bucket.deleteFiles({ prefix: `images/posts/${uid}/` }),
+  ]);
 });
 
 // ---- Housekeeping -----------------------------------------------------------------

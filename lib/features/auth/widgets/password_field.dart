@@ -51,6 +51,7 @@ class _PasswordFieldState extends State<PasswordField> {
         labelText: AppLocalizations.of(context)!.label_password, // Use localized string
         labelStyle: widget.theme.textTheme.bodyLarge?.copyWith(color: widget.theme.colorScheme.secondary),
         suffixIcon: IconButton(
+          tooltip: AppLocalizations.of(context)!.a11yTogglePassword,
           icon: _eyeIcon,
           color: Colors.teal,
           onPressed: _togglePasswordVisibility,

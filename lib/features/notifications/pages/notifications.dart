@@ -1,3 +1,4 @@
+import 'package:back_in_249/core/utils/capitlize_name.dart';
 import 'package:back_in_249/core/widgets/adaptive.dart';
 import 'package:flutter/material.dart';
 import 'package:back_in_249/core/localization/app_localizations.dart';
@@ -17,9 +18,7 @@ class NotificationsPage extends ConsumerWidget {
   const NotificationsPage({required this.receiverId, super.key});
   String capitalizeName(String name) {
     return name.split(' ').map((word) {
-      return word.isEmpty
-          ? ''
-          : word[0].toUpperCase() + word.substring(1).toLowerCase();
+      return capitalizeWord(word);
     }).join(' ');
   }
 
@@ -29,11 +28,11 @@ class NotificationsPage extends ConsumerWidget {
   IconData _typeIcon(String type) {
     switch (type) {
       case 'follow_request':
-        return Icons.person_add_rounded;
+        return Icons.how_to_reg_rounded;
       case 'follow_acceptance':
         return Icons.check_circle_rounded;
       case 'new_follower':
-        return Icons.person_rounded;
+        return Icons.person_add_alt_1_rounded;
       default:
         return Icons.favorite_rounded;
     }

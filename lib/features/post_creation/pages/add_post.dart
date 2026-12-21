@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:latlong2/latlong.dart';
 import 'package:back_in_249/features/post_creation/pages/location_picker_page.dart';
 import 'package:back_in_249/features/post_creation/widgets/gallery_picker_sheet.dart';
+import 'package:back_in_249/features/post_creation/widgets/photo_review.dart';
 import 'package:back_in_249/features/post_creation/providers/album_provider.dart';
 import 'package:back_in_249/core/widgets/loading.dart';
 import 'package:flutter/foundation.dart';
@@ -14,6 +15,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:uuid/uuid.dart';
+import 'package:intl/intl.dart';
+import 'package:back_in_249/features/post_creation/services/photo_metadata.dart';
 
 import 'package:back_in_249/core/navigation/home.dart';
 import 'package:back_in_249/features/post_creation/providers/image_selection_provider.dart';
@@ -35,6 +38,22 @@ class _PostState extends ConsumerState<AddPostPage> {
   LatLng? _pin;
 
   bool _loading = false;
+
+  // Photo-derived autofill. The `_auto*` flags say a value came from the photo
+  // (so a different photo may replace it); any manual edit clears them.
+  DateTime? _takenAt;
+  bool _autoPin = false;
+  bool _autoLocText = false;
+  bool _autoDate = false;
+  bool _filledNote = false;
+  bool _settingText = false;
+
+  // Upload progress and results kept across retries.
+  double _progress = 0;
+  int _uploadIndex = 0;
+  int _uploadTotal = 0;
+  final Map<String, String> _uploaded = {};
+
   FocusNode textFieldFocus = FocusNode();
   FocusNode textFieldFocus1 = FocusNode();
 
@@ -50,12 +69,102 @@ class _PostState extends ConsumerState<AddPostPage> {
   @override
   void initState() {
     super.initState();
+    _locationController.addListener(() {
+      if (!_settingText) _autoLocText = false;
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!kIsWeb) {
         // Only request album permission on mobile
         ref.read(albumProvider.notifier).requestPermission();
       }
     });
+  }
+
+  /// Fills location, map pin and date from the selected photos' metadata
+  /// without overwriting anything the user entered themselves.
+  Future<void> _applyAutofill(ImageSelectorState sel) async {
+    if (sel.selectedImages.isEmpty) {
+      setState(() {
+        if (_autoPin) _pin = null;
+        if (_autoDate) _takenAt = null;
+        if (_autoLocText) {
+          _settingText = true;
+          _locationController.clear();
+          _settingText = false;
+        }
+        _autoPin = _autoDate = _autoLocText = _filledNote = false;
+      });
+      return;
+    }
+
+    var filled = false;
+    // Photos carry the exact spot they were taken (often someone's home), so
+    // the suggested pin is rounded to ~1 km. The user can still drag it.
+    final rawLoc = sel.firstWithLocation?.location;
+    final loc = rawLoc == null
+        ? null
+        : LatLng((rawLoc.latitude * 100).round() / 100,
+            (rawLoc.longitude * 100).round() / 100);
+    if (loc != null && (_pin == null || _autoPin)) {
+      final changed = _pin != loc;
+      setState(() {
+        _pin = loc;
+        _autoPin = true;
+      });
+      filled = true;
+      if (changed && (_locationController.text.isEmpty || _autoLocText)) {
+        final name = await reverseGeocodeName(loc);
+        if (mounted &&
+            name != null &&
+            (_locationController.text.isEmpty || _autoLocText)) {
+          _settingText = true;
+          _locationController.text = name;
+          _settingText = false;
+          _autoLocText = true;
+        }
+      }
+    }
+
+    final date = sel.firstWithDate?.takenAt;
+    if (date != null && (_takenAt == null || _autoDate)) {
+      setState(() {
+        _takenAt = date;
+        _autoDate = true;
+      });
+      filled = true;
+    }
+
+    if (mounted && filled && !_filledNote) setState(() => _filledNote = true);
+  }
+
+  /// Puts the chosen place's name in the Location field, unless the author
+  /// already typed something there themselves. A searched place brings its
+  /// name; a hand-dropped pin is looked up.
+  Future<void> _fillPlaceName(PickedPlace picked) async {
+    bool free() => _locationController.text.trim().isEmpty || _autoLocText;
+    if (!free()) return;
+    final name = picked.name ?? await reverseGeocodeName(picked.point);
+    if (!mounted || name == null || name.isEmpty || !free()) return;
+    _settingText = true;
+    _locationController.text = name;
+    _settingText = false;
+    _autoLocText = true;
+  }
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _takenAt ?? now,
+      firstDate: DateTime(1950),
+      lastDate: now,
+    );
+    if (picked != null && mounted) {
+      setState(() {
+        _takenAt = picked;
+        _autoDate = false;
+      });
+    }
   }
 
   Future<void> _openImagePicker() async {
@@ -129,31 +238,63 @@ class _PostState extends ConsumerState<AddPostPage> {
         return;
       }
 
-      // 2. Upload all images first
+      // 2. Upload all images first (already-uploaded ones are reused on retry)
       List<String> downloadUrls = [];
-      for (XFile image in imageSelectorState.selectedImages) {
-        Uint8List imageData;
+      final images = imageSelectorState.selectedImages;
+      _uploadTotal = images.length;
+      for (var i = 0; i < images.length; i++) {
+        final image = images[i];
+        if (mounted) {
+          setState(() {
+            _uploadIndex = i + 1;
+            _progress = i / images.length;
+          });
+        }
 
+        final cached = _uploaded[image.path];
+        if (cached != null) {
+          downloadUrls.add(cached);
+          continue;
+        }
+
+        Uint8List imageData;
         if (kIsWeb) {
           // On web, read the file as bytes directly
           imageData = await image.readAsBytes();
         } else {
-          // On mobile, use file compression
-          File file = File(image.path);
-          imageData = (await FlutterImageCompress.compressWithFile(
-            file.path,
-            minWidth: 500,
-            minHeight: 500,
-            quality: 85,
-          ))!;
+          // Long edge up to ~2048px at JPEG quality 90 (was ~500px / 85,
+          // which made posts look soft). Location EXIF is stripped on
+          // purpose: the post stores the location the author chose.
+          final original = await File(image.path).readAsBytes();
+          imageData = await FlutterImageCompress.compressWithFile(
+                image.path,
+                minWidth: 2048,
+                minHeight: 2048,
+                quality: 90,
+                format: CompressFormat.jpeg,
+              ) ??
+              original;
         }
 
-        String fileName =
-            '${DateTime.now().millisecondsSinceEpoch}.${image.name.split('.').last}';
-        TaskSnapshot uploadTask = await FirebaseStorage.instance
-            .ref('images/posts/$fileName')
-            .putData(imageData);
+        final fileName =
+            '${DateTime.now().millisecondsSinceEpoch}_$i.jpg';
+        final task = FirebaseStorage.instance
+            .ref('images/posts/${FirebaseAuth.instance.currentUser!.uid}/$fileName')
+            .putData(imageData, SettableMetadata(contentType: 'image/jpeg'));
+        final sub = task.snapshotEvents.listen((snap) {
+          if (snap.totalBytes > 0 && mounted) {
+            setState(() => _progress =
+                (i + snap.bytesTransferred / snap.totalBytes) / images.length);
+          }
+        });
+        TaskSnapshot uploadTask;
+        try {
+          uploadTask = await task;
+        } finally {
+          await sub.cancel();
+        }
         String downloadUrl = await uploadTask.ref.getDownloadURL();
+        _uploaded[image.path] = downloadUrl;
         downloadUrls.add(downloadUrl);
       }
 
@@ -172,6 +313,7 @@ class _PostState extends ConsumerState<AddPostPage> {
           location: _locationController.text,
           latitude: _pin?.latitude,
           longitude: _pin?.longitude,
+          takenAt: _takenAt,
           emojis: {},
           timestamp: DateTime.now(),
           totalReactions: 0,
@@ -192,6 +334,8 @@ class _PostState extends ConsumerState<AddPostPage> {
       _captionController.clear();
       _locationController.clear();
       _pin = null;
+      _takenAt = null;
+      _uploaded.clear();
       imagesProvider.resetSelection();
 
       if (!mounted) return;
@@ -201,7 +345,14 @@ class _PostState extends ConsumerState<AddPostPage> {
       Navigator.of(context)
           .pushReplacement(MaterialPageRoute(builder: (ctx) => const Home()));
     } catch (e) {
-      _showSnackbar(e.toString());
+      debugPrint('Post upload failed: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(l10n.uploadFailedRetry),
+          duration: const Duration(seconds: 8),
+          action: SnackBarAction(label: l10n.retry, onPressed: _uploadImages),
+        ));
+      }
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -258,31 +409,46 @@ class _PostState extends ConsumerState<AddPostPage> {
               String assetId = entry.keys.first;
               XFile image = entry[assetId]!;
 
+              final all = imageSelectorState.selectedImages;
+              final position =
+                  all.indexWhere((x) => x.path == image.path).clamp(0, 999);
               return Stack(
-                alignment: Alignment.topRight,
+                alignment: AlignmentDirectional.topEnd,
                 children: [
                   SizedBox(
                     height: 350,
                     width: double.infinity,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(15),
-                      child: kIsWeb
-                          ? Image.network(
-                              image.path,
-                              width: double.infinity,
-                              fit: BoxFit.fitHeight,
-                            )
-                          : Image.file(
-                              File(image.path),
-                              width: double.infinity,
-                              fit: BoxFit.fitHeight,
-                            ),
+                    child: GestureDetector(
+                      onTap: () => _reviewPhotos(position, imagesProvider),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(15),
+                        child: kIsWeb
+                            ? Image.network(
+                                image.path,
+                                width: double.infinity,
+                                fit: BoxFit.fitHeight,
+                              )
+                            : Image.file(
+                                File(image.path),
+                                width: double.infinity,
+                                fit: BoxFit.fitHeight,
+                              ),
+                      ),
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close, color: Colors.red),
-                    onPressed: () =>
-                        _removeImage(assetId, image, imagesProvider),
+                  PositionedDirectional(
+                    top: 4,
+                    end: 4,
+                    child: RemovePhotoButton(
+                      onPressed: () =>
+                          _removeImage(assetId, image, imagesProvider),
+                    ),
+                  ),
+                  PositionedDirectional(
+                    top: 12,
+                    start: 12,
+                    child: PhotoCounterChip(
+                        index: position, total: all.length),
                   ),
                 ],
               );
@@ -297,6 +463,28 @@ class _PostState extends ConsumerState<AddPostPage> {
           );
   }
 
+  /// Full-screen review of the picked photos (swipe, zoom, remove).
+  void _reviewPhotos(int index, ImageSelectorNotifier imagesProvider) {
+    // Read through the container (not `ref`) so removing a photo still works
+    // if this page was rebuilt or replaced while the review is open.
+    final container = ProviderScope.containerOf(context);
+    final state = container.read(imageSelectorProvider);
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => PhotoReviewPage(
+        images: state.selectedImages,
+        initialIndex: index,
+        onRemove: (i) {
+          final notifier = container.read(imageSelectorProvider.notifier);
+          final entry =
+              container.read(imageSelectorProvider).selectedImagesMap.elementAt(i);
+          final id = entry.keys.first;
+          notifier.toggleImage(id, entry[id]!);
+          return container.read(imageSelectorProvider).selectedImages;
+        },
+      ),
+    ));
+  }
+
   void _removeImage(
       String assetId, XFile image, ImageSelectorNotifier imagesProvider) {
     imagesProvider.toggleImage(assetId, image);
@@ -309,6 +497,8 @@ class _PostState extends ConsumerState<AddPostPage> {
     final localizations = AppLocalizations.of(context);
     final themeState = ref.watch(themeProvider);
     final theme = Theme.of(context);
+    ref.listen<ImageSelectorState>(
+        imageSelectorProvider, (prev, next) => _applyAutofill(next));
     return SafeArea(
       child: Scaffold(
         backgroundColor: themeState.isDarkMode
@@ -318,7 +508,8 @@ class _PostState extends ConsumerState<AddPostPage> {
           title: Text(localizations!.addPost),
           actions: [
             IconButton(
-              icon: const Icon(Icons.photo_album),
+              tooltip: AppLocalizations.of(context)!.a11yAddPhoto,
+              icon: const Icon(Icons.add_photo_alternate_outlined),
               onPressed: _loading ? null : _openImagePicker,
             ),
             Padding(
@@ -356,7 +547,19 @@ class _PostState extends ConsumerState<AddPostPage> {
                               imageSelectorState, imagesProvider, theme),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      if (imageSelectorState.selectedImages.isNotEmpty)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton.icon(
+                            onPressed: _loading
+                                ? null
+                                : () => _reviewPhotos(0, imagesProvider),
+                            icon: const Icon(Icons.fullscreen),
+                            label: Text(
+                                AppLocalizations.of(context)!.reviewPhotos),
+                          ),
+                        ),
+                      const SizedBox(height: 8),
                       _buildTextField(
                           _locationController,
                           AppLocalizations.of(context)!.location,
@@ -372,11 +575,15 @@ class _PostState extends ConsumerState<AddPostPage> {
                             OutlinedButton.icon(
                               onPressed: () async {
                                 final picked = await Navigator.of(context)
-                                    .push<LatLng>(MaterialPageRoute(
+                                    .push<PickedPlace>(MaterialPageRoute(
                                         builder: (_) =>
                                             LocationPickerPage(initial: _pin)));
                                 if (picked != null && mounted) {
-                                  setState(() => _pin = picked);
+                                  setState(() {
+                                    _pin = picked.point;
+                                    _autoPin = false;
+                                  });
+                                  await _fillPlaceName(picked);
                                 }
                               },
                               icon: const Icon(Icons.map_outlined),
@@ -389,11 +596,62 @@ class _PostState extends ConsumerState<AddPostPage> {
                                     color: Colors.red, size: 18),
                                 label: Text(
                                     AppLocalizations.of(context)!.pinnedOnMap),
-                                onDeleted: () => setState(() => _pin = null),
+                                onDeleted: () => setState(() {
+                                  _pin = null;
+                                  _autoPin = false;
+                                }),
                               ),
                           ],
                         ),
                       ),
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Wrap(
+                          spacing: 8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            OutlinedButton.icon(
+                              onPressed: _pickDate,
+                              icon: const Icon(Icons.event_outlined),
+                              label: Text(_takenAt == null
+                                  ? AppLocalizations.of(context)!.addPhotoDate
+                                  : '${AppLocalizations.of(context)!.photoDate}: ${DateFormat.yMMMd().format(_takenAt!)}'),
+                            ),
+                            if (_takenAt != null)
+                              IconButton(
+                                tooltip: AppLocalizations.of(context)!.label_delete,
+                                icon: const Icon(Icons.close, size: 18),
+                                onPressed: () => setState(() {
+                                  _takenAt = null;
+                                  _autoDate = false;
+                                }),
+                              ),
+                          ],
+                        ),
+                      ),
+                      if (_filledNote)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Row(
+                            children: [
+                              Icon(Icons.auto_awesome,
+                                  size: 16, color: theme.colorScheme.primary),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  _autoPin
+                                      ? AppLocalizations.of(context)!
+                                          .locationApproximate
+                                      : AppLocalizations.of(context)!
+                                          .dateFilledFromPhoto,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.primary),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       const SizedBox(height: 16),
                       _buildTextField(
                           _captionController,
@@ -407,7 +665,35 @@ class _PostState extends ConsumerState<AddPostPage> {
                       ? SizedBox(
                           width: double.infinity,
                           height: MediaQuery.of(context).size.height,
-                          child: const LoadingIndicator())
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const LoadingIndicator(),
+                              const SizedBox(height: 16),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 32),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (_uploadTotal > 0)
+                                      Text(
+                                        AppLocalizations.of(context)!
+                                            .uploadingProgress(
+                                                _uploadIndex, _uploadTotal),
+                                        style: theme.textTheme.bodyMedium,
+                                      ),
+                                    const SizedBox(height: 8),
+                                    LinearProgressIndicator(
+                                      value: _progress > 0 ? _progress : null,
+                                      minHeight: 6,
+                                      borderRadius: BorderRadius.circular(3),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ))
                       : const SizedBox(),
                 ],
               ),

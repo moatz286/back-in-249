@@ -2,6 +2,7 @@ import 'dart:collection';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:back_in_249/features/post_creation/services/photo_metadata.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:photo_manager/photo_manager.dart';
@@ -90,7 +91,7 @@ class _GallerySheetState extends ConsumerState<_GallerySheet> {
             const SizedBox(height: 8),
             TextButton(
               onPressed: PhotoManager.openSetting,
-              child: const Text('Settings'),
+              child: Text(l.openSettings),
             ),
           ],
         ),
@@ -240,7 +241,10 @@ class _AssetTileState extends ConsumerState<_AssetTile> {
     setState(() => _picking = true);
     try {
       final file = await widget.asset.file;
-      if (file != null) notifier.toggleImage(widget.asset.id, XFile(file.path));
+      if (file != null) {
+        final meta = await PhotoMeta.fromAsset(widget.asset, file: file);
+        notifier.toggleImage(widget.asset.id, XFile(file.path), meta: meta);
+      }
     } finally {
       if (mounted) setState(() => _picking = false);
     }
@@ -271,9 +275,9 @@ class _AssetTileState extends ConsumerState<_AssetTile> {
                 color: primary.withValues(alpha: 0.12),
               ),
             ),
-          Positioned(
+          PositionedDirectional(
             top: 6,
-            right: 6,
+            end: 6,
             child: selected
                 ? CircleAvatar(
                     radius: 11,

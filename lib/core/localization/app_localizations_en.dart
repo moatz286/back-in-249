@@ -383,6 +383,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get label_show_less => 'show less';
 
   @override
+  String get unknownUser => 'Unknown user';
+
+  @override
   String get label_no_bio => 'No bio available';
 
   @override
@@ -485,7 +488,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmLocation => 'Use this location';
 
   @override
-  String get tapMapToPin => 'Tap the map to drop a pin';
+  String get tapMapToPin => 'Or tap the map to drop a pin';
 
   @override
   String get noPinnedMemories =>
@@ -653,4 +656,315 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get galleryEmpty => 'No photos here';
+
+  @override
+  String get noInternetBanner => 'No internet connection';
+
+  @override
+  String get backOnlineBanner => 'Back online';
+
+  @override
+  String get noInternetSignIn =>
+      'No internet connection. Check your Wi-Fi or mobile data and try again.';
+
+  @override
+  String get blockedAccounts => 'Blocked accounts';
+
+  @override
+  String get noBlockedAccounts => 'You haven\'t blocked anyone.';
+
+  @override
+  String get searchPeople => 'Search people';
+
+  @override
+  String get followSuggestionsDone =>
+      'Done! Public accounts were followed. Private accounts will see your request.';
+
+  @override
+  String get followFailed =>
+      'Couldn\'t follow right now. Check your connection and try again.';
+
+  @override
+  String get followBack => 'Follow back';
+
+  @override
+  String get peopleYouMayKnow => 'People you may know';
+
+  @override
+  String get suggestedForYou => 'Suggested for you';
+
+  @override
+  String get followsYou => 'Follows you';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get photoDate => 'Photo date';
+
+  @override
+  String get addPhotoDate => 'Add photo date';
+
+  @override
+  String get filledFromPhoto => 'Location and date filled in from your photo';
+
+  @override
+  String uploadingProgress(int current, int total) {
+    return 'Uploading photo $current of $total';
+  }
+
+  @override
+  String get uploadFailedRetry =>
+      'Couldn\'t finish posting. Your photos and text are kept.';
+
+  @override
+  String get muteUser => 'Mute';
+
+  @override
+  String get unmute => 'Unmute';
+
+  @override
+  String get userMuted => 'Muted. You won\'t see their posts in your feed.';
+
+  @override
+  String get mutedAccounts => 'Muted accounts';
+
+  @override
+  String get noMutedAccounts => 'You haven\'t muted anyone.';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody =>
+      'This permanently deletes your profile, posts, photos and followers. You can\'t undo it.';
+
+  @override
+  String get deleteAccountPasswordHint => 'Enter your password to confirm';
+
+  @override
+  String get deleteAccountConfirm => 'Delete forever';
+
+  @override
+  String get deleteAccountWrongPassword => 'That password isn\'t right.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Couldn\'t delete the account. Check your connection and try again.';
+
+  @override
+  String get accountSetPrivate => 'Account set to private';
+
+  @override
+  String get accountSetPublic => 'Account set to public';
+
+  @override
+  String unfollowConfirmTitle(String name) {
+    return 'Unfollow $name?';
+  }
+
+  @override
+  String get unfollowConfirmBody =>
+      'Their posts will disappear from your feed.';
+
+  @override
+  String get locationApproximate =>
+      'Location rounded to about 1 km to protect your privacy. Move the pin to change it.';
+
+  @override
+  String get errorLoadingProfile => 'Couldn\'t load the profile.';
+
+  @override
+  String get languageChangedTo => 'Language changed to English';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get galleryPermissionNeeded =>
+      'Allow photo access to pick pictures from your gallery.';
+
+  @override
+  String get photosEmpty => 'No photos in this album yet.';
+
+  @override
+  String get dateFilledFromPhoto => 'Date filled in from your photo';
+
+  @override
+  String get a11yReact => 'React';
+
+  @override
+  String get a11yShare => 'Share';
+
+  @override
+  String get a11yBookmark => 'Bookmark';
+
+  @override
+  String get a11yMoreOptions => 'More options';
+
+  @override
+  String get a11yClose => 'Close';
+
+  @override
+  String get a11yMenu => 'Menu';
+
+  @override
+  String get a11yTogglePassword => 'Show or hide password';
+
+  @override
+  String get a11yClear => 'Clear';
+
+  @override
+  String get reviewPhotos => 'Review photos';
+
+  @override
+  String get seeWhoReacted => 'See who reacted';
+
+  @override
+  String get noReactionsYet => 'No reactions yet';
+
+  @override
+  String reactedBy(int count) {
+    return 'Reactions ($count)';
+  }
+
+  @override
+  String get a11yRemovePhoto => 'Remove photo';
+
+  @override
+  String get a11yAddPhoto => 'Add photos';
+
+  @override
+  String a11yRate(int stars) {
+    return 'Rate $stars stars';
+  }
+
+  @override
+  String a11yPostPhoto(String name) {
+    return 'Photo by $name';
+  }
+
+  @override
+  String get verifyEmailTitle => 'Confirm your email';
+
+  @override
+  String get verifyEmailBody =>
+      'We sent a link to this address. Open it to finish signing up, then come back here.';
+
+  @override
+  String get verifyEmailCheckSpam =>
+      'Can\'t find it? Check your spam or junk folder.';
+
+  @override
+  String get verifyEmailDone => 'I\'ve confirmed it';
+
+  @override
+  String get verifyEmailNotYet =>
+      'Not confirmed yet. Open the link in the email first.';
+
+  @override
+  String get verifyEmailResend => 'Send the link again';
+
+  @override
+  String verifyEmailResendIn(int seconds) {
+    return 'Send again in ${seconds}s';
+  }
+
+  @override
+  String get verifyEmailSent => 'Link sent. Check your inbox.';
+
+  @override
+  String get verifyEmailTooMany =>
+      'Too many tries. Wait a few minutes and try again.';
+
+  @override
+  String get verifyEmailFailed =>
+      'Something went wrong. Check your connection and try again.';
+
+  @override
+  String get verifyEmailWrong => 'Wrong email? Sign up again';
+
+  @override
+  String get verifyEmailWrongConfirm =>
+      'This removes the account you just made, so you can sign up again with the right email.';
+
+  @override
+  String get verifyEmailWrongAction => 'Remove and start over';
+
+  @override
+  String get emailReminderText =>
+      'Confirm your email so you can get back into your account if you ever log out or forget your password.';
+
+  @override
+  String get emailReminderSentText =>
+      'We sent a link to this address. Open it, then tap Done.';
+
+  @override
+  String get emailReminderSend => 'Send link';
+
+  @override
+  String get emailReminderLater => 'Later';
+
+  @override
+  String get emailReminderDone => 'Done';
+
+  @override
+  String get emailReminderConfirmed => 'Email confirmed. Thank you!';
+
+  @override
+  String get changeEmail => 'Change email';
+
+  @override
+  String get changeEmailHint =>
+      'Your email stays the same until you open the link we send to the new address.';
+
+  @override
+  String get changeEmailNew => 'New email';
+
+  @override
+  String get changeEmailPassword => 'Current password';
+
+  @override
+  String get changeEmailPasswordEmpty => 'Enter your current password.';
+
+  @override
+  String get changeEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get changeEmailSame => 'That\'s already your email.';
+
+  @override
+  String get changeEmailWrongPassword => 'Wrong password.';
+
+  @override
+  String get changeEmailInUse => 'Another account already uses this email.';
+
+  @override
+  String get changeEmailSentTitle => 'Check your new email';
+
+  @override
+  String changeEmailSentBody(String email) {
+    return 'We sent a link to $email. Open it to switch to this address, then sign in again with it.';
+  }
+
+  @override
+  String get emailReminderChangePending =>
+      'Open the link we sent to your new address, then tap Done and sign in again with it.';
+
+  @override
+  String get searchPlacesHint => 'Search for a place';
+
+  @override
+  String get searchPlacesNone =>
+      'No places found. Try another spelling, or tap the map.';
+
+  @override
+  String get searchPlacesFailed =>
+      'Couldn\'t search. Check your connection, or tap the map.';
 }

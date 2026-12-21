@@ -4,6 +4,7 @@ import 'package:back_in_249/features/map/pages/memory_map_page.dart';
 import 'package:back_in_249/core/widgets/web_max_width.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:back_in_249/core/widgets/sudan_wallpaper.dart';
+import 'package:back_in_249/core/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -44,6 +45,10 @@ class _HomeScreenState extends ConsumerState<Home> {
   @override
   void initState() {
     super.initState();
+    NotificationsServices.homeMounts++;
+    // A notification tapped to launch the app opens its page once Home is up.
+    WidgetsBinding.instance.addPostFrameCallback(
+        (_) => NotificationsServices.openPendingNotification());
     _checkInitialConnection();
     _checkAndRequestNotificationPermission();
     FirebaseHostingLinkService.handleIncomingLinks(context);
@@ -53,6 +58,12 @@ class _HomeScreenState extends ConsumerState<Home> {
         if (mounted) AppUpdateService.check(context);
       });
     });
+  }
+
+  @override
+  void dispose() {
+    NotificationsServices.homeMounts--;
+    super.dispose();
   }
 
   Future<void> _checkInitialConnection() async {
@@ -82,6 +93,9 @@ class _HomeScreenState extends ConsumerState<Home> {
     }).join(' ');
   }
 
+  /// Text on the drawer header, which is the teal app-bar color in both themes.
+  Color _onCard(ThemeData theme) => Colors.white;
+
   Widget _buildDrawerItem({
     required IconData icon,
     required String title,
@@ -90,8 +104,11 @@ class _HomeScreenState extends ConsumerState<Home> {
   }) {
     final theme = Theme.of(context);
     return ListTile(
-      leading: Icon(icon, color: iconColor ?? theme.textTheme.bodyLarge?.color),
-      title: Text(title, style: theme.textTheme.bodyLarge),
+      // The drawer sits on the (dark) app-bar green in both themes, so its
+      // content is always white (>= 5:1) rather than the theme's body color.
+      leading: Icon(icon, color: iconColor ?? Colors.white),
+      title: Text(title,
+          style: theme.textTheme.bodyLarge?.copyWith(color: Colors.white)),
       onTap: () {
         // Close the drawer first: popping after onTap() would pop the page
         // it just pushed (About, Settings, ...) instead of the drawer.
@@ -154,12 +171,11 @@ class _HomeScreenState extends ConsumerState<Home> {
           ),
           if (!_isDesktopBrowser)
             Align(
-              alignment: Alignment.topRight,
+              alignment: AlignmentDirectional.topEnd,
               child: IconButton(
+                tooltip: AppLocalizations.of(context)!.a11yClose,
                 icon: const Icon(Icons.close, size: 20),
                 onPressed: () => Navigator.pop(context),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
               ),
             ),
         ],
@@ -174,20 +190,32 @@ class _HomeScreenState extends ConsumerState<Home> {
       accountName: Text(
         name.isNotEmpty ? capitalizeName(name) : localizations.userName,
         style: theme.textTheme.bodyLarge!
-            .copyWith(color: theme.canvasColor, fontWeight: FontWeight.w600),
+            .copyWith(color: _onCard(theme), fontWeight: FontWeight.w600),
       ),
       accountEmail: Text(
         email.isNotEmpty ? email : 'user@example.com',
         style: theme.textTheme.bodyLarge!
-            .copyWith(color: theme.canvasColor, fontWeight: FontWeight.w600),
+            .copyWith(color: _onCard(theme), fontWeight: FontWeight.w600),
       ),
       currentAccountPicture: UserAvatar(
         profilePicUrl: picture,
         name: name,
       ),
+      // Teal like the app bar, with the logo (the Khartoum skyline) at the
+      // far end and the painted band along the bottom. In dark mode the
+      // bare skyline, without its tile.
       decoration: BoxDecoration(
-        color: theme.cardColor,
+        color: theme.appBarTheme.backgroundColor,
+        image: DecorationImage(
+          image: AssetImage(theme.brightness == Brightness.dark
+              ? 'assets/images/logo_mark_bare.png'
+              : 'assets/images/logo_mark.png'),
+          alignment: AlignmentDirectional.centerEnd,
+          fit: BoxFit.scaleDown,
+          scale: 4.5,
+        ),
       ),
+      margin: EdgeInsets.zero,
     );
   }
 
@@ -234,7 +262,11 @@ class _HomeScreenState extends ConsumerState<Home> {
     }
 
     final String name = user?.name ?? 'User';
-    final String email = user?.email ?? 'email';
+    // Profiles don't store the address (readable by every signed-in user), so
+    // show the one the account signs in with.
+    final String email = (user?.email.isNotEmpty ?? false)
+        ? user!.email
+        : (FirebaseAuth.instance.currentUser?.email ?? '');
     final String picture = user?.profilePicUrl ?? '';
 
     final disabledColor = Colors.black12.withValues(alpha: 0.5);
@@ -287,8 +319,14 @@ class _HomeScreenState extends ConsumerState<Home> {
       );
     }
 
-    // For mobile/tablet browsers and native apps
-    return Scaffold(
+    // For mobile/tablet browsers and native apps. On any tab other than the
+    // feed, system back goes to the feed first; a second back leaves the app.
+    return PopScope(
+      canPop: pageControllerState.currentPage == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) pageControllerNotifier.setPage(0);
+      },
+      child: Scaffold(
       key: _scaffoldKey,
       backgroundColor: theme.cardColor,
       appBar: kIsWeb && _isTabletBrowser
@@ -304,7 +342,7 @@ class _HomeScreenState extends ConsumerState<Home> {
           ? null
           : _buildBottomNavigationBar(pageControllerState, themeState, theme,
               disabledColor, pageControllerNotifier),
-    );
+    ));
   }
 
   Widget _buildPageView(String uid2) {
@@ -402,7 +440,8 @@ class _HomeScreenState extends ConsumerState<Home> {
                 return ListTile(
                   title: Text(
                     localizations.darkMode,
-                    style: theme.textTheme.bodyLarge,
+                    style: theme.textTheme.bodyLarge
+                        ?.copyWith(color: Colors.white),
                   ),
                   trailing: Icon(
                     themeState.isDarkMode ? Icons.light_mode : Icons.nightlight,
@@ -427,8 +466,7 @@ class _HomeScreenState extends ConsumerState<Home> {
             child: Text(
               localizations
                   .appVersion(ref.watch(appVersionProvider).value ?? ""),
-              style: TextStyle(
-                  fontSize: 14, color: theme.textTheme.bodyLarge?.color),
+              style: const TextStyle(fontSize: 14, color: Colors.white),
             ),
           ),
           if (kIsWeb)
@@ -475,7 +513,7 @@ class _HomeScreenState extends ConsumerState<Home> {
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: themeState.isDarkMode
-                        ? theme.canvasColor
+                        ? AppColors.darkAccent
                         : theme.primaryColor,
                   ),
                 ),
@@ -549,7 +587,7 @@ class _HomeScreenState extends ConsumerState<Home> {
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: themeState.isDarkMode
-                      ? theme.canvasColor
+                      ? AppColors.darkAccent
                       : theme.primaryColor,
                 ),
               ),
@@ -620,7 +658,7 @@ class _HomeScreenState extends ConsumerState<Home> {
       child: IconButton(
         icon: Icon(icon),
         color: isActive
-            ? (themeState.isDarkMode ? theme.canvasColor : theme.primaryColor)
+            ? (themeState.isDarkMode ? AppColors.darkAccent : theme.primaryColor)
             : theme.textTheme.bodyLarge?.color?.withValues(alpha: 0.6),
         tooltip: tooltip,
         onPressed: () {
@@ -685,6 +723,7 @@ class _HomeScreenState extends ConsumerState<Home> {
               : theme.scaffoldBackgroundColor,
           items: [
             _buildBottomNavItem(
+              semanticLabel: AppLocalizations.of(context)!.home,
               icon: Icons.home,
               isActive: pageControllerState.currentPage == 0,
               theme: theme,
@@ -692,6 +731,7 @@ class _HomeScreenState extends ConsumerState<Home> {
               disabledColor: disabledColor,
             ),
             _buildBottomNavItem(
+              semanticLabel: AppLocalizations.of(context)!.search,
               icon: Icons.search,
               isActive: pageControllerState.currentPage == 1,
               theme: theme,
@@ -699,6 +739,7 @@ class _HomeScreenState extends ConsumerState<Home> {
               disabledColor: disabledColor,
             ),
             _buildBottomNavItem(
+              semanticLabel: AppLocalizations.of(context)!.addPost,
               icon: Icons.add_circle,
               isActive: pageControllerState.currentPage == 2,
               theme: theme,
@@ -710,17 +751,18 @@ class _HomeScreenState extends ConsumerState<Home> {
                 children: [
                   Icon(
                     Icons.notifications,
+                    semanticLabel: AppLocalizations.of(context)!.notifications,
                     color: pageControllerState.currentPage == 3
                         ? (themeState.isDarkMode
-                            ? theme.canvasColor
+                            ? AppColors.darkAccent
                             : theme.primaryColor)
                         : (themeState.isDarkMode
-                            ? disabledColor
-                            : theme.cardColor),
+                            ? BrandColors.mutedDark
+                            : BrandColors.muted),
                   ),
                   if (unreadCount > 0)
-                    Positioned(
-                      right: 0,
+                    PositionedDirectional(
+                      end: 0,
                       top: 0,
                       child: Container(
                         padding: const EdgeInsets.all(2),
@@ -736,7 +778,7 @@ class _HomeScreenState extends ConsumerState<Home> {
                           unreadCount > 9 ? '9+' : '$unreadCount',
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 8,
+                            fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
                           textAlign: TextAlign.center,
@@ -748,6 +790,7 @@ class _HomeScreenState extends ConsumerState<Home> {
               label: '',
             ),
             _buildBottomNavItem(
+              semanticLabel: AppLocalizations.of(context)!.profile,
               icon: Icons.person,
               isActive: pageControllerState.currentPage == 4,
               theme: theme,
@@ -764,6 +807,7 @@ class _HomeScreenState extends ConsumerState<Home> {
   }
 
   BottomNavigationBarItem _buildBottomNavItem({
+    required String semanticLabel,
     required IconData icon,
     required bool isActive,
     required ThemeData theme,
@@ -773,9 +817,10 @@ class _HomeScreenState extends ConsumerState<Home> {
     return BottomNavigationBarItem(
       icon: Icon(
         icon,
+        semanticLabel: semanticLabel,
         color: isActive
-            ? (themeState.isDarkMode ? theme.canvasColor : theme.primaryColor)
-            : (themeState.isDarkMode ? disabledColor : theme.cardColor),
+            ? (themeState.isDarkMode ? AppColors.darkAccent : theme.primaryColor)
+            : (themeState.isDarkMode ? BrandColors.mutedDark : BrandColors.muted),
       ),
       label: '',
     );

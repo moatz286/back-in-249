@@ -1,11 +1,9 @@
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:back_in_249/features/auth/services/web_permission.dart';
 import 'package:back_in_249/features/feed/pages/post_page.dart';
@@ -69,11 +67,19 @@ class NotificationsServices {
       String? token = await _firebaseMessaging.getToken();
       if (token != null) {
         debugPrint('FCM Token: $token');
+        await _syncTokenToFirestore(token);
       }
 
-      // Handle token refreshes
+      // Keep the server's copy of the token current. It used to be saved only
+      // at sign-in, so a refreshed/reinstalled token left the stored one stale
+      // and pushes silently stopped.
       _firebaseMessaging.onTokenRefresh.listen((newToken) {
         debugPrint('FCM Token refreshed: $newToken');
+        _syncTokenToFirestore(newToken);
+      });
+      FirebaseAuth.instance.authStateChanges().listen((user) async {
+        if (user == null) return;
+        _syncTokenToFirestore(await getFCMToken());
       });
 
       if (kIsWeb) {
@@ -216,13 +222,34 @@ class NotificationsServices {
     _showLocalNotification(message);
   }
 
+  /// Number of mounted Home screens (counted, because a replaced Home is
+  /// created before the old one is disposed).
+  static int homeMounts = 0;
+  static bool get homeReady => homeMounts > 0;
+
+  static ({String? type, String? creatorId, String? receiverId, String? postId})?
+      _pending;
+
+  /// Opens the page of a notification tapped while the app was starting.
+  static void openPendingNotification() {
+    final p = _pending;
+    if (p == null) return;
+    _pending = null;
+    navigateForNotification(
+      type: p.type,
+      creatorId: p.creatorId,
+      receiverId: p.receiverId,
+      postId: p.postId,
+    );
+  }
+
   // Handle notification interaction (when user taps on notification)
   static void _handleNotificationInteraction(RemoteMessage message) {
     debugPrint('Notification opened: ${message.messageId}');
     final data = message.data;
     navigateForNotification(
       type: data['type'],
-      creatorId: data['senderId'],
+      creatorId: data['senderId'] ?? data['creatorId'],
       receiverId: data['receiverId'],
       postId: data['postId'],
     );
@@ -239,7 +266,18 @@ class NotificationsServices {
     String? postId,
   }) async {
     final context = RootKey.navigatorKey.currentContext;
-    if (context == null) return;
+    // A tap that launches the app arrives before the home screen exists (and
+    // possibly before sign-in), so there is nowhere to push the page yet. Keep
+    // it and open it as soon as Home is on screen (see [openPendingNotification]).
+    if (context == null || !homeReady) {
+      _pending = (
+        type: type,
+        creatorId: creatorId,
+        receiverId: receiverId,
+        postId: postId
+      );
+      return;
+    }
 
     switch (type) {
       case 'follow_request':
@@ -261,11 +299,14 @@ class NotificationsServices {
         );
         break;
       case 'reaction':
+      case 'new_post':
         if (postId == null) return;
         final doc =
             await FirebaseFirestore.instance.collection('posts').doc(postId).get();
         if (!doc.exists) return;
-        final post = PostModel.fromMap(doc.data()!);
+        final map = doc.data()!;
+        map['id'] ??= doc.id;
+        final post = PostModel.fromMap(map);
         if (!context.mounted) return;
         Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => PostPage(post: post)),
@@ -326,194 +367,34 @@ class NotificationsServices {
 
   static bool get _isWeb => kIsWeb;
 
-  static Future<String?> _getAppCheckToken() async {
-    try {
-      final token = await FirebaseAppCheck.instance.getToken();
-      if (token != null && token.isNotEmpty) {
-        return token;
-      } else {
-        return null;
-      }
-    } catch (e) {
-      return null;
-    }
-  }
-
-  static Future<String?> _getRecaptchaToken() async {
-    try {
-      // For web, we need to use a different approach to get reCAPTCHA tokens
-      if (kIsWeb) {
-        final appCheckToken = await _getAppCheckToken();
-        return appCheckToken;
-      } else {
-        // On mobile, use App Check token
-        return await _getAppCheckToken();
-      }
-    } catch (e) {
-      return null;
-    }
-  }
-
-  // Common method to send notifications with proper token handling
-  static Future<Map<String, dynamic>> _prepareNotificationRequest({
-    required String endpoint,
-    required Map<String, dynamic> body,
-  }) async {
-    try {
-      final baseURL = 'https://back-in-249-notifications.onrender.com';
-
-      // Get the appropriate token
-      final token = await _getRecaptchaToken();
-
-      final Map<String, dynamic> requestBody = {
-        ...body,
-        'recaptchaToken': token,
-        'recaptchaAction': 'send_notification', // Add action parameter
-      };
-
-      final Map<String, String> headers = {
-        'Content-Type': 'application/json',
-      };
-
-      // Add App Check token to headers if available
-      final appCheckToken = await _getAppCheckToken();
-      if (appCheckToken != null && appCheckToken.isNotEmpty) {
-        headers['X-Firebase-AppCheck'] = appCheckToken;
-      }
-
-      return {
-        'url': '$baseURL/$endpoint',
-        'body': requestBody,
-        'headers': headers,
-      };
-    } catch (e) {
-      rethrow;
-    }
-  }
-
+  // Notifications are now created server-side by Cloud Functions that react to
+  // Firestore changes (reaction, follow request, follower / acceptance, new
+  // post), so the app no longer calls a notification server. These stay as
+  // no-ops so existing call sites keep working.
   static Future<void> sendFollowRequestNotification({
     required String senderId,
     required String receiverId,
     required String senderName,
-  }) async {
-    try {
-      // Get App Check token
-      final request = await _prepareNotificationRequest(
-        endpoint: 'send-follow-request',
-        body: {
-          'senderId': senderId,
-          'receiverId': receiverId,
-          'senderName': senderName,
-        },
-      );
-
-      final response = await http.post(
-        Uri.parse(request['url']),
-        body: jsonEncode(request['body']),
-        headers: request['headers'],
-      );
-
-      if (response.statusCode != 200) {
-        throw Exception(
-            'Failed to send follow request notification. Status code: ${response.statusCode}');
-      }
-      jsonDecode(response.body);
-    } catch (e) {
-      rethrow;
-    }
-  }
+  }) async {}
 
   static Future<void> sendFollowAcceptanceNotification({
     required String senderId,
     required String receiverId,
     required String senderName,
-  }) async {
-    try {
-      // Get App Check token
-      final request = await _prepareNotificationRequest(
-        endpoint: 'send-follow-acceptance',
-        body: {
-          'senderId': senderId,
-          'receiverId': receiverId,
-          'senderName': senderName,
-        },
-      );
-
-      final response = await http.post(
-        Uri.parse(request['url']),
-        body: jsonEncode(request['body']),
-        headers: request['headers'],
-      );
-
-      if (response.statusCode != 200) {
-        throw Exception(
-            'Failed to send follow request notification. Status code: ${response.statusCode}');
-      }
-      jsonDecode(response.body);
-    } catch (e) {
-      rethrow;
-    }
-  }
+  }) async {}
 
   static Future<void> sendReactionNotification({
     required String senderId,
     required String receiverId,
     required String senderName,
     required String postId,
-  }) async {
-    try {
-      final request = await _prepareNotificationRequest(
-        endpoint: 'send-reaction',
-        body: {
-          'senderId': senderId,
-          'receiverId': receiverId,
-          'senderName': senderName,
-          'postId': postId,
-        },
-      );
-
-      final response = await http.post(
-        Uri.parse(request['url']),
-        body: jsonEncode(request['body']),
-        headers: request['headers'],
-      );
-      if (response.statusCode != 200) {
-        throw Exception(
-            'Failed to send reaction notification. Status code: ${response.statusCode}');
-      }
-    } catch (e) {
-      rethrow;
-    }
-  }
+  }) async {}
 
   static Future<void> sendNewFollowerNotification({
     required String senderId,
     required String receiverId,
     required String senderName,
-  }) async {
-    try {
-      final request = await _prepareNotificationRequest(
-        endpoint: 'send-new-follower',
-        body: {
-          'senderId': senderId,
-          'receiverId': receiverId,
-          'senderName': senderName,
-        },
-      );
-
-      final response = await http.post(
-        Uri.parse(request['url']),
-        body: jsonEncode(request['body']),
-        headers: request['headers'],
-      );
-      if (response.statusCode != 200) {
-        throw Exception(
-            'Failed to send new follower notification. Status code: ${response.statusCode}');
-      }
-    } catch (e) {
-      rethrow;
-    }
-  }
+  }) async {}
 
   static Future<bool> requestNotificationPermission() async {
     try {
@@ -579,73 +460,53 @@ class NotificationsServices {
     }
   }
 
-  static Future<void> saveFCMTokenToServer(String userId) async {
+  /// Stores this device's push token where only its owner (and the Cloud
+  /// Functions) can read it: `users/{uid}/private/push`. It used to live on
+  /// the public user document, readable by every signed-in user, so the old
+  /// field is removed whenever the new one is written.
+  static Future<void> _storeToken(String uid, String token) async {
+    final userRef = FirebaseFirestore.instance.collection('users').doc(uid);
+    await userRef.collection('private').doc('push').set({
+      'fcmToken': token,
+      'fcmTokenUpdated': FieldValue.serverTimestamp(),
+    });
+    await userRef.update({
+      'fcmToken': FieldValue.delete(),
+      'fcmTokenUpdated': FieldValue.delete(),
+    });
+  }
+
+  /// Best effort: never throws, and does nothing while signed out.
+  static Future<void> _syncTokenToFirestore(String? token) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || token == null || token.isEmpty) return;
     try {
-      String? token = await getFCMToken();
-      if (token != null) {
-        final baseURL = 'https://back-in-249-notifications.onrender.com';
-        final appCheckToken = await _getAppCheckToken();
-        final Map<String, dynamic> requestBody = {
-          'userId': userId,
-          'fcmToken': token,
-        };
-
-        final Map<String, String> headers = {
-          'Content-Type': 'application/json',
-        };
-
-        if (appCheckToken != null && appCheckToken.isNotEmpty) {
-          headers['X-Firebase-AppCheck'] = appCheckToken;
-        }
-
-        final response = await http.post(
-          Uri.parse('$baseURL/save-fcm-token'),
-          body: jsonEncode(requestBody),
-          headers: headers,
-        );
-
-        if (response.statusCode != 200) {
-          throw Exception(
-              'Failed to save FCM token. Status code: ${response.statusCode}');
-        }
-      }
+      await _storeToken(user.uid, token);
     } catch (e) {
-      debugPrint('Error saving FCM token to server: $e');
-      rethrow;
+      debugPrint('Could not sync FCM token: $e');
+    }
+  }
+
+  /// Saves this device's token (kept for the existing call sites; the old
+  /// notification server is gone).
+  static Future<void> saveFCMTokenToServer(String userId) async {
+    final token = await getFCMToken();
+    if (token == null || token.isEmpty) return;
+    try {
+      await _storeToken(userId, token);
+    } catch (e) {
+      // Never block sign-in over notifications.
+      debugPrint('Error saving FCM token: $e');
     }
   }
 
   static Future<void> deleteFCMTokenFromServer(String userId) async {
     try {
-      final baseURL = 'https://back-in-249-notifications.onrender.com';
-      final appCheckToken = await _getAppCheckToken();
-
-      final Map<String, dynamic> requestBody = {
-        'userId': userId,
-        'recaptchaToken': appCheckToken
-      };
-
-      final Map<String, String> headers = {
-        'Content-Type': 'application/json',
-      };
-
-      if (appCheckToken != null && appCheckToken.isNotEmpty) {
-        headers['X-Firebase-AppCheck'] = appCheckToken;
-      }
-
-      final response = await http.post(
-        Uri.parse('$baseURL/delete-fcm-token'),
-        body: jsonEncode(requestBody),
-        headers: headers,
-      );
-
-      if (response.statusCode != 200) {
-        throw Exception(
-            'Failed to delete FCM token. Status code: ${response.statusCode}');
-      }
+      final userRef = FirebaseFirestore.instance.collection('users').doc(userId);
+      await userRef.collection('private').doc('push').delete();
+      await userRef.update({'fcmToken': FieldValue.delete()});
     } catch (e) {
-      debugPrint('Error deleting FCM token from server: $e');
-      rethrow;
+      debugPrint('Error deleting FCM token: $e');
     }
   }
 }

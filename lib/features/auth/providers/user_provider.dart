@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:back_in_249/core/connectivity/internet_connection_provider.dart';
+import 'package:back_in_249/features/auth/services/email_verification.dart';
 import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -14,7 +16,13 @@ import 'package:back_in_249/features/auth/providers/auth_provider.dart';
 import 'package:back_in_249/data/local/database_provider.dart';
 import 'package:back_in_249/features/notifications/services/notifications_channels.dart';
 import 'package:back_in_249/core/navigation/pages_provider.dart';
+import 'package:back_in_249/core/providers/account_reset.dart';
 import 'package:back_in_249/features/feed/services/images_preloader.dart' show RootKey;
+
+/// Handlers are stored lowercase, without spaces or '@' (the same rules the
+/// edit-profile form enforces).
+String normalizeHandler(String input) =>
+    input.replaceAll('@', '').replaceAll(RegExp(r'\s+'), '').toLowerCase();
 
 // Define the state for UserProvider
 
@@ -148,6 +156,7 @@ class UserNotifier extends StateNotifier<UserState> {
   Future<void> fetchUserDetails(String uid, {bool forceRefresh = false}) async {
     try {
       if (uid.isEmpty) return;
+      _watchOwnDoc(uid);
 
       state = state.copyWith(isLoading: true);
 
@@ -205,6 +214,39 @@ class UserNotifier extends StateNotifier<UserState> {
     _userCache.clear();
   }
 
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>>? _ownDocSub;
+  String? _watchedUid;
+
+  /// Keeps the signed-in user's own profile live. Other people change it
+  /// (they accept your follow request, follow you, ...), and without this the
+  /// follow buttons kept showing "Requested" until the app was restarted.
+  void _watchOwnDoc(String uid) {
+    if (_watchedUid == uid || uid != _auth.currentUser?.uid) return;
+    _ownDocSub?.cancel();
+    _watchedUid = uid;
+    _ownDocSub = _firestore.collection('users').doc(uid).snapshots().listen(
+      (doc) async {
+        final data = doc.data();
+        if (!mounted || data == null || doc.metadata.isFromCache) return;
+        try {
+          final model = UserModel.fromMap(data);
+          _userCache[uid] = model;
+          state = state.copyWith(userModel: model);
+          await _dbHelper.createUser(model);
+        } catch (e) {
+          debugPrint('Own profile stream error: $e');
+        }
+      },
+      onError: (Object e) => debugPrint('Own profile stream error: $e'),
+    );
+  }
+
+  void _stopWatchingOwnDoc() {
+    _ownDocSub?.cancel();
+    _ownDocSub = null;
+    _watchedUid = null;
+  }
+
   // The auth-state change that follows a successful sign-in rebuilds
   // [userProvider] and disposes this notifier while sign-in is still running
   // (saving FCM token, loading the profile). StateNotifier asserts (in debug
@@ -221,6 +263,7 @@ class UserNotifier extends StateNotifier<UserState> {
 
   @override
   void dispose() {
+    _stopWatchingOwnDoc();
     clearCache();
     super.dispose();
   }
@@ -248,7 +291,7 @@ class UserNotifier extends StateNotifier<UserState> {
       isPrivate: false,
       email: email,
       name: name,
-      handler: handler,
+      handler: normalizeHandler(handler),
       bio: '',
       profilePicUrl: '',
       password: '',
@@ -292,6 +335,10 @@ class UserNotifier extends StateNotifier<UserState> {
     var credential = await _auth.signInWithEmailAndPassword(
         email: email, password: password);
     await fetchUserDetails(credential.user!.uid);
+    // After an email change the account has the new address but the profile
+    // still has the old one; the own-profile stream picks up the fix.
+    unawaited(syncProfileEmail(
+        _firestore, credential.user!.uid, credential.user!.email));
     // await fetchUserPosts(credential.user!.uid);
     // if(!isSkiaWeb) {
     await NotificationsServices.saveFCMTokenToServer(credential.user!.uid);
@@ -300,6 +347,15 @@ class UserNotifier extends StateNotifier<UserState> {
 
 Future<void> signInWithGoogle(String handler, WidgetRef ref,
       {BuildContext? context}) async {
+    // Say so plainly when there's no connection, instead of letting Firebase
+    // fail with a vague "internal error".
+    if (!ref.read(internetConnectionProvider)) {
+      if (context != null && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(AppLocalizations.of(context)!.noInternetSignIn)));
+      }
+      return;
+    }
     try {
       UserCredential? userCredential;
 
@@ -410,10 +466,14 @@ Future<void> signInWithGoogle(String handler, WidgetRef ref,
           message = 'Only one sign-in request can be active at a time.';
           break;
         case 'network-request-failed':
-          message = 'Network error. Please check your internet connection.';
+          message = AppLocalizations.of(context)!.noInternetSignIn;
           break;
         default:
-          message = 'Sign-in failed: ${e.message}';
+          // Firebase reports a dropped connection mid-request as a vague
+          // "internal error" -- say it's the connection.
+          message = (e.message ?? '').toLowerCase().contains('internal error')
+              ? AppLocalizations.of(context)!.noInternetSignIn
+              : 'Sign-in failed: ${e.message}';
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -487,10 +547,9 @@ Future<void> signInWithGoogle(String handler, WidgetRef ref,
 
   // Helper method to generate default handler
   String _generateDefaultHandler(User user) {
-    final baseName = user.displayName?.replaceAll(' ', '').toLowerCase() ??
-                    user.email?.split('@').first ??
-                    'user';
-    return '$baseName${user.uid.substring(0, 6)}';
+    final raw = user.displayName ?? user.email?.split('@').first ?? 'user';
+    final baseName = normalizeHandler(raw);
+    return '${baseName.isEmpty ? 'user' : baseName}${user.uid.substring(0, 6).toLowerCase()}';
   }
 
   // Enhanced web redirect handler
@@ -550,13 +609,62 @@ Future<void> signInWithGoogle(String handler, WidgetRef ref,
       pageController.setPage(0);
       pageController.reset(); // Reset the PageController
       postNotifier.reset();
+      _stopWatchingOwnDoc();
       clearCache();
 
       await _auth.signOut();
+      resetAccountScopedProviders(ref);
       state = UserState();
     } catch (e) {
       state = state.copyWith(errorMessage: 'Error during logout: $e');
     }
+  }
+
+  /// Permanently deletes the signed-in account. Firebase requires a recent
+  /// sign-in, so the caller passes the [password] for email accounts; Google
+  /// accounts are re-authenticated through the Google flow instead. The
+  /// `onUserDelete` Cloud Function then removes posts, photos, notifications
+  /// and follower links. Throws [FirebaseAuthException] (e.g. `wrong-password`,
+  /// `requires-recent-login`) so the dialog can show the reason.
+  Future<void> deleteAccount(WidgetRef ref, {String? password}) async {
+    final user = _auth.currentUser;
+    if (user == null) return;
+
+    final usesPassword =
+        user.providerData.any((p) => p.providerId == 'password');
+    if (usesPassword) {
+      final email = user.email;
+      if (email == null || password == null || password.isEmpty) {
+        throw FirebaseAuthException(code: 'wrong-password');
+      }
+      await user.reauthenticateWithCredential(
+          EmailAuthProvider.credential(email: email, password: password));
+    } else if (kIsWeb) {
+      await user.reauthenticateWithPopup(GoogleAuthProvider());
+    } else {
+      await user.reauthenticateWithProvider(GoogleAuthProvider());
+    }
+
+    final uid = user.uid;
+    unawaited(NotificationsServices.deleteFCMTokenFromServer(uid)
+        .timeout(const Duration(seconds: 10))
+        .catchError((Object e) => debugPrint('FCM token cleanup failed: $e')));
+
+    await user.delete();
+
+    RootKey.navigatorKey.currentState?.popUntil((route) => route.isFirst);
+    try {
+      await _dbHelper.cleanUpPosts(const <String>[]);
+    } catch (e) {
+      debugPrint('Local cache cleanup after delete failed: $e');
+    }
+    ref.read(pageControllerProvider.notifier)
+      ..setPage(0)
+      ..reset();
+    ref.read(postProvider.notifier).reset();
+    clearCache();
+    resetAccountScopedProviders(ref);
+    state = UserState();
   }
 
   Future<void> togglePrivacy(String uid) async {
@@ -564,7 +672,7 @@ Future<void> signInWithGoogle(String handler, WidgetRef ref,
     await _firestore.runTransaction((transaction) async {
       DocumentSnapshot snapshot = await transaction.get(userRef);
       if (snapshot.exists) {
-        bool currentPrivacy = snapshot.get('isPrivate') as bool;
+        bool currentPrivacy = (snapshot.data() as Map<String, dynamic>?)?['isPrivate'] == true;
         bool newPrivacy = !currentPrivacy;
         transaction.update(userRef, {'isPrivate': newPrivacy});
       }

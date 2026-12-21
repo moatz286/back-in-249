@@ -1,8 +1,11 @@
+import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
+import 'package:back_in_249/features/profile/services/suggestion_ranking.dart';
 import 'package:back_in_249/models/user.dart';
 
 class UserDiscoveryState {
@@ -147,20 +150,16 @@ class UserDiscoveryNotifier extends StateNotifier<UserDiscoveryState> {
 
       debugPrint('Fetching signup suggestions...');
 
-      // Get random active users (excluding current user)
-      QuerySnapshot<Map<String, dynamic>> usersSnapshot = await _firestore
-          .collection('users')
-          .where(FieldPath.documentId, isNotEqualTo: currentUserId)
-          .limit(20)
-          .get();
+      final meDoc = await _firestore.collection('users').doc(currentUserId).get();
+      final following = List<String>.from(meDoc.data()?['following'] ?? const [])
+          .toSet();
+      final excluded = await _blockedIds(currentUserId);
 
-      debugPrint(
-          'Found ${usersSnapshot.docs.length} users in signup suggestions');
-
-      final suggestions = usersSnapshot.docs
-          .map((doc) => UserModel.fromMap(doc.data()))
+      final suggestions = (await _randomUsers(40))
+          .where((u) => isSuggestable(u,
+              me: currentUserId, following: following, excluded: excluded))
+          .take(20)
           .toList();
-
       return suggestions;
     } catch (e) {
       debugPrint('Error in getSignupSuggestions: $e');
@@ -168,105 +167,146 @@ class UserDiscoveryNotifier extends StateNotifier<UserDiscoveryState> {
     }
   }
 
+  /// Accounts I must never be offered: people I blocked.
+  Future<Set<String>> _blockedIds(String me) async {
+    try {
+      final snap = await _firestore
+          .collection('users')
+          .doc(me)
+          .collection('blocked_users')
+          .limit(500)
+          .get();
+      return snap.docs.map((d) => d.id).toSet();
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// Up to [count] users starting at a random point in the id order, so the
+  /// "discover" fallback isn't the same few accounts for everybody.
+  Future<List<UserModel>> _randomUsers(int count) async {
+    final start = FirebaseFirestore.instance.collection('users').doc().id;
+    final snap = await _firestore
+        .collection('users')
+        .where(FieldPath.documentId, isGreaterThanOrEqualTo: start)
+        .limit(count)
+        .get();
+    var docs = snap.docs;
+    if (docs.length < count) {
+      // Wrapped past the end: top up from the beginning.
+      final more = await _firestore
+          .collection('users')
+          .where(FieldPath.documentId, isLessThan: start)
+          .limit(count - docs.length)
+          .get();
+      docs = [...docs, ...more.docs];
+    }
+    return docs.map((d) {
+      final map = d.data();
+      map['id'] ??= d.id;
+      return UserModel.fromMap(map);
+    }).toList();
+  }
+
   Future<List<UserModel>> getSmartSuggestions() async {
     try {
-      final currentUserId = _auth.currentUser?.uid;
-      if (currentUserId == null) {
-        debugPrint('No current user for smart suggestions');
-        return [];
-      }
+      final me = _auth.currentUser?.uid;
+      if (me == null) return [];
 
-      debugPrint('Fetching smart suggestions...');
-
-      // Get current user's following list
-      final currentUserDoc =
-          await _firestore.collection('users').doc(currentUserId).get();
-      if (!currentUserDoc.exists) {
-        debugPrint('Current user document not found for smart suggestions');
-        return await getSignupSuggestions();
-      }
+      final meDoc = await _firestore.collection('users').doc(me).get();
+      if (!meDoc.exists) return await getSignupSuggestions();
 
       final following =
-          List<String>.from(currentUserDoc.get('following') ?? []);
+          List<String>.from(meDoc.data()?['following'] ?? const []);
+      final followers =
+          List<String>.from(meDoc.data()?['followers'] ?? const []);
+      if (following.isEmpty) return await getSignupSuggestions();
 
-      if (following.isEmpty) {
-        debugPrint('User is not following anyone, using basic suggestions');
-        return await getSignupSuggestions();
-      }
+      final followingSet = following.toSet();
+      final followersSet = followers.toSet();
+      final excluded = await _blockedIds(me);
 
-      // Get users followed by people you follow (2nd degree connections)
-      final followingUsers = await _firestore
-          .collection('users')
-          .where(FieldPath.documentId,
-              whereIn:
-                  following.length > 10 ? following.sublist(0, 10) : following)
-          .get();
+      // Look at a random sample of up to 30 accounts I follow (not just the
+      // first 10) and count how often each other account shows up around them.
+      final sample = (following.toList()..shuffle()).take(30).toList();
+      final byFollowers = <String, int>{}; // follows one of my follows
+      final byFollowing = <String, int>{}; // followed by one of my follows
+      final pool = <String, UserModel>{};
 
-      debugPrint('Found ${followingUsers.docs.length} users in following list');
-
-      final secondDegreeUserIds = <String>{};
-
-      for (final doc in followingUsers.docs) {
-        final userFollowers = List<String>.from(doc.get('followers') ?? []);
-        for (final followerId in userFollowers) {
-          if (followerId != currentUserId && !following.contains(followerId)) {
-            secondDegreeUserIds.add(followerId);
+      for (var i = 0; i < sample.length; i += 10) {
+        final chunk = sample.sublist(i, min(i + 10, sample.length));
+        final docs = await _firestore
+            .collection('users')
+            .where(FieldPath.documentId, whereIn: chunk)
+            .get();
+        for (final d in docs.docs) {
+          final data = d.data();
+          for (final id in List<String>.from(data['followers'] ?? const [])) {
+            byFollowers[id] = (byFollowers[id] ?? 0) + 1;
+          }
+          for (final id in List<String>.from(data['following'] ?? const [])) {
+            byFollowing[id] = (byFollowing[id] ?? 0) + 1;
           }
         }
       }
 
-      debugPrint(
-          'Found ${secondDegreeUserIds.length} second degree connections');
+      // Candidate ids: friends of friends, plus people who follow me.
+      final ids = <String>{...byFollowers.keys, ...byFollowing.keys, ...followersSet}
+        ..removeWhere((id) =>
+            id == me || followingSet.contains(id) || excluded.contains(id));
 
-      final suggestions = <UserModel>[];
-
-      if (secondDegreeUserIds.isNotEmpty) {
-        final userIdsList = secondDegreeUserIds.toList();
-        for (var i = 0; i < userIdsList.length; i += 10) {
-          final batch = userIdsList.sublist(
-            i,
-            i + 10 > userIdsList.length ? userIdsList.length : i + 10,
-          );
-
-          final users = await _firestore
-              .collection('users')
-              .where(FieldPath.documentId, whereIn: batch)
-              .get();
-
-          suggestions
-              .addAll(users.docs.map((doc) => UserModel.fromMap(doc.data())));
+      // Fetch the strongest candidates first (cap the reads).
+      final ordered = ids.toList()
+        ..sort((a, b) {
+          final sa = (byFollowing[a] ?? 0) * 2 + (byFollowers[a] ?? 0);
+          final sb = (byFollowing[b] ?? 0) * 2 + (byFollowers[b] ?? 0);
+          return sb.compareTo(sa);
+        });
+      final toFetch = ordered.take(60).toList();
+      for (var i = 0; i < toFetch.length; i += 10) {
+        final chunk = toFetch.sublist(i, min(i + 10, toFetch.length));
+        final docs = await _firestore
+            .collection('users')
+            .where(FieldPath.documentId, whereIn: chunk)
+            .get();
+        for (final d in docs.docs) {
+          final map = d.data();
+          map['id'] ??= d.id;
+          pool[d.id] = UserModel.fromMap(map);
         }
       }
 
-      debugPrint('After second degree, have ${suggestions.length} suggestions');
+      final candidates = [
+        for (final u in pool.values)
+          if (isSuggestable(u,
+              me: me, following: followingSet, excluded: excluded))
+            SuggestionCandidate(
+              u,
+              followedByMyFollowing: byFollowing[u.id] ?? 0,
+              followsMyFollowing: byFollowers[u.id] ?? 0,
+              followsMe: followersSet.contains(u.id),
+            ),
+      ];
 
-      // If we need more suggestions, add random users
-      if (suggestions.length < 10) {
-        final needed = 10 - suggestions.length;
-        debugPrint('Need more random users');
+      final ranked = rankSuggestions(candidates, limit: 10);
 
-        final randomUsers = await _firestore
-            .collection('users')
-            .where(FieldPath.documentId, isNotEqualTo: currentUserId)
-            .limit(needed)
-            .get();
-
-        final existingIds = suggestions.map((u) => u.id).toSet();
-        final newSuggestions = randomUsers.docs
-            .where((doc) =>
-                !existingIds.contains(doc.id) && !following.contains(doc.id))
-            .map((doc) => UserModel.fromMap(doc.data()))
-            .toList();
-
-        suggestions.addAll(newSuggestions);
-        debugPrint('Added ${newSuggestions.length} random users');
+      // Not enough people around me: fill with random accounts.
+      if (ranked.length < 10) {
+        final have = ranked.map((u) => u.id).toSet();
+        final extra = await _randomUsers(30);
+        for (final u in extra) {
+          if (ranked.length >= 10) break;
+          if (!have.contains(u.id) &&
+              isSuggestable(u,
+                  me: me, following: followingSet, excluded: excluded)) {
+            ranked.add(u);
+            have.add(u.id);
+          }
+        }
       }
-
-      debugPrint('Final suggestions count: ${suggestions.length}');
-      return suggestions.take(10).toList(); // Return max 10 suggestions
+      return ranked;
     } catch (e) {
       debugPrint('Error in getSmartSuggestions: $e');
-      // Fallback to basic suggestions
       return await getSignupSuggestions();
     }
   }

@@ -29,7 +29,8 @@ class PostFilter {
       final start = DateTime(r.start.year, r.start.month, r.start.day);
       final end = DateTime(r.end.year, r.end.month, r.end.day)
           .add(const Duration(days: 1));
-      if (p.timestamp.isBefore(start) || !p.timestamp.isBefore(end)) {
+      final when = p.displayDate; // the photo's own date when known
+      if (when.isBefore(start) || !when.isBefore(end)) {
         return false;
       }
     }
