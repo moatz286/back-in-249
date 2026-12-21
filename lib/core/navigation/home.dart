@@ -45,6 +45,10 @@ class _HomeScreenState extends ConsumerState<Home> {
   @override
   void initState() {
     super.initState();
+    NotificationsServices.homeMounts++;
+    // A notification tapped to launch the app opens its page once Home is up.
+    WidgetsBinding.instance.addPostFrameCallback(
+        (_) => NotificationsServices.openPendingNotification());
     _checkInitialConnection();
     _checkAndRequestNotificationPermission();
     FirebaseHostingLinkService.handleIncomingLinks(context);
@@ -54,6 +58,12 @@ class _HomeScreenState extends ConsumerState<Home> {
         if (mounted) AppUpdateService.check(context);
       });
     });
+  }
+
+  @override
+  void dispose() {
+    NotificationsServices.homeMounts--;
+    super.dispose();
   }
 
   Future<void> _checkInitialConnection() async {
@@ -768,7 +778,7 @@ class _HomeScreenState extends ConsumerState<Home> {
                           unreadCount > 9 ? '9+' : '$unreadCount',
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 8,
+                            fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
                           textAlign: TextAlign.center,

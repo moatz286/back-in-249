@@ -257,7 +257,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
           final data = jsonDecode(payload) as Map<String, dynamic>;
           NotificationsServices.navigateForNotification(
             type: data['type'] as String?,
-            creatorId: data['creatorId'] as String?,
+            creatorId: (data['senderId'] ?? data['creatorId']) as String?,
             receiverId: data['receiverId'] as String?,
             postId: data['postId'] as String?,
           );

@@ -222,13 +222,34 @@ class NotificationsServices {
     _showLocalNotification(message);
   }
 
+  /// Number of mounted Home screens (counted, because a replaced Home is
+  /// created before the old one is disposed).
+  static int homeMounts = 0;
+  static bool get homeReady => homeMounts > 0;
+
+  static ({String? type, String? creatorId, String? receiverId, String? postId})?
+      _pending;
+
+  /// Opens the page of a notification tapped while the app was starting.
+  static void openPendingNotification() {
+    final p = _pending;
+    if (p == null) return;
+    _pending = null;
+    navigateForNotification(
+      type: p.type,
+      creatorId: p.creatorId,
+      receiverId: p.receiverId,
+      postId: p.postId,
+    );
+  }
+
   // Handle notification interaction (when user taps on notification)
   static void _handleNotificationInteraction(RemoteMessage message) {
     debugPrint('Notification opened: ${message.messageId}');
     final data = message.data;
     navigateForNotification(
       type: data['type'],
-      creatorId: data['senderId'],
+      creatorId: data['senderId'] ?? data['creatorId'],
       receiverId: data['receiverId'],
       postId: data['postId'],
     );
@@ -245,7 +266,18 @@ class NotificationsServices {
     String? postId,
   }) async {
     final context = RootKey.navigatorKey.currentContext;
-    if (context == null) return;
+    // A tap that launches the app arrives before the home screen exists (and
+    // possibly before sign-in), so there is nowhere to push the page yet. Keep
+    // it and open it as soon as Home is on screen (see [openPendingNotification]).
+    if (context == null || !homeReady) {
+      _pending = (
+        type: type,
+        creatorId: creatorId,
+        receiverId: receiverId,
+        postId: postId
+      );
+      return;
+    }
 
     switch (type) {
       case 'follow_request':
@@ -267,11 +299,14 @@ class NotificationsServices {
         );
         break;
       case 'reaction':
+      case 'new_post':
         if (postId == null) return;
         final doc =
             await FirebaseFirestore.instance.collection('posts').doc(postId).get();
         if (!doc.exists) return;
-        final post = PostModel.fromMap(doc.data()!);
+        final map = doc.data()!;
+        map['id'] ??= doc.id;
+        final post = PostModel.fromMap(map);
         if (!context.mounted) return;
         Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => PostPage(post: post)),
