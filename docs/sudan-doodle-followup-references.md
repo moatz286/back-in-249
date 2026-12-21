@@ -66,3 +66,16 @@ The user said: Dafori is Sudanese, the Facebook post titled "التقابة" is 
 | Amjad (Daewoo Damas) | [UNMIS: Khartoum transport](https://unmis.unmissions.org/node/65067) | The UNMIS page lists the *amjat* as a taxi option for downtown, the taxi park, the airport or a city tour. It does not name the Daewoo Damas, so the vehicle model rests on the user's word. Searches for "Daewoo Damas" with Amjad returned nothing relevant. |
 | Dafori | none new | An Arabic search for دافوري returned only an unrelated sports podcast called "Dafouri". The only source still using the word as Sudanese street football is [SSLH: Playtime Al-Sururab](https://sslh.info/en/posts/playtime-in-al-sururab). |
 | Tuqaba | none new | The Arabic search returned nothing on التقابة. The search engine suggested it might be a typo for *haqiba*, which is wrong given the doodle. The Facebook post is the only reference. |
+
+---
+
+# User-supplied photos (shape notes for redrawing)
+
+The user sent five photos and one Facebook video link in chat. These notes describe what the photos show. The photos themselves are not stored in the repo, because I don't know their licences. The Damas images carry an alsoug.com banner. The Facebook video (a clip about Dafori) could not be opened from this session.
+
+| Doodle | What the photos show | Drawing notes |
+|---|---|---|
+| Amjad (Daewoo Damas) | Two Daewoo Damas vans. One is dark blue, a panel-van body. The other is a teal Damas II with a raised roof, side windows and a grey lower body. The Damas II has a coloured angular graphic on its side. | A small boxy van with a short nose, round headlamps, a grey bumper and a high roof. Use the teal Damas II with windows for the taxi. The brand logo and the alsoug.com banner should not be copied. |
+| Ibreeq (and tasht) | A plastic jug in blue, pink and green. It has a wide conical neck, a single side handle, a long angled spout and a ribbed lower body with arched panels. | The ibreeq is a plastic jug. It is not the brass ewer from Iranian or Moroccan pictures, so draw this shape. A matching basin (tasht) is not in the photos. |
+| Tuqaba (khalwa fire) | Two night photos of a large bonfire. In the first, men in white robes sit in a circle under a big tree, near a low mud wall with crenellated corners. In the second, a tall cone-shaped fire stands on sand with a crowd of white-robed figures behind it. | A big conical fire at night, a large tree and a circle of seated figures in white. The first photo gives the setting: a mud-walled compound. These photos are user-provided and I did not verify where they were taken. |
+| Dafori | A Facebook video link only. | Not viewable. Please describe the clip, or send frames. |
