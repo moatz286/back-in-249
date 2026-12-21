@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:latlong2/latlong.dart';
 import 'package:back_in_249/features/post_creation/pages/location_picker_page.dart';
 import 'package:back_in_249/features/post_creation/widgets/gallery_picker_sheet.dart';
+import 'package:back_in_249/features/post_creation/widgets/photo_review.dart';
 import 'package:back_in_249/features/post_creation/providers/album_provider.dart';
 import 'package:back_in_249/core/widgets/loading.dart';
 import 'package:flutter/foundation.dart';
@@ -408,32 +409,46 @@ class _PostState extends ConsumerState<AddPostPage> {
               String assetId = entry.keys.first;
               XFile image = entry[assetId]!;
 
+              final all = imageSelectorState.selectedImages;
+              final position =
+                  all.indexWhere((x) => x.path == image.path).clamp(0, 999);
               return Stack(
                 alignment: AlignmentDirectional.topEnd,
                 children: [
                   SizedBox(
                     height: 350,
                     width: double.infinity,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(15),
-                      child: kIsWeb
-                          ? Image.network(
-                              image.path,
-                              width: double.infinity,
-                              fit: BoxFit.fitHeight,
-                            )
-                          : Image.file(
-                              File(image.path),
-                              width: double.infinity,
-                              fit: BoxFit.fitHeight,
-                            ),
+                    child: GestureDetector(
+                      onTap: () => _reviewPhotos(position, imagesProvider),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(15),
+                        child: kIsWeb
+                            ? Image.network(
+                                image.path,
+                                width: double.infinity,
+                                fit: BoxFit.fitHeight,
+                              )
+                            : Image.file(
+                                File(image.path),
+                                width: double.infinity,
+                                fit: BoxFit.fitHeight,
+                              ),
+                      ),
                     ),
                   ),
-                  IconButton(
-                    tooltip: AppLocalizations.of(context)!.a11yRemovePhoto,
-                    icon: const Icon(Icons.close, color: Colors.red),
-                    onPressed: () =>
-                        _removeImage(assetId, image, imagesProvider),
+                  PositionedDirectional(
+                    top: 4,
+                    end: 4,
+                    child: RemovePhotoButton(
+                      onPressed: () =>
+                          _removeImage(assetId, image, imagesProvider),
+                    ),
+                  ),
+                  PositionedDirectional(
+                    top: 12,
+                    start: 12,
+                    child: PhotoCounterChip(
+                        index: position, total: all.length),
                   ),
                 ],
               );
@@ -446,6 +461,28 @@ class _PostState extends ConsumerState<AddPostPage> {
               viewportFraction: 1,
             ),
           );
+  }
+
+  /// Full-screen review of the picked photos (swipe, zoom, remove).
+  void _reviewPhotos(int index, ImageSelectorNotifier imagesProvider) {
+    // Read through the container (not `ref`) so removing a photo still works
+    // if this page was rebuilt or replaced while the review is open.
+    final container = ProviderScope.containerOf(context);
+    final state = container.read(imageSelectorProvider);
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => PhotoReviewPage(
+        images: state.selectedImages,
+        initialIndex: index,
+        onRemove: (i) {
+          final notifier = container.read(imageSelectorProvider.notifier);
+          final entry =
+              container.read(imageSelectorProvider).selectedImagesMap.elementAt(i);
+          final id = entry.keys.first;
+          notifier.toggleImage(id, entry[id]!);
+          return container.read(imageSelectorProvider).selectedImages;
+        },
+      ),
+    ));
   }
 
   void _removeImage(
@@ -510,7 +547,19 @@ class _PostState extends ConsumerState<AddPostPage> {
                               imageSelectorState, imagesProvider, theme),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      if (imageSelectorState.selectedImages.isNotEmpty)
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton.icon(
+                            onPressed: _loading
+                                ? null
+                                : () => _reviewPhotos(0, imagesProvider),
+                            icon: const Icon(Icons.fullscreen),
+                            label: Text(
+                                AppLocalizations.of(context)!.reviewPhotos),
+                          ),
+                        ),
+                      const SizedBox(height: 8),
                       _buildTextField(
                           _locationController,
                           AppLocalizations.of(context)!.location,
