@@ -385,6 +385,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get label_show_less => 'عرض أقل';
 
   @override
+  String get unknownUser => 'مستخدم غير معروف';
+
+  @override
   String get label_no_bio => 'لا يوجد ملف تعريفي ';
 
   @override

@@ -46,22 +46,31 @@ class CardHeader extends ConsumerWidget {
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 
+    // Some authors have no profile document (their account exists but the
+    // profile was never saved). Show a plain label and don't open a profile
+    // page that can only say "couldn't open".
+    final hasProfile = userName.trim().isNotEmpty;
+    final shownName =
+        hasProfile ? userName : (localizations?.unknownUser ?? 'Unknown user');
+
     return Container(
       padding:
           EdgeInsets.symmetric(vertical: 4, horizontal: isLandscape ? 16 : 8),
       child: Row(
         children: [
           InkWell(
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => ProfilePage(
-                  userId: post.userId,
-                ),
-              ),
-            ),
+            onTap: !hasProfile
+                ? null
+                : () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => ProfilePage(
+                          userId: post.userId,
+                        ),
+                      ),
+                    ),
             child: UserAvatar(
               profilePicUrl: profilePicUrl,
-              name: userName,
+              name: shownName,
               radius: isLandscape ? 34 : 22,
             ),
           ),
@@ -74,7 +83,7 @@ class CardHeader extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    capitalizeName(userName),
+                    capitalizeName(shownName),
                     style: TextStyle(
                       fontSize: isLandscape ? 20 : 16,
                       fontWeight: FontWeight.w700,
@@ -83,7 +92,7 @@ class CardHeader extends ConsumerWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    bio.isEmpty ? localizations!.label_no_bio : bio,
+                    bio.isEmpty ? (hasProfile ? localizations!.label_no_bio : '') : bio,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

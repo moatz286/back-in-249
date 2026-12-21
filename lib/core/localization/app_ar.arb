@@ -246,6 +246,8 @@
   "@label_show_more": {},
   "label_show_less": "عرض أقل",
   "@label_show_less": {},
+  "unknownUser": "مستخدم غير معروف",
+  "@unknownUser": {},
   "label_no_bio": "لا يوجد ملف تعريفي ",
   "@label_no_bio": {},
   "label_added_to_bookmarks": "تمت إضافته إلى المفضلة",

@@ -383,6 +383,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get label_show_less => 'show less';
 
   @override
+  String get unknownUser => 'Unknown user';
+
+  @override
   String get label_no_bio => 'No bio available';
 
   @override

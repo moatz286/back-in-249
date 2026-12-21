@@ -260,6 +260,8 @@
   "@label_show_more": {},
   "label_show_less": "show less",
   "@label_show_less": {},
+  "unknownUser": "Unknown user",
+  "@unknownUser": {},
   "label_no_bio": "No bio available",
   "@label_no_bio": {},
   "label_added_to_bookmarks": "Added to bookmarks",
