@@ -260,6 +260,8 @@
   "@label_show_more": {},
   "label_show_less": "show less",
   "@label_show_less": {},
+  "postUnavailable": "This post is no longer available",
+  "@postUnavailable": {},
   "unknownUser": "Unknown user",
   "@unknownUser": {},
   "label_no_bio": "No bio available",

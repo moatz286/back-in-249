@@ -713,7 +713,7 @@ class _HomeScreenState extends ConsumerState<Home> {
             : ref
                 .watch(notificationProvider(currentUid))
                 .notifications
-                .where((n) => n.status == 'unread')
+                .where((n) => !n.isRead)
                 .length;
 
         return CupertinoTabBar(

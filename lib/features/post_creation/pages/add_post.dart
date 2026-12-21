@@ -659,6 +659,19 @@ class _PostState extends ConsumerState<AddPostPage> {
                           themeState,
                           theme,
                           isCaption: true),
+                      // Same action as the app bar button, placed after the
+                      // caption, location and date so it is the last step.
+                      const SizedBox(height: 24),
+                      ElevatedButton(
+                        onPressed: _loading ||
+                                imageSelectorState.selectedImages.isEmpty
+                            ? null
+                            : _uploadImages,
+                        style: ElevatedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(52)),
+                        child: Text(localizations.postButton),
+                      ),
+                      const SizedBox(height: 16),
                     ],
                   ),
                   _loading

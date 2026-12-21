@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -169,7 +171,7 @@ class NotificationsServices {
     if (kIsWeb) return; // Skip on web
 
     const AndroidInitializationSettings androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+        AndroidInitializationSettings('@drawable/ic_stat_notification');
 
     final InitializationSettings settings = InitializationSettings(
       android: androidSettings,
@@ -226,6 +228,24 @@ class NotificationsServices {
   /// created before the old one is disposed).
   static int homeMounts = 0;
   static bool get homeReady => homeMounts > 0;
+
+  /// Loads the post a notification points to; null when it is gone or the read
+  /// fails. Replaceable in tests.
+  @visibleForTesting
+  static Future<PostModel?> Function(String postId) loadPost = _loadPost;
+
+  static Future<PostModel?> _loadPost(String postId) async {
+    try {
+      final doc =
+          await FirebaseFirestore.instance.collection('posts').doc(postId).get();
+      if (!doc.exists) return null;
+      return PostModel.fromDoc(doc.id, doc.data()!);
+    } catch (e, st) {
+      debugPrint('Could not open post $postId from a notification: $e');
+      FirebaseCrashlytics.instance.recordError(e, st, fatal: false);
+      return null;
+    }
+  }
 
   static ({String? type, String? creatorId, String? receiverId, String? postId})?
       _pending;
@@ -301,13 +321,13 @@ class NotificationsServices {
       case 'reaction':
       case 'new_post':
         if (postId == null) return;
-        final doc =
-            await FirebaseFirestore.instance.collection('posts').doc(postId).get();
-        if (!doc.exists) return;
-        final map = doc.data()!;
-        map['id'] ??= doc.id;
-        final post = PostModel.fromMap(map);
+        final post = await loadPost(postId);
         if (!context.mounted) return;
+        if (post == null) {
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+              content: Text(AppLocalizations.of(context)!.postUnavailable)));
+          return;
+        }
         Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => PostPage(post: post)),
         );

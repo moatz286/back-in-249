@@ -818,6 +818,12 @@ abstract class AppLocalizations {
   /// **'show less'**
   String get label_show_less;
 
+  /// No description provided for @postUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This post is no longer available'**
+  String get postUnavailable;
+
   /// No description provided for @unknownUser.
   ///
   /// In en, this message translates to:

@@ -385,6 +385,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get label_show_less => 'عرض أقل';
 
   @override
+  String get postUnavailable => 'المنشور ده ما موجود تاني';
+
+  @override
   String get unknownUser => 'مستخدم غير معروف';
 
   @override

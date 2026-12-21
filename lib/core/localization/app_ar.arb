@@ -246,6 +246,8 @@
   "@label_show_more": {},
   "label_show_less": "عرض أقل",
   "@label_show_less": {},
+  "postUnavailable": "المنشور ده ما موجود تاني",
+  "@postUnavailable": {},
   "unknownUser": "مستخدم غير معروف",
   "@unknownUser": {},
   "label_no_bio": "لا يوجد ملف تعريفي ",

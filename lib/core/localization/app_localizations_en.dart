@@ -383,6 +383,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get label_show_less => 'show less';
 
   @override
+  String get postUnavailable => 'This post is no longer available';
+
+  @override
   String get unknownUser => 'Unknown user';
 
   @override

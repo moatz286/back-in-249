@@ -140,6 +140,9 @@ class _SudanWallpaperState extends State<SudanWallpaper>
                                     repeat: ImageRepeat.repeatX,
                                     alignment: Alignment.topLeft,
                                     filterQuality: FilterQuality.medium,
+                                    // Softer doodles so the page is calmer,
+                                    // especially the bright light theme.
+                                    opacity: isDark ? 0.8 : 0.65,
                                   ),
                                 ),
                               ),
