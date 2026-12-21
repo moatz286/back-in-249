@@ -309,8 +309,14 @@ class _HomeScreenState extends ConsumerState<Home> {
       );
     }
 
-    // For mobile/tablet browsers and native apps
-    return Scaffold(
+    // For mobile/tablet browsers and native apps. On any tab other than the
+    // feed, system back goes to the feed first; a second back leaves the app.
+    return PopScope(
+      canPop: pageControllerState.currentPage == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) pageControllerNotifier.setPage(0);
+      },
+      child: Scaffold(
       key: _scaffoldKey,
       backgroundColor: theme.cardColor,
       appBar: kIsWeb && _isTabletBrowser
@@ -326,7 +332,7 @@ class _HomeScreenState extends ConsumerState<Home> {
           ? null
           : _buildBottomNavigationBar(pageControllerState, themeState, theme,
               disabledColor, pageControllerNotifier),
-    );
+    ));
   }
 
   Widget _buildPageView(String uid2) {
