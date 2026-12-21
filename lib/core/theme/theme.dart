@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 
 /// Shared spacing scale, used instead of ad hoc numbers (4/8/10/12/16/18/20
@@ -67,13 +66,14 @@ const _divider = Color(0xFFD9CBB0);
 
 // Define light theme
 final ThemeData lightTheme = ThemeData(
-  fontFamily: GoogleFonts.notoSans().fontFamily,
+  fontFamily: 'Tajawal',
   primaryColor: _lightPrimary,
   scaffoldBackgroundColor: BrandColors.sandLight,
   appBarTheme: const AppBarTheme(
     backgroundColor: _lightAppBar,
     iconTheme: IconThemeData(color: Colors.white),
-    titleTextStyle: TextStyle(color: Colors.white, fontSize: 20),
+    titleTextStyle: TextStyle(
+      fontFamily: 'Tajawal',color: Colors.white, fontSize: 20),
   ),
   textTheme: const TextTheme(
     bodyLarge: TextStyle(color: AppColors.lightText),
@@ -152,7 +152,7 @@ const _darkCard = _darkSurface;
 
 // Define dark theme
 final ThemeData darkTheme = ThemeData(
-  fontFamily: GoogleFonts.notoSans().fontFamily,
+  fontFamily: 'Tajawal',
   primaryColor: _darkPrimary,
   // Was previously `.withValues(alpha: 0.1)` -- a near-transparent
   // background that made dark mode render washed out. Fully opaque here.
@@ -160,7 +160,8 @@ final ThemeData darkTheme = ThemeData(
   appBarTheme: const AppBarTheme(
     backgroundColor: _darkAppBar,
     iconTheme: IconThemeData(color: Colors.white),
-    titleTextStyle: TextStyle(color: Colors.white, fontSize: 20),
+    titleTextStyle: TextStyle(
+      fontFamily: 'Tajawal',color: Colors.white, fontSize: 20),
   ),
   textTheme: const TextTheme(
     bodyLarge: TextStyle(color: Colors.white),

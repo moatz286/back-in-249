@@ -146,7 +146,7 @@ class _ProfileHeaderState extends ConsumerState<ProfileHeader> {
                 (widget.userDetails['bio'] as String).trim(),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                    fontSize: 14,
+                    fontSize: 15,
                     color: themeState.isDarkMode
                         ? Colors.white70
                         : theme.primaryColor),
@@ -172,7 +172,7 @@ class _ProfileHeaderState extends ConsumerState<ProfileHeader> {
                           ),
                           child: Text(localizations!.unfollow,
                               style: const TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w800)),
+                                  fontSize: 16, fontWeight: FontWeight.w800)),
                         )
                       : ElevatedButton(
                           onPressed: _toggleFollow,
@@ -185,7 +185,7 @@ class _ProfileHeaderState extends ConsumerState<ProfileHeader> {
                                   ? localizations!.sendRequest
                                   : localizations!.follow,
                               style: const TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w800)),
+                                  fontSize: 16, fontWeight: FontWeight.w800)),
                         ),
                 ),
               ),

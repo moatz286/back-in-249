@@ -152,7 +152,7 @@ class _BookmarksState extends ConsumerState<Bookmarks> {
                           _formatCount(post.totalReactions),
                           style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: FontWeight.w600),
                         ),
                       ],
@@ -196,7 +196,7 @@ class _BookmarksState extends ConsumerState<Bookmarks> {
                                         ? post.name[0].toUpperCase()
                                         : '?',
                                     style: const TextStyle(
-                                        fontSize: 8, color: Colors.white),
+                                        fontSize: 10, color: Colors.white),
                                   )
                                 : null,
                           ),
@@ -208,7 +208,7 @@ class _BookmarksState extends ConsumerState<Bookmarks> {
                                   : '@${post.handler}',
                               style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -221,7 +221,7 @@ class _BookmarksState extends ConsumerState<Bookmarks> {
                         Text(
                           post.caption,
                           style: const TextStyle(
-                              color: Colors.white70, fontSize: 10),
+                              color: Colors.white70, fontSize: 12),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),

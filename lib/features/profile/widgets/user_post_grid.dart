@@ -92,7 +92,7 @@ class UserPostsGrid extends StatelessWidget {
                         _formatCount(reactions),
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
                           shadows: [
                             Shadow(

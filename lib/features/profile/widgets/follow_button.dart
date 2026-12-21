@@ -82,7 +82,7 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
             width: 16,
             height: 16,
             child: CircularProgressIndicator(strokeWidth: 2))
-        : Text(label, style: const TextStyle(fontSize: 13));
+        : Text(label, style: const TextStyle(fontSize: 14));
 
     void onTap() =>
         _onPressed(isRequested: isRequested, isFollowing: isFollowing);

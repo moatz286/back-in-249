@@ -24,7 +24,7 @@ Widget osmAttribution() => SimpleAttributionLayer(
         ),
         child: const Text(
           '© OpenStreetMap contributors',
-          style: TextStyle(fontSize: 11, color: Colors.black87),
+          style: TextStyle(fontSize: 12, color: Colors.black87),
         ),
       ),
     );

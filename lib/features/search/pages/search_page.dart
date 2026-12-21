@@ -394,7 +394,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
                           _formatCount(post.totalReactions),
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -434,7 +434,7 @@ class _SearchPageState extends ConsumerState<SearchPage>
                           post.name.isNotEmpty ? post.name : '@${post.handler}',
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
                           maxLines: 1,
