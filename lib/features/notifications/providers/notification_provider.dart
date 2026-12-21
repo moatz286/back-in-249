@@ -234,7 +234,7 @@ class NotificationNotifier extends StateNotifier<NotificationState> {
 
   Future<void> init() async {
     const AndroidInitializationSettings initializationSettingsAndroid =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+        AndroidInitializationSettings('@drawable/ic_stat_notification');
 
     // iOS needs Darwin settings too or initialize() throws (Crashlytics:
     // "iOS settings must be set when targeting iOS"). Permission is requested
