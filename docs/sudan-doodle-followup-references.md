@@ -30,3 +30,27 @@ Follow-up to `sudan-doodle-customs-references.md`. These links all came from sea
 - **Ibreeq/tasht, kites, mosquito-net sleeping, dukhan street object:** not searched.
 
 **Embedded instructions:** none of these results contained any.
+
+---
+
+# Second follow-up: the last unsearched doodles
+
+I checked `tool/wallpaper/doodles.py` for the exact doodle names. **Correction:** "kuba" in the section above was my misreading. The real doodles are *Tuqaba: the khalwa fire for night study* and *The neighbourhood kiosk (kushk)*. These links also came from search results. I did not open the pages.
+
+| Doodle | Pages | Result |
+|---|---|---|
+| Ibreeq and tasht (washing hands before the meal) | [Cultural Atlas: North Sudanese culture](https://culturalatlas.sbs.com.au/articles/9f3b8989-b387-4901-a4c0-74c1d1c165cc) · [Spencer Museum ibriq](https://spencerart.ku.edu/art/collections-online/object/35131) · [Wikipedia: Ibriq](https://www.wikipedia.com/wiki/Ibriq) · [Sudan Survey: the zir](https://www.sudansurvey.gwi.uni-muenchen.de/index.php/tag/zir/) | **Not confirmed.** Two searches found no source on the Sudanese ritual. They found that the right hand is for offering and the left for cleaning, plus a museum *ibriq* (a plastic one from Kadugli, so poor shape reference). Iranian and Moroccan versions exist, but those are not evidence for Sudan. |
+| Tuqaba (khalwa fire) | [Wikipedia: Khalwa](https://www.wikipedia.com/wiki/Khalwa_(school)) · [Al-Khaleej: Umm Dhoban, the sacred fire](https://www.alkhaleej.ae/2020-08-14/أمّ-ظوبان-أو-النار-المقدسة/مقالات/الرأي) | **Term not explained.** The khalwa and its students (*al-heiran*) are confirmed. The Al-Khaleej piece describes Umm Dhoban, a village that has taught the Quran for five centuries, under the title "the sacred fire". I did not read it, so I can't tell whether the fire there is the tuqaba. Some khalwas have been reported for child abuse, so avoid showing children chained or punished. |
+| Dafori (street football) | [UNDP Sudan](https://www.undp.org/sudan/blog/how-sudanese-youth-are-bridging-divides-through-football-and-friendship) · [Xinhua via China Daily](https://www.chinadaily.com.cn/a/202510/27/WS68fed0eba310f735438b71c3.html) · [SSLH: Playtime Al-Sururab](https://sslh.info/en/posts/playtime-in-al-sururab) | **One source uses the word** (SSLH). The Arabic search for الدافوري found nothing. The pages show improvised dirt pitches with no nets or referees. Nothing mentions stone goalposts. |
+| Paper kites | none | **Not found** in English or Arabic. No result mentions kite flying in Sudan. The nearest hits are about war and children's play. Consider dropping it or replacing it with something sourced. |
+| Sleeping outside under the mosquito net | [SUDTT: traditional cooling practices](https://preparecenter.org/wp-content/uploads/2026/06/SUDTT_Traditional-Cooling-Practices-Sudanese-Houses_2026.pdf) · [Al Jazeera: mosquitoes in Khartoum](https://www.aljazeera.com/news/2026/12/4/mosquitoes-swarm-khartoum-as-authorities-step-up-control-campaigns) · [UNICEF: mosquito nets](https://www.unicef.org/sudan/stories/mosquito-nets-dos-and-donts) | **Partly found.** The SUDTT paper has a section on the *angareeb* as a heat-adaptation. The snippet doesn't mention nets or courtyards. Mosquito pressure and net use in Khartoum are confirmed. No source ties them to sleeping outdoors. |
+| Amjad minibus taxi | [Al Jazeera Arabic: rickshaws take over Khartoum](https://www.aljazeera.net/misc/2011/1/13/%d8%a7%d9%84%d8%b1%d9%83%d8%b4%d8%a9-%d8%aa%d8%ba%d8%b2%d9%88-%d8%b4%d9%88%d8%a7%d8%b1%d8%b9-%d8%a7%d9%84%d8%ae%d8%b1%d8%b7%d9%88%d9%85) | **Still nothing.** A third search, in Arabic, found only rickshaw pages. I don't know what vehicle "Amjad" is, so don't draw it until you confirm. |
+| Dominoes (al-dimna) | [Domanah app (App Store)](https://apps.apple.com/kh/app/domanah/id1632188479) | The app calls itself Sudanese dominoes. I found no history or rules. The Arabic spelling in the doodle is الضمنة, which matches the app's *ضومنة*. This is only app evidence. |
+| Neighbourhood kiosk (kushk) | [Noon Post: Khartoum cafés](https://www.noonpost.com/41962/) · [Al Jazeera Arabic: Sudan's takaya kitchens](https://www.aljazeera.net/politics/2026/4/12/تكايا-السودان-حين-واجه-الناس-الحرب) | **Not found.** The results cover cafés and community kitchens, not kiosks. |
+| The Kiosk at Naqa (a landmark) | [Wikipedia: Naqa](https://en.Wikipedia.com/wiki/Naqa) · [vici.org](https://vici.org/vici/55775/) · [HeritageDaily](https://www.heritagedaily.com/2020/11/naqa-the-meroitic-city/136172) | **Found.** The Roman Kiosk is now called the Chapel of Hathor. It has an Egyptian entrance with a row of uraei and Corinthian columns with arched windows. Dating is disputed between sources. The Arabic name in the doodle ("الكشك الروماني") is not confirmed by these results. |
+
+## Left to decide
+
+1. **Unconfirmed as Sudanese:** ibreeq and tasht, kites, Amjad and the kiosk. Either find a Sudanese source or drop or rename them.
+2. **Unconfirmed in detail:** the tuqaba fire, stone goalposts in dafori, and outdoor sleeping under nets.
+3. **Embedded instructions:** none of these results contained any.
