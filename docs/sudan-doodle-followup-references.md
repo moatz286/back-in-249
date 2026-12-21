@@ -54,3 +54,15 @@ I checked `tool/wallpaper/doodles.py` for the exact doodle names. **Correction:*
 1. **Unconfirmed as Sudanese:** ibreeq and tasht, kites, Amjad and the kiosk. Either find a Sudanese source or drop or rename them.
 2. **Unconfirmed in detail:** the tuqaba fire, stone goalposts in dafori, and outdoor sleeping under nets.
 3. **Embedded instructions:** none of these results contained any.
+
+---
+
+# User-supplied hints (Dafori, Tuqaba, Amjad)
+
+The user said: Dafori is Sudanese, the Facebook post titled "التقابة" is the tuqaba reference, and "Amjad" is the Daewoo Damas car. Facebook is not reachable from this session, so I did not read that post. These are the user's statements, not confirmed by my searches.
+
+| Doodle | Pages | Result |
+|---|---|---|
+| Amjad (Daewoo Damas) | [UNMIS: Khartoum transport](https://unmis.unmissions.org/node/65067) | The UNMIS page lists the *amjat* as a taxi option for downtown, the taxi park, the airport or a city tour. It does not name the Daewoo Damas, so the vehicle model rests on the user's word. Searches for "Daewoo Damas" with Amjad returned nothing relevant. |
+| Dafori | none new | An Arabic search for دافوري returned only an unrelated sports podcast called "Dafouri". The only source still using the word as Sudanese street football is [SSLH: Playtime Al-Sururab](https://sslh.info/en/posts/playtime-in-al-sururab). |
+| Tuqaba | none new | The Arabic search returned nothing on التقابة. The search engine suggested it might be a typo for *haqiba*, which is wrong given the doodle. The Facebook post is the only reference. |
