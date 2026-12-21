@@ -29,11 +29,15 @@ class PostImages extends StatefulWidget {
   /// "Photo by NAME").
   final String? description;
 
+  /// Called on a double tap on the photo (the card uses it to add a heart).
+  final VoidCallback? onDoubleTap;
+
   const PostImages(
       {super.key,
       required this.images,
       required this.location,
-      this.description});
+      this.description,
+      this.onDoubleTap});
 
   @override
   State<PostImages> createState() => _PostImagesState();
@@ -41,6 +45,15 @@ class PostImages extends StatefulWidget {
 
 class _PostImagesState extends State<PostImages> {
   int _page = 0;
+  bool _heart = false;
+
+  void _doubleTap() {
+    widget.onDoubleTap?.call();
+    setState(() => _heart = true);
+    Future.delayed(const Duration(milliseconds: 750), () {
+      if (mounted) setState(() => _heart = false);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +69,9 @@ class _PostImagesState extends State<PostImages> {
         child: AspectRatio(
           aspectRatio:
               isLandscape ? kPostImageAspectLandscape : kPostImageAspectPortrait,
-          child: Stack(
+          child: GestureDetector(
+            onDoubleTap: widget.onDoubleTap == null ? null : _doubleTap,
+            child: Stack(
             fit: StackFit.expand,
             children: [
               if (images.isEmpty)
@@ -123,8 +138,29 @@ class _PostImagesState extends State<PostImages> {
                   child: IgnorePointer(child: _dots(images.length)),
                 ),
               ],
+              // Big heart that pops up on a double tap.
+              Center(
+                child: IgnorePointer(
+                  child: AnimatedScale(
+                    scale: _heart ? 1.0 : 0.4,
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOutBack,
+                    child: AnimatedOpacity(
+                      opacity: _heart ? 1 : 0,
+                      duration: const Duration(milliseconds: 200),
+                      child: const Icon(Icons.favorite,
+                          size: 110,
+                          color: Colors.white,
+                          shadows: [
+                            Shadow(blurRadius: 16, color: Colors.black54)
+                          ]),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
+        ),
         ),
       ),
     );

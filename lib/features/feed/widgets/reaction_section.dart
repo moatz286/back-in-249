@@ -17,11 +17,15 @@ class ReactionSection extends StatelessWidget {
   /// Called with the tapped emoji after the sheet has closed.
   final ValueChanged<String> onEmojiTap;
 
+  /// Set only for the post's owner: opens the list of who reacted.
+  final VoidCallback? onShowReactors;
+
   const ReactionSection({
     super.key,
     required this.emojis,
     required this.selectedEmoji,
     required this.onEmojiTap,
+    this.onShowReactors,
   });
 
   // Chosen from older Unicode emoji versions (6.0-9.0) for broad device
@@ -60,13 +64,25 @@ class ReactionSection extends StatelessWidget {
           // Title
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              AppLocalizations.of(context)!.addReaction,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: textColor,
-              ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    AppLocalizations.of(context)!.addReaction,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: textColor,
+                    ),
+                  ),
+                ),
+                if (onShowReactors != null && counts.isNotEmpty)
+                  TextButton.icon(
+                    onPressed: onShowReactors,
+                    icon: const Icon(Icons.people_outline, size: 20),
+                    label: Text(AppLocalizations.of(context)!.seeWhoReacted),
+                  ),
+              ],
             ),
           ),
           const SizedBox(height: 12),
@@ -84,7 +100,7 @@ class ReactionSection extends StatelessWidget {
             Expanded(
               child: Center(
                 child: Text(
-                  'No reactions yet',
+                  AppLocalizations.of(context)!.noReactionsYet,
                   style: TextStyle(color: textColor.withValues(alpha: 0.6)),
                 ),
               ),

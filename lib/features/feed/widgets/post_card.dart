@@ -2,6 +2,7 @@ import 'package:back_in_249/core/localization/app_localizations.dart';
 import 'package:back_in_249/features/profile/providers/bookmark_provider.dart';
 import 'package:back_in_249/features/feed/services/deep_link_service.dart';
 import 'package:flutter/material.dart';
+import 'package:back_in_249/features/feed/widgets/reactors_sheet.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -177,6 +178,10 @@ class _PostCardState extends ConsumerState<PostCard> {
 
   Widget _buildCardImage(BuildContext context) =>
       PostImages(
+        // Double tap adds a heart (never removes one, like other apps).
+        onDoubleTap: () {
+          if (selectedEmoji != '❤️') _react('❤️');
+        },
         images: _post.image,
         location: _post.location,
         description: _post.caption.isNotEmpty
@@ -205,6 +210,12 @@ class _PostCardState extends ConsumerState<PostCard> {
                           emojis: _post.emojis,
                           selectedEmoji: selectedEmoji,
                           onEmojiTap: _react,
+                          onShowReactors: _post.userId == currentUserId
+                              ? () {
+                                  Navigator.of(ctx).pop();
+                                  showReactorsSheet(context, _post.emojis);
+                                }
+                              : null,
                         ));
               },
               icon: selectedEmoji.isEmpty

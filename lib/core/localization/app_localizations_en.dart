@@ -821,6 +821,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get a11yClear => 'Clear';
 
   @override
+  String get reviewPhotos => 'Review photos';
+
+  @override
+  String get seeWhoReacted => 'See who reacted';
+
+  @override
+  String get noReactionsYet => 'No reactions yet';
+
+  @override
+  String reactedBy(int count) {
+    return 'Reactions ($count)';
+  }
+
+  @override
   String get a11yRemovePhoto => 'Remove photo';
 
   @override

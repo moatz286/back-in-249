@@ -1652,6 +1652,30 @@ abstract class AppLocalizations {
   /// **'Clear'**
   String get a11yClear;
 
+  /// No description provided for @reviewPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Review photos'**
+  String get reviewPhotos;
+
+  /// No description provided for @seeWhoReacted.
+  ///
+  /// In en, this message translates to:
+  /// **'See who reacted'**
+  String get seeWhoReacted;
+
+  /// No description provided for @noReactionsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reactions yet'**
+  String get noReactionsYet;
+
+  /// No description provided for @reactedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactions ({count})'**
+  String reactedBy(int count);
+
   /// No description provided for @a11yRemovePhoto.
   ///
   /// In en, this message translates to:

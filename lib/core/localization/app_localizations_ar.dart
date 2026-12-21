@@ -819,6 +819,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get a11yClear => 'امسح';
 
   @override
+  String get reviewPhotos => 'راجع الصور';
+
+  @override
+  String get seeWhoReacted => 'شوف منو تفاعل';
+
+  @override
+  String get noReactionsYet => 'لسه ما في تفاعلات';
+
+  @override
+  String reactedBy(int count) {
+    return 'التفاعلات ($count)';
+  }
+
+  @override
   String get a11yRemovePhoto => 'شيل الصورة';
 
   @override

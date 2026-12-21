@@ -53,21 +53,21 @@ class CardHeader extends ConsumerWidget {
     final shownName =
         hasProfile ? userName : (localizations?.unknownUser ?? 'Unknown user');
 
+    final VoidCallback? openProfile = !hasProfile
+        ? null
+        : () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => ProfilePage(userId: post.userId),
+              ),
+            );
+
     return Container(
       padding:
           EdgeInsets.symmetric(vertical: 4, horizontal: isLandscape ? 16 : 8),
       child: Row(
         children: [
           InkWell(
-            onTap: !hasProfile
-                ? null
-                : () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => ProfilePage(
-                          userId: post.userId,
-                        ),
-                      ),
-                    ),
+            onTap: openProfile,
             child: UserAvatar(
               profilePicUrl: profilePicUrl,
               name: shownName,
@@ -82,12 +82,15 @@ class CardHeader extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    capitalizeName(shownName),
-                    style: TextStyle(
-                      fontSize: isLandscape ? 20 : 16,
-                      fontWeight: FontWeight.w700,
-                      color: Theme.of(context).textTheme.bodyLarge!.color,
+                  InkWell(
+                    onTap: openProfile,
+                    child: Text(
+                      capitalizeName(shownName),
+                      style: TextStyle(
+                        fontSize: isLandscape ? 20 : 16,
+                        fontWeight: FontWeight.w700,
+                        color: Theme.of(context).textTheme.bodyLarge!.color,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 2),
