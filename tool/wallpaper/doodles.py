@@ -58,9 +58,11 @@ DOODLES = [
      '<circle class="f" cx="29.5" cy="53" r="1"/><circle class="f" cx="32.5" cy="53" r="1"/>'
      '<circle class="f" cx="67.5" cy="53" r="1"/><circle class="f" cx="70.5" cy="53" r="1"/>'),
     ("naqa_kiosk", "The Kiosk at Naqa", "الكشك الروماني بالنقعة", PLACES, "Naqa, River Nile State",
-     '<path d="M6 84H94M10 34H90M14 40H86M10 34L14 40M90 34L86 40M14 40V84M86 40V84"/>'
-     '<path d="M22 84V60A6 6 0 0 1 34 60V84M44 84V60A6 6 0 0 1 56 60V84M66 84V60A6 6 0 0 1 78 60V84"/>'
-     '<path d="M18 48H82"/>'),
+     '<path d="M6 88H94M14 88V36H86V88M10 36H90"/>'
+     '<path d="M38 36V31Q40 27 42 31V36M46 36V31Q48 27 50 31V36M54 36V31Q56 27 58 31V36M62 36V31Q64 27 66 31V36"/>'
+     '<path d="M40 88V48H60V88M20 88V58M28 88V58M72 88V58M80 88V58"/>'
+     '<path d="M19 58Q19 48 24 46Q29 48 29 58ZM71 58Q71 48 76 46Q81 48 81 58Z"/>'
+     '<path d="M32 76V66Q35 61 38 66V76M62 76V66Q65 61 68 66V76"/>'),
     ("musawwarat_elephant", "Elephant reliefs of Musawwarat es-Sufra", "فيلة المصورات الصفراء", PLACES, "Butana, River Nile State",
      '<path d="M24 80V64Q20 42 44 42H58Q78 36 80 54Q82 66 76 72Q74 80 80 86"/>'
      '<path d="M62 48Q56 60 66 64Q72 58 68 48M28 72V86M36 72V86M54 72V86M64 70V86M28 72Q44 76 66 70"/>'
@@ -312,8 +314,10 @@ DOODLES = [
      '<path d="M8 76L22 58H92L78 76ZM20 66H86"/><ellipse cx="36" cy="64" rx="7" ry="3"/><ellipse cx="56" cy="64" rx="7" ry="3"/>'
      '<path d="M70 60V66H76V60"/><path d="M22 14A12 12 0 1 0 36 32A9 9 0 1 1 22 14Z"/><circle cx="62" cy="22" r="1.4"/><circle cx="78" cy="34" r="1.4"/>'),
     ("mawlid_doll", "Mawlid sugar doll", "عروسة المولد", CUSTOMS, "All of Sudan",
-     '<circle cx="50" cy="24" r="7"/><path d="M43 18L46 10L50 15L54 10L57 18M50 32L22 86Q50 94 78 86Z"/>'
-     '<path d="M50 32L36 88M50 32L50 90M50 32L64 88M46 40L34 48M54 40L66 48"/>'),
+     '<circle cx="28" cy="26" r="5"/><path d="M23 20L25 13L28 18L31 13L33 20M28 32L10 82Q28 88 46 82Z"/>'
+     '<path d="M28 32L22 84M28 32L28 86M28 32L34 84M26 40L17 47M30 40L39 47"/>'
+     '<path d="M54 58Q54 52 60 52H82Q86 52 86 58V66H54ZM82 52L88 36L97 40L96 48L88 50M88 36L86 30M54 58Q47 60 49 70M58 66V84M66 66V84M74 66V84M83 66V84"/>'
+     '<path d="M6 90H96"/>'),
     ("khalwa", "Khalwa: the wooden lawh slate", "الخلوة واللوح", CUSTOMS, "All of Sudan",
      '<path d="M44 18V8H56V18M30 18H70Q72 18 72 22V80Q72 88 50 88Q28 88 28 80V22Q28 18 30 18Z"/>'
      '<path d="M34 32Q38 28 42 32T50 32T58 32T66 32M34 44Q38 40 42 44T50 44T58 44T66 44M34 56Q38 52 42 56T50 56T58 56T66 56M34 68Q38 64 42 68T50 68T58 68"/>'),
@@ -673,8 +677,9 @@ DOODLES = [
      '<path d="M5 96Q5 88 10 88Q15 88 15 96M21 96Q21 88 26 88Q31 88 31 96M37 96Q37 88 42 88Q47 88 47 96M53 96Q53 88 58 88Q63 88 63 96"/>'
      '<circle cx="10" cy="83" r="3"/><circle cx="26" cy="83" r="3"/><circle cx="42" cy="83" r="3"/><circle cx="58" cy="83" r="3"/>'),
     ("musaharati", "The Ramadan dawn drummer (al-musaharati)", "المسحراتي", CUSTOMS, "Ramadan nights",
-     '<ellipse cx="44" cy="52" rx="22" ry="6"/><path d="M22 52V74Q44 84 66 74V52M30 46Q44 18 58 46"/><path d="M72 30L58 46M74 28L78 24"/>'
-     '<path d="M80 60A9 9 0 1 0 90 72A7 7 0 1 1 80 60Z"/><circle class="f" cx="18" cy="24" r="1.4"/><circle class="f" cx="30" cy="16" r="1.4"/>'),
+     '<ellipse cx="36" cy="54" rx="20" ry="6"/><path d="M16 54V76Q36 86 56 76V54M24 48Q36 22 48 48"/><path d="M62 34L50 48M64 32L68 28"/>'
+     '<circle cx="78" cy="52" r="4.5"/><path d="M78 57V76M78 64L70 70M78 64L88 66M78 76L73 90M78 76L83 90M88 66V60"/>'
+     '<path d="M85 66H93V78H85Z"/><path d="M84 12A7 7 0 1 0 92 22A5.5 5.5 0 1 1 84 12Z"/><circle class="f" cx="14" cy="24" r="1.4"/><circle class="f" cx="26" cy="14" r="1.4"/>'),
     ("kushk", "The neighbourhood kiosk", "الكشك", CUSTOMS, "Cities across Sudan",
      '<path d="M20 86V36H80V86M14 36L20 26H80L86 36ZM28 46H72V66H28ZM20 66H80M4 86H96"/>'
      '<path d="M34 66V56H38V66M42 66V52H46V66M50 66V58H54V66M60 50H70V60H60Z"/>'),
@@ -683,7 +688,8 @@ DOODLES = [
      '<path d="M58 40Q80 30 88 62" stroke-dasharray="3 3"/><path d="M4 86Q10 82 16 86T28 86T40 86T52 86T64 86T76 86T88 86"/>'),
     ("mosquito_net", "Sleeping outside under the mosquito net", "النوم تحت الناموسية", CUSTOMS, "Summer nights",
      '<path d="M12 76H80M12 76V88M80 76V88M18 76V36H80V76M18 36L28 28H90L80 36M90 28V68L80 76" stroke-dasharray="4 2"/>'
-     '<path d="M12 76H80V80H12Z"/><path d="M14 16A8 8 0 1 0 22 26A6 6 0 1 1 14 16Z"/><circle class="f" cx="40" cy="14" r="1.4"/><circle class="f" cx="56" cy="18" r="1.4"/>'),
+     '<path d="M12 76H80V80H12Z"/><path d="M14 16A8 8 0 1 0 22 26A6 6 0 1 1 14 16Z"/><circle class="f" cx="40" cy="14" r="1.4"/><circle class="f" cx="56" cy="18" r="1.4"/>'
+     '<circle cx="30" cy="66" r="4.5"/><path d="M36 70Q54 62 74 72M24 74H76"/>'),
     ("eid_prayer", "Eid prayer in the open air", "صلاة العيد", CUSTOMS, "All of Sudan",
      '<rect x="26" y="18" width="48" height="70" rx="2"/><path d="M34 52Q34 32 50 30Q66 32 66 52V80H34Z"/>'
      '<path d="M30 18V12M38 18V12M46 18V12M54 18V12M62 18V12M70 18V12M30 88V94M38 88V94M46 88V94M54 88V94M62 88V94M70 88V94"/>'),
