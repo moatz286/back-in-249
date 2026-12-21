@@ -629,8 +629,10 @@ DOODLES = [
      '<path d="M24 14L66 70M76 14L34 70M16 22L30 8M70 8L84 22"/>'
      '<path d="M22 66H78L72 92H28ZM24 76H76M26 86H74"/>'),
     ("ibreeq", "Ibreeq and tasht: washing hands before the meal", "الإبريق والطشت", CUSTOMS, "All of Sudan",
-     '<path d="M36 30Q24 44 30 56Q36 64 50 64Q64 64 70 56Q76 44 64 30ZM42 30L44 20H56L58 30M66 44Q80 38 86 24M34 36Q20 36 22 50"/>'
-     '<path d="M12 74H88Q82 90 50 90Q18 90 12 74Z"/><path d="M86 30V36M84 42V46"/>'),
+     '<path d="M30 18H50L46 36Q60 42 60 56V80Q60 88 52 88H28Q20 88 20 80V56Q20 42 34 36Z"/>'
+     '<path d="M30 20H18Q12 20 12 28V42Q12 48 22 46M20 60H60M30 62V86M40 62V87M50 62V86"/>'
+     '<path d="M54 44L74 20M60 50L80 26M74 20L80 26"/><path d="M78 34V40M78 48V54M78 62V68"/>'
+     '<path d="M64 80H98Q94 92 81 92Q68 92 64 80Z"/>'),
     ("dafori", "Dafori: street football with stone goalposts", "الدافوري", CUSTOMS, "Every neighbourhood",
      '<circle cx="50" cy="56" r="13"/><path d="M50 49L56 53L54 60H46L44 53Z"/>'
      '<ellipse cx="14" cy="80" rx="7" ry="5"/><ellipse cx="86" cy="80" rx="7" ry="5"/><path d="M4 86H96M30 52H20M30 60H16M70 70Q78 66 84 72"/>'),
@@ -653,8 +655,10 @@ DOODLES = [
      '<path d="M22 56V76M28 56V76M40 56V76M46 56V76M50 48L58 54"/>'
      '<path d="M58 54H94V60H58ZM64 54V40Q64 36 76 36Q88 36 88 40V54M64 44H88"/><circle cx="76" cy="70" r="9"/><circle cx="76" cy="70" r="2"/>'),
     ("amjad", "The Amjad minibus taxi", "الأمجاد", CUSTOMS, "Khartoum",
-     '<path d="M8 72V46Q8 36 18 34H70Q80 34 86 46L92 58V72ZM16 40H32V52H16ZM36 40H52V52H36ZM56 40H70L78 52H56ZM8 62H92"/>'
-     '<circle cx="24" cy="74" r="7"/><circle cx="74" cy="74" r="7"/>'),
+     '<path d="M6 64V36Q6 30 12 30H60Q64 30 66 34L76 50H90Q96 50 96 56V64Z"/>'
+     '<path d="M12 36H30V48H12ZM34 36H52V48H34ZM56 36H60L68 48H56ZM54 48V64M6 56H96M14 60L20 63L26 60"/>'
+     '<circle cx="91" cy="53" r="2.4"/><path d="M90 61H98"/>'
+     '<circle cx="26" cy="66" r="7"/><circle cx="76" cy="66" r="7"/><circle cx="26" cy="66" r="1.8"/><circle cx="76" cy="66" r="1.8"/><path d="M6 77H96"/>'),
     ("lorry", "The lorry: road trips to the villages", "اللوري", CUSTOMS, "Rural roads",
      '<path d="M8 72V40H60V72M60 72V48H76L88 60V72M8 50H60M8 60H60M66 52H76L82 60H66Z"/>'
      '<path d="M14 40Q18 32 24 40M28 40Q32 30 38 40M42 40Q46 32 52 40"/><circle cx="22" cy="74" r="7"/><circle cx="76" cy="74" r="7"/><path d="M4 82H96"/>'),
@@ -662,8 +666,11 @@ DOODLES = [
      '<path d="M8 34L50 16L92 34M8 34H92M8 34Q12 40 16 34T24 34T32 34T40 34T48 34T56 34T64 34T72 34T80 34T88 34M12 34V86M88 34V86"/>'
      '<path d="M24 86V74H32V64M24 74H32V86M44 86V74H52V64M44 74H52V86M64 86V74H72V64M64 74H72V86M4 88H96"/>'),
     ("tuqaba", "Tuqaba: the khalwa fire for night study", "التقابة", CUSTOMS, "Khalwas across Sudan",
-     '<path d="M20 86L58 74M26 74L64 86"/><path d="M38 74Q30 62 40 52Q40 62 46 58Q44 46 52 38Q56 52 62 54Q66 64 58 74"/>'
-     '<path d="M72 88V52H90V88M78 52V46H84V52M75 60H87M75 68H87"/>'),
+     '<path d="M32 76Q29 62 38 56Q38 46 46 32Q51 46 56 54Q64 62 61 76Z"/><path d="M42 76Q40 68 47 62Q51 68 53 76"/>'
+     '<circle class="f" cx="36" cy="26" r="1.4"/><circle class="f" cx="58" cy="20" r="1.4"/><circle class="f" cx="68" cy="36" r="1.4"/>'
+     '<path d="M86 92V56M92 92V58M66 56Q62 42 74 36Q74 20 90 22Q100 26 98 38Q100 52 92 56H66ZM86 72L78 64"/>'
+     '<path d="M5 96Q5 88 10 88Q15 88 15 96M21 96Q21 88 26 88Q31 88 31 96M37 96Q37 88 42 88Q47 88 47 96M53 96Q53 88 58 88Q63 88 63 96"/>'
+     '<circle cx="10" cy="83" r="3"/><circle cx="26" cy="83" r="3"/><circle cx="42" cy="83" r="3"/><circle cx="58" cy="83" r="3"/>'),
     ("musaharati", "The Ramadan dawn drummer (al-musaharati)", "المسحراتي", CUSTOMS, "Ramadan nights",
      '<ellipse cx="44" cy="52" rx="22" ry="6"/><path d="M22 52V74Q44 84 66 74V52M30 46Q44 18 58 46"/><path d="M72 30L58 46M74 28L78 24"/>'
      '<path d="M80 60A9 9 0 1 0 90 72A7 7 0 1 1 80 60Z"/><circle class="f" cx="18" cy="24" r="1.4"/><circle class="f" cx="30" cy="16" r="1.4"/>'),
