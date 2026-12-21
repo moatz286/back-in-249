@@ -655,11 +655,11 @@ DOODLES = [
      '<path d="M22 56V76M28 56V76M40 56V76M46 56V76M50 48L58 54"/>'
      '<path d="M58 54H94V60H58ZM64 54V40Q64 36 76 36Q88 36 88 40V54M64 44H88"/><circle cx="76" cy="70" r="9"/><circle cx="76" cy="70" r="2"/>'),
     ("amjad", "The Amjad minibus taxi", "الأمجاد", CUSTOMS, "Khartoum",
-     '<path d="M46 32L12 38Q8 39 8 43V68Q8 70 12 70H46"/>'
-     '<path d="M46 32Q46 26 52 26H88Q94 26 94 32V68Q94 72 90 72H50Q46 72 46 68Z"/>'
-     '<path d="M53 33H87V50H53ZM28 40.5L42 38.5V52H28ZM14 42.5L24 41V53H14ZM8 61L46 63"/>'
-     '<circle cx="57" cy="59" r="4.5"/><circle cx="83" cy="59" r="4.5"/><path d="M65 56H75M65 61H75M44 69H96"/>'
-     '<ellipse cx="32" cy="72" rx="6" ry="8"/><ellipse cx="15" cy="72" rx="4.5" ry="6.5"/><path d="M4 84H96"/>'),
+     '<path d="M56 32L8 40Q4 41 4 45V68Q4 70 8 70H56"/>'
+     '<path d="M56 32Q56 26 61 26H89Q94 26 94 32V68Q94 72 90 72H60Q56 72 56 68Z"/>'
+     '<path d="M62 33H88V50H62ZM40 39L52 37.5V52H40ZM25 41L36 39.8V53H25ZM10 43L21 42V54H10ZM38 39V68M4 62L56 64"/>'
+     '<circle cx="66" cy="59" r="4"/><circle cx="84" cy="59" r="4"/><path d="M72 57H78M72 61H78M54 69H96"/>'
+     '<ellipse cx="46" cy="72" rx="6" ry="8"/><ellipse cx="14" cy="72" rx="4.5" ry="6.5"/><path d="M2 84H98"/>'),
     ("lorry", "The lorry: road trips to the villages", "اللوري", CUSTOMS, "Rural roads",
      '<path d="M8 72V40H60V72M60 72V48H76L88 60V72M8 50H60M8 60H60M66 52H76L82 60H66Z"/>'
      '<path d="M14 40Q18 32 24 40M28 40Q32 30 38 40M42 40Q46 32 52 40"/><circle cx="22" cy="74" r="7"/><circle cx="76" cy="74" r="7"/><path d="M4 82H96"/>'),
